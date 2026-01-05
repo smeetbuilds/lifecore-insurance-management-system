@@ -163,213 +163,168 @@ export const RegulatoryReporting: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-h1 font-bold text-foreground">Regulatory Reporting</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="text-h1 text-foreground">Regulatory Reporting</h1>
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
             Compliance monitoring, regulatory submissions, and audit management
           </p>
         </div>
-        <div className="flex items-center space-x-2">
-          <Button variant="outline">
-            <Download className="w-4 h-4 mr-2" />
-            Export All
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" className="flex-1 sm:flex-none">
+            <Download className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Export All</span>
           </Button>
-          <Button className="bg-primary hover:bg-primary-hover text-primary-foreground">
-            <Send className="w-4 h-4 mr-2" />
-            Submit Report
+          <Button size="sm" className="flex-1 sm:flex-none bg-primary hover:bg-primary-hover text-primary-foreground">
+            <Send className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Submit Report</span>
           </Button>
         </div>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Compliance Score</p>
-                <p className="text-2xl font-bold text-success">94%</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Compliance Score</p>
+                <p className="stat-card-value text-success">94%</p>
               </div>
-              <Shield className="w-8 h-8 text-success" />
+              <Shield className="stat-card-icon text-success hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Reports Due</p>
-                <p className="text-2xl font-bold text-warning">8</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Reports Due</p>
+                <p className="stat-card-value text-warning">8</p>
               </div>
-              <Clock className="w-8 h-8 text-warning" />
+              <Clock className="stat-card-icon text-warning hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">At Risk</p>
-                <p className="text-2xl font-bold text-secondary">3</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">At Risk</p>
+                <p className="stat-card-value text-secondary">3</p>
               </div>
-              <AlertTriangle className="w-8 h-8 text-secondary" />
+              <AlertTriangle className="stat-card-icon text-secondary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Submitted YTD</p>
-                <p className="text-2xl font-bold">47</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Submitted YTD</p>
+                <p className="stat-card-value">47</p>
               </div>
-              <TrendingUp className="w-8 h-8 text-primary" />
+              <TrendingUp className="stat-card-icon text-primary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
         {/* Compliance Score Trend */}
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <TrendingUp className="w-5 h-5 text-primary" />
+        <Card className="xl:col-span-2">
+          <CardHeader className="pb-2 sm:pb-4">
+            <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
+              <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
               <span>Compliance Score Trend</span>
             </CardTitle>
-            <CardDescription>Monthly compliance score and submissions</CardDescription>
+            <CardDescription className="text-xs sm:text-sm">Monthly compliance score and submissions</CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={250}>
-              <LineChart data={complianceHistory}>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                <XAxis dataKey="month" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
-                <YAxis yAxisId="left" domain={[85, 100]} tick={{ fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => `${v}%`} />
-                <YAxis yAxisId="right" orientation="right" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: 'hsl(var(--card))', 
-                    border: '1px solid hsl(var(--border))',
-                    borderRadius: '8px'
-                  }}
-                />
-                <Legend />
-                <Line 
-                  yAxisId="left"
-                  type="monotone" 
-                  dataKey="score" 
-                  stroke="hsl(var(--success))" 
-                  strokeWidth={2}
-                  dot={{ fill: 'hsl(var(--success))' }}
-                  name="Score (%)"
-                />
-                <Line 
-                  yAxisId="right"
-                  type="monotone" 
-                  dataKey="submissions" 
-                  stroke="hsl(var(--primary))" 
-                  strokeWidth={2}
-                  dot={{ fill: 'hsl(var(--primary))' }}
-                  name="Submissions"
-                />
-              </LineChart>
-            </ResponsiveContainer>
+            <div className="h-[200px] sm:h-[250px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={complianceHistory}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                  <XAxis dataKey="month" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
+                  <YAxis yAxisId="left" domain={[85, 100]} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
+                  <YAxis yAxisId="right" orientation="right" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
+                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
+                  <Legend wrapperStyle={{ fontSize: '11px' }} />
+                  <Line yAxisId="left" type="monotone" dataKey="score" stroke="hsl(var(--success))" strokeWidth={2} dot={{ fill: 'hsl(var(--success))' }} name="Score (%)" />
+                  <Line yAxisId="right" type="monotone" dataKey="submissions" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ fill: 'hsl(var(--primary))' }} name="Submissions" />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
 
         {/* Reports by Category */}
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <BarChart3 className="w-5 h-5 text-primary" />
+          <CardHeader className="pb-2 sm:pb-4">
+            <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
+              <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
               <span>Reports by Category</span>
             </CardTitle>
-            <CardDescription>Distribution of regulatory reports</CardDescription>
+            <CardDescription className="text-xs sm:text-sm">Distribution of regulatory reports</CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={250}>
-              <PieChart>
-                <Pie
-                  data={reportsByCategory}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={45}
-                  outerRadius={80}
-                  paddingAngle={3}
-                  dataKey="value"
-                  label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                >
-                  {reportsByCategory.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: 'hsl(var(--card))', 
-                    border: '1px solid hsl(var(--border))',
-                    borderRadius: '8px'
-                  }}
-                  formatter={(value: number) => [`${value}%`, 'Share']}
-                />
-              </PieChart>
-            </ResponsiveContainer>
+            <div className="h-[200px] sm:h-[250px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={reportsByCategory} cx="50%" cy="50%" innerRadius="35%" outerRadius="65%" paddingAngle={3} dataKey="value" label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
+                    {reportsByCategory.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} formatter={(value: number) => [`${value}%`, 'Share']} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Submission Performance */}
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <FileText className="w-5 h-5 text-primary" />
+        <CardHeader className="pb-2 sm:pb-4">
+          <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
+            <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
             <span>Submission Performance</span>
           </CardTitle>
-          <CardDescription>On-time vs late submissions by month</CardDescription>
+          <CardDescription className="text-xs sm:text-sm">On-time vs late submissions by month</CardDescription>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={submissionTrend}>
-              <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-              <XAxis dataKey="month" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
-              <YAxis tick={{ fill: 'hsl(var(--muted-foreground))' }} />
-              <Tooltip 
-                contentStyle={{ 
-                  backgroundColor: 'hsl(var(--card))', 
-                  border: '1px solid hsl(var(--border))',
-                  borderRadius: '8px'
-                }}
-              />
-              <Legend />
-              <Bar dataKey="onTime" fill="hsl(var(--success))" name="On Time" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="late" fill="hsl(var(--destructive))" name="Late" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <div className="h-[180px] sm:h-[220px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={submissionTrend}>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                <XAxis dataKey="month" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
+                <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
+                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
+                <Legend wrapperStyle={{ fontSize: '11px' }} />
+                <Bar dataKey="onTime" fill="hsl(var(--success))" name="On Time" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="late" fill="hsl(var(--destructive))" name="Late" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
         {/* Reports Table */}
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Regulatory Requirements</CardTitle>
-            <CardDescription>
-              Track compliance status and submission deadlines
-            </CardDescription>
+        <Card className="xl:col-span-2">
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Regulatory Requirements</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">Track compliance status and submission deadlines</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col sm:flex-row gap-4 mb-6">
+            <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                <Input
-                  placeholder="Search reports..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
+                <Input placeholder="Search reports..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10" />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger className="w-full sm:w-[180px]">
@@ -385,7 +340,52 @@ export const RegulatoryReporting: React.FC = () => {
               </Select>
             </div>
 
-            <div className="rounded-md border">
+            {/* Mobile Card View */}
+            <div className="block lg:hidden space-y-3">
+              {filteredReports.map((report) => (
+                <Card key={report.id} className="p-4">
+                  <div className="flex justify-between items-start mb-3">
+                    <div>
+                      <p className="font-medium text-sm">{report.reportName}</p>
+                      <p className="text-xs text-muted-foreground">{report.regulator}</p>
+                    </div>
+                    <Badge className={`${getStatusBadge(report.status)} text-xs`}>
+                      <div className="flex items-center space-x-1">
+                        {getStatusIcon(report.status)}
+                        <span className="capitalize">{report.status.replace('_', ' ')}</span>
+                      </div>
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <span className="text-muted-foreground">Category:</span>
+                      <p className="font-medium">{report.category}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Due Date:</span>
+                      <p className="font-medium">{new Date(report.dueDate).toLocaleDateString()}</p>
+                    </div>
+                  </div>
+                  <div className="flex justify-end mt-3">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          <MoreHorizontal className="w-4 h-4 mr-1" />
+                          Actions
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View</DropdownMenuItem>
+                        <DropdownMenuItem><Send className="mr-2 h-4 w-4" />Submit</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </Card>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden lg:block table-responsive rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -405,9 +405,7 @@ export const RegulatoryReporting: React.FC = () => {
                           <p className="text-xs text-muted-foreground">{report.regulator}</p>
                         </div>
                       </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{report.category}</Badge>
-                      </TableCell>
+                      <TableCell><Badge variant="outline">{report.category}</Badge></TableCell>
                       <TableCell>
                         <div className="flex items-center space-x-2">
                           <Calendar className="w-4 h-4 text-muted-foreground" />
@@ -425,25 +423,14 @@ export const RegulatoryReporting: React.FC = () => {
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm">
-                              <MoreHorizontal className="w-4 h-4" />
-                            </Button>
+                            <Button variant="ghost" size="sm"><MoreHorizontal className="w-4 h-4" /></Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <DropdownMenuItem>
-                              <Eye className="mr-2 h-4 w-4" />
-                              View Details
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <FileText className="mr-2 h-4 w-4" />
-                              Prepare Report
-                            </DropdownMenuItem>
+                            <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View Details</DropdownMenuItem>
+                            <DropdownMenuItem><FileText className="mr-2 h-4 w-4" />Prepare Report</DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem>
-                              <Send className="mr-2 h-4 w-4" />
-                              Submit
-                            </DropdownMenuItem>
+                            <DropdownMenuItem><Send className="mr-2 h-4 w-4" />Submit</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -457,59 +444,59 @@ export const RegulatoryReporting: React.FC = () => {
 
         {/* Compliance Overview */}
         <Card>
-          <CardHeader>
-            <CardTitle>Compliance Overview</CardTitle>
-            <CardDescription>Regulatory compliance health check</CardDescription>
+          <CardHeader className="pb-2 sm:pb-4">
+            <CardTitle className="text-base sm:text-lg">Compliance Overview</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">Regulatory compliance health check</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="p-4 bg-success/5 border border-success/20 rounded-lg">
-              <div className="flex items-center space-x-3">
-                <Shield className="w-8 h-8 text-success" />
+          <CardContent className="space-y-4 sm:space-y-6">
+            <div className="p-3 sm:p-4 bg-success/5 border border-success/20 rounded-lg">
+              <div className="flex items-center space-x-2 sm:space-x-3">
+                <Shield className="w-6 h-6 sm:w-8 sm:h-8 text-success" />
                 <div>
-                  <h4 className="font-medium text-success">Good Standing</h4>
-                  <p className="text-sm text-muted-foreground">All critical requirements met</p>
+                  <h4 className="font-medium text-success text-sm sm:text-base">Good Standing</h4>
+                  <p className="text-xs sm:text-sm text-muted-foreground">All critical requirements met</p>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Capital Requirements</span>
                 <span className="text-muted-foreground">100%</span>
               </div>
-              <Progress value={100} className="h-2" />
+              <Progress value={100} className="h-1.5 sm:h-2" />
             </div>
             
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Filing Completeness</span>
                 <span className="text-muted-foreground">94%</span>
               </div>
-              <Progress value={94} className="h-2" />
+              <Progress value={94} className="h-1.5 sm:h-2" />
             </div>
             
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Data Quality</span>
                 <span className="text-muted-foreground">97%</span>
               </div>
-              <Progress value={97} className="h-2" />
+              <Progress value={97} className="h-1.5 sm:h-2" />
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Regulatory Bodies</h4>
-              <div className="space-y-3">
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm">Regulatory Bodies</h4>
+              <div className="space-y-2 sm:space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Insurance Regulator</span>
-                  <Badge className="bg-success/10 text-success border-success/20">Compliant</Badge>
+                  <span className="text-xs sm:text-sm">Insurance Regulator</span>
+                  <Badge className="bg-success/10 text-success border-success/20 text-xs">Compliant</Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Financial Authority</span>
-                  <Badge className="bg-success/10 text-success border-success/20">Compliant</Badge>
+                  <span className="text-xs sm:text-sm">Financial Authority</span>
+                  <Badge className="bg-success/10 text-success border-success/20 text-xs">Compliant</Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Data Protection</span>
-                  <Badge className="bg-warning/10 text-warning border-warning/20">Review</Badge>
+                  <span className="text-xs sm:text-sm">Data Protection</span>
+                  <Badge className="bg-warning/10 text-warning border-warning/20 text-xs">Review</Badge>
                 </div>
               </div>
             </div>

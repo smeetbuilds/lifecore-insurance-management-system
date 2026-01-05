@@ -156,84 +156,84 @@ export const ClaimsProcessing: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-h1 font-bold text-foreground">Claims Processing</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="text-h1 text-foreground">Claims Processing</h1>
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
             Manage claim submissions, investigations, and settlements
           </p>
         </div>
-        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground">
+        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
           <Plus className="w-4 h-4 mr-2" />
           New Claim
         </Button>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Total Claims</p>
-                <p className="text-2xl font-bold">1,247</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Total Claims</p>
+                <p className="stat-card-value">1,247</p>
               </div>
-              <Shield className="w-8 h-8 text-primary" />
+              <Shield className="stat-card-icon text-primary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Pending Review</p>
-                <p className="text-2xl font-bold text-warning">89</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Pending Review</p>
+                <p className="stat-card-value text-warning">89</p>
               </div>
-              <Clock className="w-8 h-8 text-warning" />
+              <Clock className="stat-card-icon text-warning hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Under Investigation</p>
-                <p className="text-2xl font-bold text-secondary">34</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Investigation</p>
+                <p className="stat-card-value text-secondary">34</p>
               </div>
-              <AlertTriangle className="w-8 h-8 text-secondary" />
+              <AlertTriangle className="stat-card-icon text-secondary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Avg Settlement Time</p>
-                <p className="text-2xl font-bold text-success">12.5 days</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Avg Settlement</p>
+                <p className="stat-card-value text-success">12.5d</p>
               </div>
-              <CheckCircle className="w-8 h-8 text-success" />
+              <CheckCircle className="stat-card-icon text-success hidden sm:block" />
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
         {/* Claims Table */}
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Active Claims</CardTitle>
-            <CardDescription>
+        <Card className="xl:col-span-2">
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Active Claims</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Monitor and manage ongoing claim investigations and processing
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col sm:flex-row gap-4 mb-6">
+            <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                 <Input
-                  placeholder="Search claims by number or claimant..."
+                  placeholder="Search claims..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10"
@@ -255,7 +255,57 @@ export const ClaimsProcessing: React.FC = () => {
               </Select>
             </div>
 
-            <div className="rounded-md border">
+            {/* Mobile Card View */}
+            <div className="block lg:hidden space-y-3">
+              {filteredClaims.map((claim) => (
+                <Card key={claim.id} className="p-4">
+                  <div className="flex justify-between items-start mb-3">
+                    <div>
+                      <p className="font-medium text-sm">{claim.claimNumber}</p>
+                      <p className="text-xs text-muted-foreground">{claim.claimantName}</p>
+                    </div>
+                    <Badge className={`${getPriorityBadge(claim.priority)} text-xs`}>
+                      {claim.priority.toUpperCase()}
+                    </Badge>
+                  </div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <Badge className={`${getStatusBadge(claim.status)} text-xs`}>
+                      <div className="flex items-center space-x-1">
+                        {getStatusIcon(claim.status)}
+                        <span className="capitalize">{claim.status.replace('_', ' ')}</span>
+                      </div>
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <span className="text-muted-foreground">Type:</span>
+                      <p className="font-medium">{claim.claimType}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Amount:</span>
+                      <p className="font-medium">${claim.claimAmount.toLocaleString()}</p>
+                    </div>
+                  </div>
+                  <div className="flex justify-end mt-3">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          <MoreHorizontal className="w-4 h-4 mr-1" />
+                          Actions
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View</DropdownMenuItem>
+                        <DropdownMenuItem><UserCheck className="mr-2 h-4 w-4" />Assign</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </Card>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden lg:block table-responsive rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -297,23 +347,11 @@ export const ClaimsProcessing: React.FC = () => {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <DropdownMenuItem>
-                              <Eye className="mr-2 h-4 w-4" />
-                              View Details
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <UserCheck className="mr-2 h-4 w-4" />
-                              Assign Investigator
-                            </DropdownMenuItem>
+                            <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View Details</DropdownMenuItem>
+                            <DropdownMenuItem><UserCheck className="mr-2 h-4 w-4" />Assign Investigator</DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem>
-                              <Phone className="mr-2 h-4 w-4" />
-                              Contact Claimant
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Mail className="mr-2 h-4 w-4" />
-                              Send Documentation
-                            </DropdownMenuItem>
+                            <DropdownMenuItem><Phone className="mr-2 h-4 w-4" />Contact Claimant</DropdownMenuItem>
+                            <DropdownMenuItem><Mail className="mr-2 h-4 w-4" />Send Documentation</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -327,59 +365,59 @@ export const ClaimsProcessing: React.FC = () => {
 
         {/* Claims Analytics */}
         <Card>
-          <CardHeader>
-            <CardTitle>Claims Analytics</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Claims Analytics</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Key metrics and performance indicators
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+          <CardContent className="space-y-4 sm:space-y-6">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Settlement Efficiency</span>
                 <span className="text-muted-foreground">87%</span>
               </div>
               <Progress value={87} className="h-2" />
             </div>
             
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Fraud Detection Rate</span>
                 <span className="text-muted-foreground">94%</span>
               </div>
               <Progress value={94} className="h-2" />
             </div>
             
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Customer Satisfaction</span>
                 <span className="text-muted-foreground">91%</span>
               </div>
               <Progress value={91} className="h-2" />
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Recent Activity</h4>
-              <div className="space-y-3">
-                <div className="flex items-center space-x-3">
-                  <CheckCircle className="w-4 h-4 text-success" />
-                  <div className="flex-1">
-                    <p className="text-sm font-medium">Claim Approved</p>
-                    <p className="text-xs text-muted-foreground">CLM-2024-0155 - $125,000</p>
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Recent Activity</h4>
+              <div className="space-y-2 sm:space-y-3">
+                <div className="flex items-center space-x-2 sm:space-x-3">
+                  <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-success flex-shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs sm:text-sm font-medium truncate">Claim Approved</p>
+                    <p className="text-xs text-muted-foreground truncate">CLM-2024-0155 - $125K</p>
                   </div>
                 </div>
-                <div className="flex items-center space-x-3">
-                  <AlertTriangle className="w-4 h-4 text-warning" />
-                  <div className="flex-1">
-                    <p className="text-sm font-medium">Investigation Required</p>
-                    <p className="text-xs text-muted-foreground">CLM-2024-0159 - Suspicious activity</p>
+                <div className="flex items-center space-x-2 sm:space-x-3">
+                  <AlertTriangle className="w-3 h-3 sm:w-4 sm:h-4 text-warning flex-shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs sm:text-sm font-medium truncate">Investigation Required</p>
+                    <p className="text-xs text-muted-foreground truncate">CLM-2024-0159</p>
                   </div>
                 </div>
-                <div className="flex items-center space-x-3">
-                  <FileText className="w-4 h-4 text-primary" />
-                  <div className="flex-1">
-                    <p className="text-sm font-medium">New Claim Submitted</p>
-                    <p className="text-xs text-muted-foreground">CLM-2024-0160 - Death benefit</p>
+                <div className="flex items-center space-x-2 sm:space-x-3">
+                  <FileText className="w-3 h-3 sm:w-4 sm:h-4 text-primary flex-shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs sm:text-sm font-medium truncate">New Claim Submitted</p>
+                    <p className="text-xs text-muted-foreground truncate">CLM-2024-0160</p>
                   </div>
                 </div>
               </div>

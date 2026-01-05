@@ -94,18 +94,18 @@ export const BusinessIntelligence: React.FC = () => {
   const [dateRange, setDateRange] = useState('last-30-days');
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-h1 font-bold text-foreground">Business Intelligence</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="text-h1 text-foreground">Business Intelligence</h1>
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
             Advanced analytics, data visualization, and predictive insights
           </p>
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <Select value={dateRange} onValueChange={setDateRange}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-full sm:w-[160px]">
               <SelectValue placeholder="Select range" />
             </SelectTrigger>
             <SelectContent>
@@ -115,303 +115,252 @@ export const BusinessIntelligence: React.FC = () => {
               <SelectItem value="ytd">Year to Date</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline">
-            <RefreshCw className="w-4 h-4 mr-2" />
-            Refresh
-          </Button>
-          <Button className="bg-primary hover:bg-primary-hover text-primary-foreground">
-            <Download className="w-4 h-4 mr-2" />
-            Export
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" className="flex-1 sm:flex-none">
+              <RefreshCw className="w-4 h-4 sm:mr-2" />
+              <span className="hidden sm:inline">Refresh</span>
+            </Button>
+            <Button size="sm" className="flex-1 sm:flex-none bg-primary hover:bg-primary-hover text-primary-foreground">
+              <Download className="w-4 h-4 sm:mr-2" />
+              <span className="hidden sm:inline">Export</span>
+            </Button>
+          </div>
         </div>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Total Revenue</p>
-                <p className="text-2xl font-bold">$47.2M</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Total Revenue</p>
+                <p className="stat-card-value">$47.2M</p>
                 <p className="text-xs text-success">+12.5% vs LY</p>
               </div>
-              <TrendingUp className="w-8 h-8 text-success" />
+              <TrendingUp className="stat-card-icon text-success hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Loss Ratio</p>
-                <p className="text-2xl font-bold">65.6%</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Loss Ratio</p>
+                <p className="stat-card-value">65.6%</p>
                 <p className="text-xs text-success">-2.3% vs LY</p>
               </div>
-              <PieChartIcon className="w-8 h-8 text-primary" />
+              <PieChartIcon className="stat-card-icon text-primary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Customer LTV</p>
-                <p className="text-2xl font-bold">$125K</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Customer LTV</p>
+                <p className="stat-card-value">$125K</p>
                 <p className="text-xs text-success">+8.7% vs LY</p>
               </div>
-              <LineChartIcon className="w-8 h-8 text-secondary" />
+              <LineChartIcon className="stat-card-icon text-secondary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Data Sources</p>
-                <p className="text-2xl font-bold">12</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Data Sources</p>
+                <p className="stat-card-value">12</p>
                 <p className="text-xs text-muted-foreground">All synced</p>
               </div>
-              <Database className="w-8 h-8 text-warning" />
+              <Database className="stat-card-icon text-warning hidden sm:block" />
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Charts Row 1 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* Loss Ratio Trend */}
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <LineChartIcon className="w-5 h-5 text-primary" />
+          <CardHeader className="pb-2 sm:pb-4">
+            <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
+              <LineChartIcon className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
               <span>Loss Ratio Trend</span>
             </CardTitle>
-            <CardDescription>Monthly loss ratio vs target</CardDescription>
+            <CardDescription className="text-xs sm:text-sm">Monthly loss ratio vs target</CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={280}>
-              <LineChart data={lossRatioTrend}>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                <XAxis dataKey="month" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
-                <YAxis domain={[60, 72]} tick={{ fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => `${v}%`} />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: 'hsl(var(--card))', 
-                    border: '1px solid hsl(var(--border))',
-                    borderRadius: '8px'
-                  }}
-                  formatter={(value: number) => [`${value}%`, '']}
-                />
-                <Legend />
-                <Line 
-                  type="monotone" 
-                  dataKey="lossRatio" 
-                  stroke="hsl(var(--primary))" 
-                  strokeWidth={2}
-                  dot={{ fill: 'hsl(var(--primary))' }}
-                  name="Loss Ratio"
-                />
-                <Line 
-                  type="monotone" 
-                  dataKey="target" 
-                  stroke="hsl(var(--destructive))" 
-                  strokeWidth={2}
-                  strokeDasharray="5 5"
-                  dot={false}
-                  name="Target"
-                />
-              </LineChart>
-            </ResponsiveContainer>
+            <div className="chart-container">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={lossRatioTrend}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                  <XAxis dataKey="month" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
+                  <YAxis domain={[60, 72]} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
+                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} formatter={(value: number) => [`${value}%`, '']} />
+                  <Legend wrapperStyle={{ fontSize: '11px' }} />
+                  <Line type="monotone" dataKey="lossRatio" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ fill: 'hsl(var(--primary))' }} name="Loss Ratio" />
+                  <Line type="monotone" dataKey="target" stroke="hsl(var(--destructive))" strokeWidth={2} strokeDasharray="5 5" dot={false} name="Target" />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
 
         {/* Customer Segments */}
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <PieChartIcon className="w-5 h-5 text-primary" />
+          <CardHeader className="pb-2 sm:pb-4">
+            <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
+              <PieChartIcon className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
               <span>Customer Segments</span>
             </CardTitle>
-            <CardDescription>Premium distribution by segment</CardDescription>
+            <CardDescription className="text-xs sm:text-sm">Premium distribution by segment</CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={280}>
-              <PieChart>
-                <Pie
-                  data={customerSegments}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={50}
-                  outerRadius={90}
-                  paddingAngle={3}
-                  dataKey="value"
-                  label={({ segment, percent }) => `${segment} ${(percent * 100).toFixed(0)}%`}
-                >
-                  {customerSegments.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: 'hsl(var(--card))', 
-                    border: '1px solid hsl(var(--border))',
-                    borderRadius: '8px'
-                  }}
-                  formatter={(value: number) => [`${value}%`, 'Share']}
-                />
-              </PieChart>
-            </ResponsiveContainer>
+            <div className="chart-container">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={customerSegments} cx="50%" cy="50%" innerRadius="35%" outerRadius="65%" paddingAngle={3} dataKey="value" label={({ segment, percent }) => `${segment} ${(percent * 100).toFixed(0)}%`}>
+                    {customerSegments.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} formatter={(value: number) => [`${value}%`, 'Share']} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Charts Row 2 */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
         {/* Product Performance */}
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <BarChart3 className="w-5 h-5 text-primary" />
+        <Card className="xl:col-span-2">
+          <CardHeader className="pb-2 sm:pb-4">
+            <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
+              <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
               <span>Product Performance</span>
             </CardTitle>
-            <CardDescription>Premium and growth by product line</CardDescription>
+            <CardDescription className="text-xs sm:text-sm">Premium and growth by product line</CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={280}>
-              <BarChart data={productPerformance}>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                <XAxis dataKey="product" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
-                <YAxis yAxisId="left" tick={{ fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => `$${v}M`} />
-                <YAxis yAxisId="right" orientation="right" tick={{ fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => `${v}%`} />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: 'hsl(var(--card))', 
-                    border: '1px solid hsl(var(--border))',
-                    borderRadius: '8px'
-                  }}
-                />
-                <Legend />
-                <Bar yAxisId="left" dataKey="premium" fill="hsl(var(--primary))" name="Premium ($M)" radius={[4, 4, 0, 0]} />
-                <Bar yAxisId="right" dataKey="growth" fill="hsl(var(--success))" name="Growth (%)" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <div className="chart-container">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={productPerformance}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                  <XAxis dataKey="product" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
+                  <YAxis yAxisId="left" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} tickFormatter={(v) => `$${v}M`} />
+                  <YAxis yAxisId="right" orientation="right" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
+                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
+                  <Legend wrapperStyle={{ fontSize: '11px' }} />
+                  <Bar yAxisId="left" dataKey="premium" fill="hsl(var(--primary))" name="Premium ($M)" radius={[4, 4, 0, 0]} />
+                  <Bar yAxisId="right" dataKey="growth" fill="hsl(var(--success))" name="Growth (%)" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
 
-        {/* Predictive Model Accuracy */}
+        {/* Model Accuracy */}
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <TrendingUp className="w-5 h-5 text-primary" />
+          <CardHeader className="pb-2 sm:pb-4">
+            <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
+              <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
               <span>Model Accuracy</span>
             </CardTitle>
-            <CardDescription>AI model performance</CardDescription>
+            <CardDescription className="text-xs sm:text-sm">AI model performance</CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={280}>
-              <RadarChart data={predictiveMetrics}>
-                <PolarGrid className="stroke-muted" />
-                <PolarAngleAxis dataKey="metric" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
-                <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fill: 'hsl(var(--muted-foreground))' }} />
-                <Radar
-                  name="Accuracy"
-                  dataKey="A"
-                  stroke="hsl(var(--primary))"
-                  fill="hsl(var(--primary))"
-                  fillOpacity={0.3}
-                />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: 'hsl(var(--card))', 
-                    border: '1px solid hsl(var(--border))',
-                    borderRadius: '8px'
-                  }}
-                  formatter={(value: number) => [`${value}%`, 'Accuracy']}
-                />
-              </RadarChart>
-            </ResponsiveContainer>
+            <div className="chart-container">
+              <ResponsiveContainer width="100%" height="100%">
+                <RadarChart data={predictiveMetrics}>
+                  <PolarGrid className="stroke-muted" />
+                  <PolarAngleAxis dataKey="metric" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 9 }} />
+                  <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 9 }} />
+                  <Radar name="Accuracy" dataKey="A" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.3} />
+                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} formatter={(value: number) => [`${value}%`, 'Accuracy']} />
+                </RadarChart>
+              </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Channel Trends */}
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Layers className="w-5 h-5 text-primary" />
+        <CardHeader className="pb-2 sm:pb-4">
+          <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
+            <Layers className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
             <span>Distribution Channel Trends</span>
           </CardTitle>
-          <CardDescription>Policy sales by channel over time</CardDescription>
+          <CardDescription className="text-xs sm:text-sm">Policy sales by channel over time</CardDescription>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={280}>
-            <AreaChart data={channelTrends}>
-              <defs>
-                <linearGradient id="colorDirect" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
-                  <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
-                </linearGradient>
-                <linearGradient id="colorAgents" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="hsl(var(--success))" stopOpacity={0.3}/>
-                  <stop offset="95%" stopColor="hsl(var(--success))" stopOpacity={0}/>
-                </linearGradient>
-                <linearGradient id="colorDigital" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="hsl(var(--warning))" stopOpacity={0.3}/>
-                  <stop offset="95%" stopColor="hsl(var(--warning))" stopOpacity={0}/>
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-              <XAxis dataKey="month" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
-              <YAxis tick={{ fill: 'hsl(var(--muted-foreground))' }} />
-              <Tooltip 
-                contentStyle={{ 
-                  backgroundColor: 'hsl(var(--card))', 
-                  border: '1px solid hsl(var(--border))',
-                  borderRadius: '8px'
-                }}
-              />
-              <Legend />
-              <Area type="monotone" dataKey="direct" stroke="hsl(var(--primary))" fillOpacity={1} fill="url(#colorDirect)" name="Direct" />
-              <Area type="monotone" dataKey="agents" stroke="hsl(var(--success))" fillOpacity={1} fill="url(#colorAgents)" name="Agents" />
-              <Area type="monotone" dataKey="digital" stroke="hsl(var(--warning))" fillOpacity={1} fill="url(#colorDigital)" name="Digital" />
-            </AreaChart>
-          </ResponsiveContainer>
+          <div className="chart-container">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={channelTrends}>
+                <defs>
+                  <linearGradient id="colorDirect" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
+                  </linearGradient>
+                  <linearGradient id="colorAgents" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="hsl(var(--success))" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="hsl(var(--success))" stopOpacity={0}/>
+                  </linearGradient>
+                  <linearGradient id="colorDigital" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="hsl(var(--warning))" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="hsl(var(--warning))" stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                <XAxis dataKey="month" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
+                <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
+                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
+                <Legend wrapperStyle={{ fontSize: '11px' }} />
+                <Area type="monotone" dataKey="direct" stroke="hsl(var(--primary))" fillOpacity={1} fill="url(#colorDirect)" name="Direct" />
+                <Area type="monotone" dataKey="agents" stroke="hsl(var(--success))" fillOpacity={1} fill="url(#colorAgents)" name="Agents" />
+                <Area type="monotone" dataKey="digital" stroke="hsl(var(--warning))" fillOpacity={1} fill="url(#colorDigital)" name="Digital" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
         </CardContent>
       </Card>
 
       {/* Data Insights */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Analytics Dashboards</CardTitle>
-            <CardDescription>Pre-built and custom analytics dashboards</CardDescription>
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
+        <Card className="xl:col-span-2">
+          <CardHeader className="pb-2 sm:pb-4">
+            <CardTitle className="text-base sm:text-lg">Analytics Dashboards</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">Pre-built and custom analytics dashboards</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <Card className="border-primary/20 cursor-pointer hover:border-primary/40 transition-colors">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <BarChart3 className="w-5 h-5 text-primary" />
+                <CardHeader className="pb-2 sm:pb-3">
+                  <CardTitle className="text-sm sm:text-lg flex items-center gap-2">
+                    <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
                     Sales Analytics
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground mb-3">Premium trends, product mix, channel performance</p>
-                  <Badge variant="outline">12 widgets</Badge>
+                <CardContent className="pt-0">
+                  <p className="text-xs sm:text-sm text-muted-foreground mb-2 sm:mb-3">Premium trends, product mix, channel performance</p>
+                  <Badge variant="outline" className="text-xs">12 widgets</Badge>
                 </CardContent>
               </Card>
 
               <Card className="border-success/20 cursor-pointer hover:border-success/40 transition-colors">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <PieChartIcon className="w-5 h-5 text-success" />
+                <CardHeader className="pb-2 sm:pb-3">
+                  <CardTitle className="text-sm sm:text-lg flex items-center gap-2">
+                    <PieChartIcon className="w-4 h-4 sm:w-5 sm:h-5 text-success" />
                     Claims Analytics
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground mb-3">Claims trends, settlement analysis, fraud patterns</p>
-                  <Badge variant="outline">8 widgets</Badge>
+                <CardContent className="pt-0">
+                  <p className="text-xs sm:text-sm text-muted-foreground mb-2 sm:mb-3">Claims trends, settlement analysis, fraud patterns</p>
+                  <Badge variant="outline" className="text-xs">8 widgets</Badge>
                 </CardContent>
               </Card>
             </div>
@@ -419,44 +368,44 @@ export const BusinessIntelligence: React.FC = () => {
         </Card>
 
         <Card>
-          <CardHeader>
-            <CardTitle>Data Insights</CardTitle>
-            <CardDescription>AI-generated recommendations</CardDescription>
+          <CardHeader className="pb-2 sm:pb-4">
+            <CardTitle className="text-base sm:text-lg">Data Insights</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">AI-generated recommendations</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="p-4 bg-success/5 border border-success/20 rounded-lg">
-              <div className="flex items-start space-x-3">
-                <TrendingUp className="w-5 h-5 text-success mt-0.5" />
+          <CardContent className="space-y-3 sm:space-y-4">
+            <div className="p-3 sm:p-4 bg-success/5 border border-success/20 rounded-lg">
+              <div className="flex items-start space-x-2 sm:space-x-3">
+                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-success mt-0.5 flex-shrink-0" />
                 <div>
-                  <h4 className="font-medium text-success">Growth Opportunity</h4>
-                  <p className="text-sm text-muted-foreground mt-1">Term life showing 23% growth in 25-35 segment.</p>
+                  <h4 className="font-medium text-success text-sm">Growth Opportunity</h4>
+                  <p className="text-xs text-muted-foreground mt-1">Term life showing 23% growth in 25-35 segment.</p>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Model Accuracy</h4>
-              <div className="space-y-3">
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm">Model Accuracy</h4>
+              <div className="space-y-2 sm:space-y-3">
                 <div className="space-y-1">
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between text-xs">
                     <span>Churn Prediction</span>
                     <span className="font-medium">94%</span>
                   </div>
-                  <Progress value={94} className="h-2" />
+                  <Progress value={94} className="h-1.5 sm:h-2" />
                 </div>
                 <div className="space-y-1">
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between text-xs">
                     <span>Risk Scoring</span>
                     <span className="font-medium">89%</span>
                   </div>
-                  <Progress value={89} className="h-2" />
+                  <Progress value={89} className="h-1.5 sm:h-2" />
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t">
-              <Button variant="outline" size="sm" className="w-full justify-start">
-                <Layers className="w-4 h-4 mr-2" />
+            <div className="pt-3 sm:pt-4 border-t">
+              <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                <Layers className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                 Create Dashboard
               </Button>
             </div>

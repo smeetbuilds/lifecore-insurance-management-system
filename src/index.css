@@ -175,7 +175,7 @@
 
   /* Responsive container with proper gutters */
   .container-responsive {
-    @apply w-full mx-auto px-4 sm:px-6 lg:px-8;
+    @apply w-full mx-auto px-3 sm:px-4 md:px-6 lg:px-8;
     max-width: 1400px;
   }
 
@@ -200,15 +200,28 @@
 
   /* Responsive text utilities */
   .text-responsive-xl {
-    @apply text-lg sm:text-xl lg:text-2xl xl:text-3xl;
+    @apply text-xl sm:text-2xl lg:text-3xl;
   }
   
   .text-responsive-lg {
-    @apply text-base sm:text-lg lg:text-xl;
+    @apply text-lg sm:text-xl lg:text-2xl;
   }
   
   .text-responsive-md {
-    @apply text-sm sm:text-base lg:text-lg;
+    @apply text-sm sm:text-base;
+  }
+
+  /* Responsive headings */
+  .text-h1 {
+    @apply text-xl sm:text-2xl lg:text-3xl font-bold;
+  }
+
+  .text-h2 {
+    @apply text-lg sm:text-xl lg:text-2xl font-semibold;
+  }
+
+  .text-h3 {
+    @apply text-base sm:text-lg lg:text-xl font-medium;
   }
 
   /* Enhanced scrollbar styling */
@@ -238,8 +251,12 @@
 
   /* Mobile responsive table wrapper */
   .table-responsive {
-    @apply overflow-x-auto;
+    @apply overflow-x-auto -mx-3 sm:-mx-4 md:mx-0;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .table-responsive > table {
+    @apply min-w-[640px] md:min-w-0;
   }
 
   /* Focus and accessibility improvements */
@@ -268,6 +285,50 @@
   .loading-spinner {
     @apply h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent;
   }
+
+  /* Mobile card stack */
+  .card-stack-mobile {
+    @apply flex flex-col space-y-3 sm:hidden;
+  }
+
+  /* Hide on mobile */
+  .hide-mobile {
+    @apply hidden sm:table-cell;
+  }
+
+  /* Show only on mobile */
+  .show-mobile {
+    @apply sm:hidden;
+  }
+
+  /* Responsive tabs */
+  .tabs-responsive {
+    @apply overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .tabs-responsive::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Mobile-optimized stat cards */
+  .stat-card {
+    @apply p-3 sm:p-4;
+  }
+
+  .stat-card-value {
+    @apply text-lg sm:text-2xl font-bold;
+  }
+
+  .stat-card-icon {
+    @apply w-6 h-6 sm:w-8 sm:h-8;
+  }
+
+  /* Responsive chart container */
+  .chart-container {
+    @apply w-full min-h-[200px] sm:min-h-[250px] lg:min-h-[300px];
+  }
 }
 
 @layer utilities {
@@ -282,24 +343,29 @@
 
   /* Responsive padding utilities */
   .p-responsive {
-    @apply p-4 sm:p-6 lg:p-8;
+    @apply p-3 sm:p-4 md:p-6 lg:p-8;
   }
   
   .px-responsive {
-    @apply px-4 sm:px-6 lg:px-8;
+    @apply px-3 sm:px-4 md:px-6 lg:px-8;
   }
   
   .py-responsive {
-    @apply py-4 sm:py-6 lg:py-8;
+    @apply py-3 sm:py-4 md:py-6 lg:py-8;
   }
 
   /* Gap utilities for responsive layouts */
   .gap-responsive {
-    @apply gap-4 sm:gap-6 lg:gap-8;
+    @apply gap-3 sm:gap-4 md:gap-6;
   }
   
   .gap-responsive-sm {
     @apply gap-2 sm:gap-3 lg:gap-4;
+  }
+
+  /* Truncate text with ellipsis */
+  .truncate-responsive {
+    @apply truncate max-w-[120px] sm:max-w-[200px] lg:max-w-none;
   }
 }
 

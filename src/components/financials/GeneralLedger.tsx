@@ -138,52 +138,51 @@ export const GeneralLedger: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-h1 font-bold text-foreground">General Ledger</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="text-h1 text-foreground">General Ledger</h1>
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
             Monitor financial transactions, account balances, and regulatory compliance
           </p>
         </div>
-        <div className="flex items-center space-x-2">
-          <Button variant="outline">
-            <Download className="w-4 h-4 mr-2" />
-            Export
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" className="flex-1 sm:flex-none">
+            <Download className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Export</span>
           </Button>
-          <Button className="bg-primary hover:bg-primary-hover text-primary-foreground">
-            <Eye className="w-4 h-4 mr-2" />
-            View Reports
+          <Button size="sm" className="flex-1 sm:flex-none bg-primary hover:bg-primary-hover text-primary-foreground">
+            <Eye className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">View Reports</span>
           </Button>
         </div>
       </div>
 
       {/* Account Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {accountSummary.map((account, index) => (
           <Card key={index}>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-sm font-medium text-muted-foreground">{account.account}</p>
-                <Calculator className="w-4 h-4 text-primary" />
+            <CardContent className="stat-card">
+              <div className="flex items-center justify-between mb-1 sm:mb-2">
+                <p className="text-xs sm:text-sm font-medium text-muted-foreground truncate">{account.account}</p>
+                <Calculator className="w-3 h-3 sm:w-4 sm:h-4 text-primary hidden sm:block" />
               </div>
               <div className="space-y-1">
-                <p className="text-2xl font-bold">${(account.currentBalance / 1000000).toFixed(1)}M</p>
+                <p className="stat-card-value">${(account.currentBalance / 1000000).toFixed(1)}M</p>
                 <div className="flex items-center space-x-1">
                   {account.change > 0 ? (
-                    <TrendingUp className="w-4 h-4 text-success" />
+                    <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 text-success" />
                   ) : account.change < 0 ? (
-                    <TrendingDown className="w-4 h-4 text-destructive" />
+                    <TrendingDown className="w-3 h-3 sm:w-4 sm:h-4 text-destructive" />
                   ) : null}
-                  <span className={`text-sm font-medium ${
+                  <span className={`text-xs sm:text-sm font-medium ${
                     account.change > 0 ? 'text-success' : 
                     account.change < 0 ? 'text-destructive' : 
                     'text-muted-foreground'
                   }`}>
                     {account.change > 0 ? '+' : ''}{account.change}%
                   </span>
-                  <span className="text-sm text-muted-foreground">vs last month</span>
                 </div>
               </div>
             </CardContent>
@@ -191,47 +190,75 @@ export const GeneralLedger: React.FC = () => {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
         {/* Transaction Log */}
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Recent Transactions</CardTitle>
-            <CardDescription>
+        <Card className="xl:col-span-2">
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Recent Transactions</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Latest financial transactions and account movements
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col sm:flex-row gap-4 mb-6">
-              <Select value={periodFilter} onValueChange={setPeriodFilter}>
-                <SelectTrigger className="w-full sm:w-[180px]">
-                  <SelectValue placeholder="Select period" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="current-month">Current Month</SelectItem>
-                  <SelectItem value="last-month">Last Month</SelectItem>
-                  <SelectItem value="quarter">This Quarter</SelectItem>
-                  <SelectItem value="year">This Year</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select value={accountFilter} onValueChange={setAccountFilter}>
-                <SelectTrigger className="w-full sm:w-[180px]">
-                  <SelectValue placeholder="Filter by account" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Accounts</SelectItem>
-                  <SelectItem value="premium">Premium Income</SelectItem>
-                  <SelectItem value="claims">Claims Expense</SelectItem>
-                  <SelectItem value="commission">Commission</SelectItem>
-                  <SelectItem value="investment">Investment</SelectItem>
-                </SelectContent>
-              </Select>
-              <Button variant="outline">
-                <Filter className="w-4 h-4 mr-2" />
-                More Filters
-              </Button>
+            <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6">
+              <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
+                <Select value={periodFilter} onValueChange={setPeriodFilter}>
+                  <SelectTrigger className="w-full sm:w-[160px]">
+                    <SelectValue placeholder="Select period" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="current-month">Current Month</SelectItem>
+                    <SelectItem value="last-month">Last Month</SelectItem>
+                    <SelectItem value="quarter">This Quarter</SelectItem>
+                    <SelectItem value="year">This Year</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select value={accountFilter} onValueChange={setAccountFilter}>
+                  <SelectTrigger className="w-full sm:w-[160px]">
+                    <SelectValue placeholder="Filter account" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Accounts</SelectItem>
+                    <SelectItem value="premium">Premium Income</SelectItem>
+                    <SelectItem value="claims">Claims Expense</SelectItem>
+                    <SelectItem value="commission">Commission</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
-            <div className="rounded-md border">
+            {/* Mobile Card View */}
+            <div className="block lg:hidden space-y-3">
+              {mockTransactions.map((transaction) => (
+                <Card key={transaction.id} className="p-4">
+                  <div className="flex justify-between items-start mb-2">
+                    <div>
+                      <p className="font-medium text-sm">{transaction.reference}</p>
+                      <p className="text-xs text-muted-foreground">{new Date(transaction.date).toLocaleDateString()}</p>
+                    </div>
+                    <Badge className={`${getTransactionBadge(transaction.type)} text-xs`}>
+                      <div className="flex items-center space-x-1">
+                        {getTransactionIcon(transaction.type)}
+                        <span className="capitalize">{transaction.type}</span>
+                      </div>
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-muted-foreground mb-2 line-clamp-2">{transaction.description}</p>
+                  <div className="flex justify-between text-xs">
+                    <div>
+                      {transaction.debit > 0 && <span className="text-destructive">-${transaction.debit.toLocaleString()}</span>}
+                      {transaction.credit > 0 && <span className="text-success">+${transaction.credit.toLocaleString()}</span>}
+                    </div>
+                    <span className={`font-medium ${transaction.balance >= 0 ? 'text-success' : 'text-destructive'}`}>
+                      Bal: ${transaction.balance.toLocaleString()}
+                    </span>
+                  </div>
+                </Card>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden lg:block table-responsive rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -256,7 +283,7 @@ export const GeneralLedger: React.FC = () => {
                       <TableCell className="font-medium">{transaction.reference}</TableCell>
                       <TableCell>
                         <div>
-                          <p className="text-sm font-medium">{transaction.description}</p>
+                          <p className="text-sm font-medium truncate max-w-[200px]">{transaction.description}</p>
                           <p className="text-xs text-muted-foreground">{transaction.account}</p>
                         </div>
                       </TableCell>
@@ -269,18 +296,10 @@ export const GeneralLedger: React.FC = () => {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        {transaction.debit > 0 && (
-                          <span className="text-destructive">
-                            ${transaction.debit.toLocaleString()}
-                          </span>
-                        )}
+                        {transaction.debit > 0 && <span className="text-destructive">${transaction.debit.toLocaleString()}</span>}
                       </TableCell>
                       <TableCell className="text-right">
-                        {transaction.credit > 0 && (
-                          <span className="text-success">
-                            ${transaction.credit.toLocaleString()}
-                          </span>
-                        )}
+                        {transaction.credit > 0 && <span className="text-success">${transaction.credit.toLocaleString()}</span>}
                       </TableCell>
                       <TableCell className="text-right font-medium">
                         <span className={transaction.balance >= 0 ? 'text-success' : 'text-destructive'}>
@@ -297,81 +316,58 @@ export const GeneralLedger: React.FC = () => {
 
         {/* Financial Ratios & Compliance */}
         <Card>
-          <CardHeader>
-            <CardTitle>Financial Ratios</CardTitle>
-            <CardDescription>
-              Key financial metrics and regulatory compliance indicators
-            </CardDescription>
+          <CardHeader className="pb-2 sm:pb-4">
+            <CardTitle className="text-base sm:text-lg">Financial Ratios</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">Key financial metrics and compliance</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-4">
+          <CardContent className="space-y-4 sm:space-y-6">
+            <div className="space-y-3 sm:space-y-4">
               <div className="flex justify-between items-center">
-                <span className="text-sm font-medium">Solvency Ratio</span>
-                <Badge className="bg-success/10 text-success border-success/20">
-                  152%
-                </Badge>
+                <span className="text-xs sm:text-sm font-medium">Solvency Ratio</span>
+                <Badge className="bg-success/10 text-success border-success/20 text-xs">152%</Badge>
               </div>
-              
               <div className="flex justify-between items-center">
-                <span className="text-sm font-medium">Liquidity Ratio</span>
-                <Badge className="bg-success/10 text-success border-success/20">
-                  2.34
-                </Badge>
+                <span className="text-xs sm:text-sm font-medium">Liquidity Ratio</span>
+                <Badge className="bg-success/10 text-success border-success/20 text-xs">2.34</Badge>
               </div>
-              
               <div className="flex justify-between items-center">
-                <span className="text-sm font-medium">Claims Ratio</span>
-                <Badge className="bg-warning/10 text-warning border-warning/20">
-                  78%
-                </Badge>
+                <span className="text-xs sm:text-sm font-medium">Claims Ratio</span>
+                <Badge className="bg-warning/10 text-warning border-warning/20 text-xs">78%</Badge>
               </div>
-              
               <div className="flex justify-between items-center">
-                <span className="text-sm font-medium">Expense Ratio</span>
-                <Badge className="bg-primary/10 text-primary border-primary/20">
-                  23%
-                </Badge>
+                <span className="text-xs sm:text-sm font-medium">Expense Ratio</span>
+                <Badge className="bg-primary/10 text-primary border-primary/20 text-xs">23%</Badge>
               </div>
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Regulatory Status</h4>
-              <div className="space-y-3">
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm">Regulatory Status</h4>
+              <div className="space-y-2 sm:space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Capital Adequacy</span>
-                  <Badge className="bg-success/10 text-success border-success/20">
-                    Compliant
-                  </Badge>
+                  <span className="text-xs sm:text-sm">Capital Adequacy</span>
+                  <Badge className="bg-success/10 text-success border-success/20 text-xs">Compliant</Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Reserve Requirements</span>
-                  <Badge className="bg-success/10 text-success border-success/20">
-                    Met
-                  </Badge>
+                  <span className="text-xs sm:text-sm">Reserve Requirements</span>
+                  <Badge className="bg-success/10 text-success border-success/20 text-xs">Met</Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Reporting Status</span>
-                  <Badge className="bg-warning/10 text-warning border-warning/20">
-                    Due Soon
-                  </Badge>
+                  <span className="text-xs sm:text-sm">Reporting Status</span>
+                  <Badge className="bg-warning/10 text-warning border-warning/20 text-xs">Due Soon</Badge>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Quick Actions</h4>
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm">Quick Actions</h4>
               <div className="space-y-2">
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <FileText className="w-4 h-4 mr-2" />
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <FileText className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   Generate P&L Report
                 </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <Calculator className="w-4 h-4 mr-2" />
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <Calculator className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   Balance Sheet
-                </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <TrendingUp className="w-4 h-4 mr-2" />
-                  Cash Flow Statement
                 </Button>
               </div>
             </div>
