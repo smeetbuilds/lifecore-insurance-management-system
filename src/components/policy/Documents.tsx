@@ -147,80 +147,80 @@ export const Documents: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-h1 font-bold text-foreground">Document Management</h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
             Manage policy documents, verification, and digital records
           </p>
         </div>
-        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground">
+        <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
           <Upload className="w-4 h-4 mr-2" />
           Upload Document
         </Button>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Total Documents</p>
-                <p className="text-2xl font-bold">12,456</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Total Docs</p>
+                <p className="text-lg sm:text-2xl font-bold">12,456</p>
               </div>
-              <FileText className="w-8 h-8 text-primary" />
+              <FileText className="w-6 h-6 sm:w-8 sm:h-8 text-primary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Verified</p>
-                <p className="text-2xl font-bold text-success">11,234</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Verified</p>
+                <p className="text-lg sm:text-2xl font-bold text-success">11,234</p>
               </div>
-              <CheckCircle className="w-8 h-8 text-success" />
+              <CheckCircle className="w-6 h-6 sm:w-8 sm:h-8 text-success hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Pending Review</p>
-                <p className="text-2xl font-bold text-warning">189</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Pending</p>
+                <p className="text-lg sm:text-2xl font-bold text-warning">189</p>
               </div>
-              <Clock className="w-8 h-8 text-warning" />
+              <Clock className="w-6 h-6 sm:w-8 sm:h-8 text-warning hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Storage Used</p>
-                <p className="text-2xl font-bold">45.6 GB</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Storage</p>
+                <p className="text-lg sm:text-2xl font-bold">45.6 GB</p>
               </div>
-              <Folder className="w-8 h-8 text-secondary" />
+              <Folder className="w-6 h-6 sm:w-8 sm:h-8 text-secondary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Documents Table */}
         <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Document Repository</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Document Repository</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Search and manage all policy-related documents
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col sm:flex-row gap-4 mb-6">
+            <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                 <Input
@@ -230,32 +230,91 @@ export const Documents: React.FC = () => {
                   className="pl-10"
                 />
               </div>
-              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger className="w-full sm:w-[180px]">
-                  <SelectValue placeholder="Filter by category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  <SelectItem value="Application">Application</SelectItem>
-                  <SelectItem value="Medical">Medical</SelectItem>
-                  <SelectItem value="Identity">Identity</SelectItem>
-                  <SelectItem value="Financial">Financial</SelectItem>
-                </SelectContent>
-              </Select>
-              <Button variant="outline">
-                <Filter className="w-4 h-4 mr-2" />
-                More Filters
-              </Button>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                  <SelectTrigger className="w-full sm:w-[180px]">
+                    <SelectValue placeholder="Filter by category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Categories</SelectItem>
+                    <SelectItem value="Application">Application</SelectItem>
+                    <SelectItem value="Medical">Medical</SelectItem>
+                    <SelectItem value="Identity">Identity</SelectItem>
+                    <SelectItem value="Financial">Financial</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Button variant="outline" size="sm" className="sm:size-default">
+                  <Filter className="w-4 h-4 sm:mr-2" />
+                  <span className="hidden sm:inline">More Filters</span>
+                </Button>
+              </div>
             </div>
 
-            <div className="rounded-md border">
+            {/* Mobile Card View */}
+            <div className="block lg:hidden space-y-3">
+              {filteredDocuments.map((doc) => (
+                <Card key={doc.id} className="p-3 sm:p-4">
+                  <div className="flex justify-between items-start mb-3">
+                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                      {getTypeIcon(doc.type)}
+                      <div className="min-w-0">
+                        <p className="font-medium text-sm truncate">{doc.name}</p>
+                        <p className="text-xs text-muted-foreground">{doc.policyNumber}</p>
+                      </div>
+                    </div>
+                    <Badge className={`${getStatusBadge(doc.status)} text-xs ml-2 flex-shrink-0`}>
+                      <div className="flex items-center space-x-1">
+                        {getStatusIcon(doc.status)}
+                        <span className="capitalize">{doc.status}</span>
+                      </div>
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <span className="text-muted-foreground">Category:</span>
+                      <p className="font-medium">{doc.category}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Size:</span>
+                      <p className="font-medium">{doc.size}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Uploaded:</span>
+                      <p className="font-medium">{new Date(doc.uploadedDate).toLocaleDateString()}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">By:</span>
+                      <p className="font-medium truncate">{doc.uploadedBy}</p>
+                    </div>
+                  </div>
+                  <div className="flex justify-end mt-3">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          <MoreHorizontal className="w-4 h-4 mr-1" />
+                          Actions
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View</DropdownMenuItem>
+                        <DropdownMenuItem><Download className="mr-2 h-4 w-4" />Download</DropdownMenuItem>
+                        <DropdownMenuItem><CheckCircle className="mr-2 h-4 w-4" />Verify</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </Card>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden lg:block rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Document</TableHead>
                     <TableHead>Category</TableHead>
                     <TableHead>Policy #</TableHead>
-                    <TableHead>Uploaded</TableHead>
+                    <TableHead className="hidden xl:table-cell">Uploaded</TableHead>
                     <TableHead>Size</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="w-[50px]"></TableHead>
@@ -274,7 +333,7 @@ export const Documents: React.FC = () => {
                         <Badge variant="outline">{doc.category}</Badge>
                       </TableCell>
                       <TableCell>{doc.policyNumber}</TableCell>
-                      <TableCell>
+                      <TableCell className="hidden xl:table-cell">
                         <div>
                           <p className="text-sm">{new Date(doc.uploadedDate).toLocaleDateString()}</p>
                           <p className="text-xs text-muted-foreground">{doc.uploadedBy}</p>
@@ -324,55 +383,55 @@ export const Documents: React.FC = () => {
 
         {/* Document Categories */}
         <Card>
-          <CardHeader>
-            <CardTitle>Categories</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Categories</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Document organization by type
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-              <div className="flex items-center space-x-3">
-                <Folder className="w-5 h-5 text-primary" />
-                <span className="font-medium">Applications</span>
+          <CardContent className="space-y-3 sm:space-y-4">
+            <div className="flex items-center justify-between p-2 sm:p-3 bg-muted/50 rounded-lg">
+              <div className="flex items-center space-x-2 sm:space-x-3">
+                <Folder className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+                <span className="font-medium text-xs sm:text-sm">Applications</span>
               </div>
-              <Badge variant="secondary">3,456</Badge>
+              <Badge variant="secondary" className="text-xs">3,456</Badge>
             </div>
-            <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-              <div className="flex items-center space-x-3">
-                <Folder className="w-5 h-5 text-destructive" />
-                <span className="font-medium">Medical Records</span>
+            <div className="flex items-center justify-between p-2 sm:p-3 bg-muted/50 rounded-lg">
+              <div className="flex items-center space-x-2 sm:space-x-3">
+                <Folder className="w-4 h-4 sm:w-5 sm:h-5 text-destructive" />
+                <span className="font-medium text-xs sm:text-sm">Medical Records</span>
               </div>
-              <Badge variant="secondary">2,890</Badge>
+              <Badge variant="secondary" className="text-xs">2,890</Badge>
             </div>
-            <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-              <div className="flex items-center space-x-3">
-                <Folder className="w-5 h-5 text-success" />
-                <span className="font-medium">Identity Proofs</span>
+            <div className="flex items-center justify-between p-2 sm:p-3 bg-muted/50 rounded-lg">
+              <div className="flex items-center space-x-2 sm:space-x-3">
+                <Folder className="w-4 h-4 sm:w-5 sm:h-5 text-success" />
+                <span className="font-medium text-xs sm:text-sm">Identity Proofs</span>
               </div>
-              <Badge variant="secondary">4,123</Badge>
+              <Badge variant="secondary" className="text-xs">4,123</Badge>
             </div>
-            <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-              <div className="flex items-center space-x-3">
-                <Folder className="w-5 h-5 text-warning" />
-                <span className="font-medium">Financial Documents</span>
+            <div className="flex items-center justify-between p-2 sm:p-3 bg-muted/50 rounded-lg">
+              <div className="flex items-center space-x-2 sm:space-x-3">
+                <Folder className="w-4 h-4 sm:w-5 sm:h-5 text-warning" />
+                <span className="font-medium text-xs sm:text-sm">Financial Docs</span>
               </div>
-              <Badge variant="secondary">1,987</Badge>
+              <Badge variant="secondary" className="text-xs">1,987</Badge>
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Quick Actions</h4>
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Quick Actions</h4>
               <div className="space-y-2">
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <Plus className="w-4 h-4 mr-2" />
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <Plus className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   Create Folder
                 </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <Upload className="w-4 h-4 mr-2" />
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <Upload className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   Bulk Upload
                 </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <Download className="w-4 h-4 mr-2" />
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <Download className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   Export All
                 </Button>
               </div>

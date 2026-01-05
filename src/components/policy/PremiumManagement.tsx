@@ -134,90 +134,90 @@ export const PremiumManagement: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-h1 font-bold text-foreground">Premium Management</h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
             Track premium collections, payment schedules, and billing management
           </p>
         </div>
-        <div className="flex items-center space-x-2">
-          <Button variant="outline">
-            <Download className="w-4 h-4 mr-2" />
-            Export
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" className="sm:size-default">
+            <Download className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Export</span>
           </Button>
-          <Button className="bg-primary hover:bg-primary-hover text-primary-foreground">
-            <Send className="w-4 h-4 mr-2" />
-            Send Reminders
+          <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground">
+            <Send className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Send Reminders</span>
           </Button>
         </div>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Total Premium Due</p>
-                <p className="text-2xl font-bold">$2.84M</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Total Due</p>
+                <p className="text-lg sm:text-2xl font-bold">$2.84M</p>
               </div>
-              <DollarSign className="w-8 h-8 text-primary" />
+              <DollarSign className="w-6 h-6 sm:w-8 sm:h-8 text-primary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Collected</p>
-                <p className="text-2xl font-bold text-success">$2.47M</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Collected</p>
+                <p className="text-lg sm:text-2xl font-bold text-success">$2.47M</p>
               </div>
-              <CheckCircle className="w-8 h-8 text-success" />
+              <CheckCircle className="w-6 h-6 sm:w-8 sm:h-8 text-success hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Pending</p>
-                <p className="text-2xl font-bold text-warning">$245K</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Pending</p>
+                <p className="text-lg sm:text-2xl font-bold text-warning">$245K</p>
               </div>
-              <Clock className="w-8 h-8 text-warning" />
+              <Clock className="w-6 h-6 sm:w-8 sm:h-8 text-warning hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Overdue</p>
-                <p className="text-2xl font-bold text-destructive">$125K</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Overdue</p>
+                <p className="text-lg sm:text-2xl font-bold text-destructive">$125K</p>
               </div>
-              <AlertCircle className="w-8 h-8 text-destructive" />
+              <AlertCircle className="w-6 h-6 sm:w-8 sm:h-8 text-destructive hidden sm:block" />
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Premium Table */}
         <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Premium Schedule</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Premium Schedule</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Monitor payment statuses and manage collection workflows
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col sm:flex-row gap-4 mb-6">
+            <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                 <Input
-                  placeholder="Search by policy number or customer..."
+                  placeholder="Search by policy or customer..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10"
@@ -237,7 +237,60 @@ export const PremiumManagement: React.FC = () => {
               </Select>
             </div>
 
-            <div className="rounded-md border">
+            {/* Mobile Card View */}
+            <div className="block lg:hidden space-y-3">
+              {filteredPremiums.map((premium) => (
+                <Card key={premium.id} className="p-3 sm:p-4">
+                  <div className="flex justify-between items-start mb-3">
+                    <div>
+                      <p className="font-medium text-sm">{premium.policyNumber}</p>
+                      <p className="text-xs text-muted-foreground">{premium.customerName}</p>
+                    </div>
+                    <Badge className={`${getStatusBadge(premium.status)} text-xs`}>
+                      <div className="flex items-center space-x-1">
+                        {getStatusIcon(premium.status)}
+                        <span className="capitalize">{premium.status.replace('_', ' ')}</span>
+                      </div>
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <span className="text-muted-foreground">Amount:</span>
+                      <p className="font-medium">${premium.premiumAmount.toLocaleString()}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Due Date:</span>
+                      <p className="font-medium">{new Date(premium.dueDate).toLocaleDateString()}</p>
+                    </div>
+                    <div className="col-span-2">
+                      <span className="text-muted-foreground">Payment:</span>
+                      <p className="font-medium flex items-center gap-1">
+                        <CreditCard className="w-3 h-3" />
+                        {premium.paymentMethod}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex justify-end mt-3">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          <MoreHorizontal className="w-4 h-4 mr-1" />
+                          Actions
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View</DropdownMenuItem>
+                        <DropdownMenuItem><CreditCard className="mr-2 h-4 w-4" />Record Payment</DropdownMenuItem>
+                        <DropdownMenuItem><Send className="mr-2 h-4 w-4" />Send Reminder</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </Card>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden lg:block rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -246,7 +299,7 @@ export const PremiumManagement: React.FC = () => {
                     <TableHead>Amount</TableHead>
                     <TableHead>Due Date</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Payment Method</TableHead>
+                    <TableHead className="hidden xl:table-cell">Payment Method</TableHead>
                     <TableHead className="w-[50px]"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -270,7 +323,7 @@ export const PremiumManagement: React.FC = () => {
                           </div>
                         </Badge>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden xl:table-cell">
                         <div className="flex items-center space-x-2">
                           <CreditCard className="w-4 h-4 text-muted-foreground" />
                           <span>{premium.paymentMethod}</span>
@@ -311,59 +364,59 @@ export const PremiumManagement: React.FC = () => {
 
         {/* Collection Analytics */}
         <Card>
-          <CardHeader>
-            <CardTitle>Collection Analytics</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Collection Analytics</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Premium collection performance metrics
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+          <CardContent className="space-y-4 sm:space-y-6">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Collection Rate</span>
                 <span className="text-muted-foreground">87%</span>
               </div>
               <Progress value={87} className="h-2" />
             </div>
             
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">On-Time Payments</span>
                 <span className="text-muted-foreground">92%</span>
               </div>
               <Progress value={92} className="h-2" />
             </div>
             
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Auto-Debit Enrollment</span>
                 <span className="text-muted-foreground">68%</span>
               </div>
               <Progress value={68} className="h-2" />
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Payment Trends</h4>
-              <div className="space-y-3">
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Payment Trends</h4>
+              <div className="space-y-2 sm:space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">This Month</span>
+                  <span className="text-xs sm:text-sm">This Month</span>
                   <div className="flex items-center space-x-1">
-                    <TrendingUp className="w-4 h-4 text-success" />
-                    <span className="text-sm font-medium text-success">+8.5%</span>
+                    <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 text-success" />
+                    <span className="text-xs sm:text-sm font-medium text-success">+8.5%</span>
                   </div>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Quarter to Date</span>
+                  <span className="text-xs sm:text-sm">Quarter to Date</span>
                   <div className="flex items-center space-x-1">
-                    <TrendingUp className="w-4 h-4 text-success" />
-                    <span className="text-sm font-medium text-success">+12.3%</span>
+                    <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 text-success" />
+                    <span className="text-xs sm:text-sm font-medium text-success">+12.3%</span>
                   </div>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Year to Date</span>
+                  <span className="text-xs sm:text-sm">Year to Date</span>
                   <div className="flex items-center space-x-1">
-                    <TrendingUp className="w-4 h-4 text-success" />
-                    <span className="text-sm font-medium text-success">+15.7%</span>
+                    <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 text-success" />
+                    <span className="text-xs sm:text-sm font-medium text-success">+15.7%</span>
                   </div>
                 </div>
               </div>
