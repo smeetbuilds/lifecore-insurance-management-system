@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { 
   ShieldAlert, 
   Search, 
-  Filter, 
   MoreHorizontal,
   Eye,
   AlertTriangle,
@@ -12,12 +11,16 @@ import {
   TrendingUp,
   FileText,
   UserX,
-  Activity
+  Activity,
+  Edit,
+  Trash2,
+  Plus
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
 import {
   Table,
   TableBody,
@@ -42,9 +45,18 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
+import { 
+  ViewModal, 
+  FormModal, 
+  DeleteModal,
+  FraudCaseDetailView,
+  FormField 
+} from '@/components/common/EntityModals';
+import { useEntityModals } from '@/hooks/useEntityModals';
 
 interface FraudCase {
   id: string;
+  name?: string;
   claimNumber: string;
   claimantName: string;
   riskScore: number;
@@ -55,7 +67,7 @@ interface FraudCase {
   indicators: string[];
 }
 
-const mockFraudCases: FraudCase[] = [
+const initialFraudCases: FraudCase[] = [
   {
     id: '1',
     claimNumber: 'CLM-2024-0159',
@@ -91,9 +103,36 @@ const mockFraudCases: FraudCase[] = [
   }
 ];
 
+const emptyFraudCase: Omit<FraudCase, 'id'> = {
+  claimNumber: '',
+  claimantName: '',
+  riskScore: 50,
+  fraudType: '',
+  status: 'flagged',
+  detectedDate: new Date().toISOString().split('T')[0],
+  claimAmount: 0,
+  indicators: []
+};
+
 export const FraudDetection: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [formData, setFormData] = useState<Omit<FraudCase, 'id'>>(emptyFraudCase);
+  const [indicatorInput, setIndicatorInput] = useState('');
+
+  const {
+    items: fraudCases,
+    modalType,
+    selectedItem,
+    openViewModal,
+    openAddModal,
+    openEditModal,
+    openDeleteModal,
+    closeModal,
+    handleAdd,
+    handleEdit,
+    handleDelete
+  } = useEntityModals<FraudCase>('Fraud Case', initialFraudCases);
 
   const getStatusBadge = (status: string) => {
     const variants = {
@@ -129,12 +168,42 @@ export const FraudDetection: React.FC = () => {
     return 'text-success';
   };
 
-  const filteredCases = mockFraudCases.filter(fc => {
+  const filteredCases = fraudCases.filter(fc => {
     const matchesSearch = fc.claimNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          fc.claimantName.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || fc.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
+
+  const handleOpenAdd = () => {
+    setFormData(emptyFraudCase);
+    setIndicatorInput('');
+    openAddModal();
+  };
+
+  const handleOpenEdit = (fc: FraudCase) => {
+    setFormData({
+      claimNumber: fc.claimNumber,
+      claimantName: fc.claimantName,
+      riskScore: fc.riskScore,
+      fraudType: fc.fraudType,
+      status: fc.status,
+      detectedDate: fc.detectedDate,
+      claimAmount: fc.claimAmount,
+      indicators: fc.indicators
+    });
+    setIndicatorInput(fc.indicators.join(', '));
+    openEditModal(fc);
+  };
+
+  const handleSubmit = () => {
+    const indicators = indicatorInput.split(',').map(i => i.trim()).filter(i => i);
+    if (modalType === 'add') {
+      handleAdd({ ...formData, indicators, id: '', name: formData.claimNumber } as FraudCase);
+    } else if (modalType === 'edit' && selectedItem) {
+      handleEdit({ ...selectedItem, ...formData, indicators });
+    }
+  };
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -146,10 +215,16 @@ export const FraudDetection: React.FC = () => {
             AI-powered fraud detection and investigation management
           </p>
         </div>
-        <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
-          <ShieldAlert className="w-4 h-4 mr-2" />
-          Run Analysis
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" className="sm:size-default w-full sm:w-auto">
+            <ShieldAlert className="w-4 h-4 mr-2" />
+            <span className="hidden sm:inline">Run Analysis</span>
+          </Button>
+          <Button onClick={handleOpenAdd} size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
+            <Plus className="w-4 h-4 mr-2" />
+            <span className="hidden sm:inline">Add Case</span>
+          </Button>
+        </div>
       </div>
 
       {/* Quick Stats */}
@@ -159,7 +234,9 @@ export const FraudDetection: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Flagged</p>
-                <p className="text-lg sm:text-2xl font-bold text-warning">34</p>
+                <p className="text-lg sm:text-2xl font-bold text-warning">
+                  {fraudCases.filter(f => f.status === 'flagged').length}
+                </p>
               </div>
               <Flag className="w-6 h-6 sm:w-8 sm:h-8 text-warning hidden sm:block" />
             </div>
@@ -170,7 +247,9 @@ export const FraudDetection: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Confirmed</p>
-                <p className="text-lg sm:text-2xl font-bold text-destructive">12</p>
+                <p className="text-lg sm:text-2xl font-bold text-destructive">
+                  {fraudCases.filter(f => f.status === 'confirmed').length}
+                </p>
               </div>
               <XCircle className="w-6 h-6 sm:w-8 sm:h-8 text-destructive hidden sm:block" />
             </div>
@@ -260,22 +339,6 @@ export const FraudDetection: React.FC = () => {
                       <span className="text-muted-foreground">Amount:</span>
                       <p className="font-medium">${fc.claimAmount.toLocaleString()}</p>
                     </div>
-                    <div>
-                      <span className="text-muted-foreground">Type:</span>
-                      <p className="font-medium">{fc.fraudType}</p>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground">Detected:</span>
-                      <p className="font-medium">{new Date(fc.detectedDate).toLocaleDateString()}</p>
-                    </div>
-                  </div>
-                  <div className="mt-2">
-                    <span className="text-xs text-muted-foreground">Indicators:</span>
-                    <div className="flex flex-wrap gap-1 mt-1">
-                      {fc.indicators.slice(0, 2).map((indicator, idx) => (
-                        <Badge key={idx} variant="outline" className="text-xs">{indicator}</Badge>
-                      ))}
-                    </div>
                   </div>
                   <div className="flex justify-end mt-3">
                     <DropdownMenu>
@@ -286,11 +349,19 @@ export const FraudDetection: React.FC = () => {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View</DropdownMenuItem>
-                        <DropdownMenuItem><FileText className="mr-2 h-4 w-4" />Evidence</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openViewModal(fc)}>
+                          <Eye className="mr-2 h-4 w-4" />View
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleOpenEdit(fc)}>
+                          <Edit className="mr-2 h-4 w-4" />Edit
+                        </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem><XCircle className="mr-2 h-4 w-4" />Confirm Fraud</DropdownMenuItem>
-                        <DropdownMenuItem><CheckCircle className="mr-2 h-4 w-4" />Clear Case</DropdownMenuItem>
+                        <DropdownMenuItem 
+                          onClick={() => openDeleteModal(fc)}
+                          className="text-destructive"
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />Delete
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
@@ -341,22 +412,22 @@ export const FraudDetection: React.FC = () => {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <DropdownMenuItem>
-                              <Eye className="mr-2 h-4 w-4" />
-                              View Details
+                            <DropdownMenuItem onClick={() => openViewModal(fc)}>
+                              <Eye className="mr-2 h-4 w-4" />View Details
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <FileText className="mr-2 h-4 w-4" />
-                              View Evidence
+                            <DropdownMenuItem onClick={() => handleOpenEdit(fc)}>
+                              <Edit className="mr-2 h-4 w-4" />Edit Case
                             </DropdownMenuItem>
+                            <DropdownMenuItem><FileText className="mr-2 h-4 w-4" />View Evidence</DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem>
-                              <XCircle className="mr-2 h-4 w-4" />
-                              Confirm Fraud
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <CheckCircle className="mr-2 h-4 w-4" />
-                              Clear Case
+                            <DropdownMenuItem><XCircle className="mr-2 h-4 w-4" />Confirm Fraud</DropdownMenuItem>
+                            <DropdownMenuItem><CheckCircle className="mr-2 h-4 w-4" />Clear Case</DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem 
+                              onClick={() => openDeleteModal(fc)}
+                              className="text-destructive"
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />Delete Case
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -440,6 +511,118 @@ export const FraudDetection: React.FC = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* View Modal */}
+      <ViewModal
+        open={modalType === 'view'}
+        onOpenChange={closeModal}
+        title="Fraud Case Details"
+        description="Complete fraud case information"
+      >
+        <FraudCaseDetailView fraudCase={selectedItem} />
+      </ViewModal>
+
+      {/* Add/Edit Modal */}
+      <FormModal
+        open={modalType === 'add' || modalType === 'edit'}
+        onOpenChange={closeModal}
+        title={modalType === 'add' ? 'Add Fraud Case' : 'Edit Fraud Case'}
+        description={modalType === 'add' ? 'Enter fraud case details' : 'Update fraud case information'}
+        onSubmit={handleSubmit}
+        isEditing={modalType === 'edit'}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormField
+            label="Claim Number"
+            id="claimNumber"
+            value={formData.claimNumber}
+            onChange={(value) => setFormData(prev => ({ ...prev, claimNumber: value }))}
+            placeholder="CLM-2024-0000"
+            required
+          />
+          <FormField
+            label="Claimant Name"
+            id="claimantName"
+            value={formData.claimantName}
+            onChange={(value) => setFormData(prev => ({ ...prev, claimantName: value }))}
+            placeholder="Enter claimant name"
+            required
+          />
+          <FormField
+            label="Fraud Type"
+            id="fraudType"
+            value={formData.fraudType}
+            onChange={(value) => setFormData(prev => ({ ...prev, fraudType: value }))}
+            placeholder="e.g., Document Forgery"
+            required
+          />
+          <FormField
+            label="Risk Score (%)"
+            id="riskScore"
+            type="number"
+            value={formData.riskScore.toString()}
+            onChange={(value) => setFormData(prev => ({ ...prev, riskScore: Math.min(100, Math.max(0, parseInt(value) || 0)) }))}
+            placeholder="0-100"
+            required
+          />
+          <FormField
+            label="Claim Amount"
+            id="claimAmount"
+            type="number"
+            value={formData.claimAmount.toString()}
+            onChange={(value) => setFormData(prev => ({ ...prev, claimAmount: parseFloat(value) || 0 }))}
+            placeholder="Enter amount"
+            required
+          />
+          <FormField
+            label="Detected Date"
+            id="detectedDate"
+            type="date"
+            value={formData.detectedDate}
+            onChange={(value) => setFormData(prev => ({ ...prev, detectedDate: value }))}
+            required
+          />
+          <div className="space-y-2">
+            <Label htmlFor="status">Status</Label>
+            <Select 
+              value={formData.status} 
+              onValueChange={(value: FraudCase['status']) => 
+                setFormData(prev => ({ ...prev, status: value }))
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="flagged">Flagged</SelectItem>
+                <SelectItem value="investigating">Investigating</SelectItem>
+                <SelectItem value="confirmed">Confirmed</SelectItem>
+                <SelectItem value="cleared">Cleared</SelectItem>
+                <SelectItem value="escalated">Escalated</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="indicators">Fraud Indicators (comma-separated)</Label>
+            <Input
+              id="indicators"
+              value={indicatorInput}
+              onChange={(e) => setIndicatorInput(e.target.value)}
+              placeholder="e.g., Altered documents, Inconsistent dates"
+            />
+          </div>
+        </div>
+      </FormModal>
+
+      {/* Delete Modal */}
+      <DeleteModal
+        open={modalType === 'delete'}
+        onOpenChange={closeModal}
+        title="Delete Fraud Case"
+        description="Are you sure you want to delete this fraud case? This action cannot be undone."
+        onConfirm={handleDelete}
+        itemName={selectedItem?.claimNumber}
+      />
     </div>
   );
 };
