@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { 
   DollarSign, 
   Search, 
-  Filter, 
   MoreHorizontal,
   Eye,
   CreditCard,
@@ -12,12 +11,16 @@ import {
   CheckCircle,
   Clock,
   Download,
-  Send
+  Send,
+  Edit,
+  Trash2,
+  Plus
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
 import {
   Table,
   TableBody,
@@ -42,6 +45,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
+import { 
+  ViewModal, 
+  FormModal, 
+  DeleteModal,
+  PremiumDetailView,
+  FormField 
+} from '@/components/common/EntityModals';
+import { useEntityModals } from '@/hooks/useEntityModals';
 
 interface Premium {
   id: string;
@@ -54,7 +65,7 @@ interface Premium {
   lastPayment: string;
 }
 
-const mockPremiums: Premium[] = [
+const initialPremiums: Premium[] = [
   {
     id: '1',
     policyNumber: 'TL-2024-0001',
@@ -97,9 +108,34 @@ const mockPremiums: Premium[] = [
   }
 ];
 
+const emptyPremium: Omit<Premium, 'id'> = {
+  policyNumber: '',
+  customerName: '',
+  premiumAmount: 0,
+  dueDate: new Date().toISOString().split('T')[0],
+  status: 'pending',
+  paymentMethod: 'Bank Transfer',
+  lastPayment: new Date().toISOString().split('T')[0]
+};
+
 export const PremiumManagement: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [formData, setFormData] = useState<Omit<Premium, 'id'>>(emptyPremium);
+
+  const {
+    items: premiums,
+    modalType,
+    selectedItem,
+    openViewModal,
+    openAddModal,
+    openEditModal,
+    openDeleteModal,
+    closeModal,
+    handleAdd,
+    handleEdit,
+    handleDelete
+  } = useEntityModals<Premium>('Premium', initialPremiums);
 
   const getStatusBadge = (status: string) => {
     const variants = {
@@ -126,12 +162,38 @@ export const PremiumManagement: React.FC = () => {
     }
   };
 
-  const filteredPremiums = mockPremiums.filter(premium => {
+  const filteredPremiums = premiums.filter(premium => {
     const matchesSearch = premium.policyNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          premium.customerName.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || premium.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
+
+  const handleOpenAdd = () => {
+    setFormData(emptyPremium);
+    openAddModal();
+  };
+
+  const handleOpenEdit = (premium: Premium) => {
+    setFormData({
+      policyNumber: premium.policyNumber,
+      customerName: premium.customerName,
+      premiumAmount: premium.premiumAmount,
+      dueDate: premium.dueDate,
+      status: premium.status,
+      paymentMethod: premium.paymentMethod,
+      lastPayment: premium.lastPayment
+    });
+    openEditModal(premium);
+  };
+
+  const handleSubmit = () => {
+    if (modalType === 'add') {
+      handleAdd({ ...formData, id: '', name: formData.policyNumber } as Premium & { name: string });
+    } else if (modalType === 'edit' && selectedItem) {
+      handleEdit({ ...selectedItem, ...formData });
+    }
+  };
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -148,9 +210,13 @@ export const PremiumManagement: React.FC = () => {
             <Download className="w-4 h-4 sm:mr-2" />
             <span className="hidden sm:inline">Export</span>
           </Button>
-          <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground">
-            <Send className="w-4 h-4 sm:mr-2" />
-            <span className="hidden sm:inline">Send Reminders</span>
+          <Button 
+            onClick={handleOpenAdd}
+            size="sm" 
+            className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground"
+          >
+            <Plus className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Add Premium</span>
           </Button>
         </div>
       </div>
@@ -184,7 +250,9 @@ export const PremiumManagement: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Pending</p>
-                <p className="text-lg sm:text-2xl font-bold text-warning">$245K</p>
+                <p className="text-lg sm:text-2xl font-bold text-warning">
+                  {premiums.filter(p => p.status === 'pending').length}
+                </p>
               </div>
               <Clock className="w-6 h-6 sm:w-8 sm:h-8 text-warning hidden sm:block" />
             </div>
@@ -195,7 +263,9 @@ export const PremiumManagement: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Overdue</p>
-                <p className="text-lg sm:text-2xl font-bold text-destructive">$125K</p>
+                <p className="text-lg sm:text-2xl font-bold text-destructive">
+                  {premiums.filter(p => p.status === 'overdue').length}
+                </p>
               </div>
               <AlertCircle className="w-6 h-6 sm:w-8 sm:h-8 text-destructive hidden sm:block" />
             </div>
@@ -279,9 +349,20 @@ export const PremiumManagement: React.FC = () => {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openViewModal(premium)}>
+                          <Eye className="mr-2 h-4 w-4" />View
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleOpenEdit(premium)}>
+                          <Edit className="mr-2 h-4 w-4" />Edit
+                        </DropdownMenuItem>
                         <DropdownMenuItem><CreditCard className="mr-2 h-4 w-4" />Record Payment</DropdownMenuItem>
-                        <DropdownMenuItem><Send className="mr-2 h-4 w-4" />Send Reminder</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem 
+                          onClick={() => openDeleteModal(premium)}
+                          className="text-destructive"
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />Delete
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
@@ -338,18 +419,21 @@ export const PremiumManagement: React.FC = () => {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <DropdownMenuItem>
-                              <Eye className="mr-2 h-4 w-4" />
-                              View Details
+                            <DropdownMenuItem onClick={() => openViewModal(premium)}>
+                              <Eye className="mr-2 h-4 w-4" />View Details
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <CreditCard className="mr-2 h-4 w-4" />
-                              Record Payment
+                            <DropdownMenuItem onClick={() => handleOpenEdit(premium)}>
+                              <Edit className="mr-2 h-4 w-4" />Edit Premium
                             </DropdownMenuItem>
+                            <DropdownMenuItem><CreditCard className="mr-2 h-4 w-4" />Record Payment</DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem>
-                              <Send className="mr-2 h-4 w-4" />
-                              Send Reminder
+                            <DropdownMenuItem><Send className="mr-2 h-4 w-4" />Send Reminder</DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem 
+                              onClick={() => openDeleteModal(premium)}
+                              className="text-destructive"
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />Delete Premium
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -424,6 +508,117 @@ export const PremiumManagement: React.FC = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* View Modal */}
+      <ViewModal
+        open={modalType === 'view'}
+        onOpenChange={closeModal}
+        title="Premium Details"
+        description="Complete premium payment information"
+      >
+        <PremiumDetailView premium={selectedItem} />
+      </ViewModal>
+
+      {/* Add/Edit Modal */}
+      <FormModal
+        open={modalType === 'add' || modalType === 'edit'}
+        onOpenChange={closeModal}
+        title={modalType === 'add' ? 'Add New Premium' : 'Edit Premium'}
+        description={modalType === 'add' ? 'Enter premium information' : 'Update premium information'}
+        onSubmit={handleSubmit}
+        isEditing={modalType === 'edit'}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormField
+            label="Policy Number"
+            id="policyNumber"
+            value={formData.policyNumber}
+            onChange={(value) => setFormData(prev => ({ ...prev, policyNumber: value }))}
+            placeholder="TL-2024-0000"
+            required
+          />
+          <FormField
+            label="Customer Name"
+            id="customerName"
+            value={formData.customerName}
+            onChange={(value) => setFormData(prev => ({ ...prev, customerName: value }))}
+            placeholder="Enter customer name"
+            required
+          />
+          <FormField
+            label="Premium Amount"
+            id="premiumAmount"
+            type="number"
+            value={formData.premiumAmount.toString()}
+            onChange={(value) => setFormData(prev => ({ ...prev, premiumAmount: parseFloat(value) || 0 }))}
+            placeholder="Enter amount"
+            required
+          />
+          <FormField
+            label="Due Date"
+            id="dueDate"
+            type="date"
+            value={formData.dueDate}
+            onChange={(value) => setFormData(prev => ({ ...prev, dueDate: value }))}
+            required
+          />
+          <div className="space-y-2">
+            <Label htmlFor="status">Status</Label>
+            <Select 
+              value={formData.status} 
+              onValueChange={(value: Premium['status']) => 
+                setFormData(prev => ({ ...prev, status: value }))
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="paid">Paid</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="overdue">Overdue</SelectItem>
+                <SelectItem value="grace_period">Grace Period</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="paymentMethod">Payment Method</Label>
+            <Select 
+              value={formData.paymentMethod} 
+              onValueChange={(value) => 
+                setFormData(prev => ({ ...prev, paymentMethod: value }))
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select payment method" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Auto-debit">Auto-debit</SelectItem>
+                <SelectItem value="Bank Transfer">Bank Transfer</SelectItem>
+                <SelectItem value="Credit Card">Credit Card</SelectItem>
+                <SelectItem value="Check">Check</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <FormField
+            label="Last Payment"
+            id="lastPayment"
+            type="date"
+            value={formData.lastPayment}
+            onChange={(value) => setFormData(prev => ({ ...prev, lastPayment: value }))}
+          />
+        </div>
+      </FormModal>
+
+      {/* Delete Modal */}
+      <DeleteModal
+        open={modalType === 'delete'}
+        onOpenChange={closeModal}
+        title="Delete Premium"
+        description="Are you sure you want to delete this premium record? This action cannot be undone."
+        onConfirm={handleDelete}
+        itemName={selectedItem?.policyNumber}
+      />
     </div>
   );
 };

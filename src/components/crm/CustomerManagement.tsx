@@ -12,13 +12,15 @@ import {
   Calendar,
   MapPin,
   TrendingUp,
-  FileText
+  FileText,
+  Trash2
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Label } from '@/components/ui/label';
 import {
   Table,
   TableBody,
@@ -42,6 +44,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { 
+  ViewModal, 
+  FormModal, 
+  DeleteModal,
+  CustomerDetailView,
+  FormField 
+} from '@/components/common/EntityModals';
+import { useEntityModals } from '@/hooks/useEntityModals';
 
 interface Customer {
   id: string;
@@ -58,7 +68,7 @@ interface Customer {
   status: 'active' | 'inactive' | 'prospect';
 }
 
-const mockCustomers: Customer[] = [
+const initialCustomers: Customer[] = [
   {
     id: '1',
     name: 'John Smith',
@@ -103,9 +113,38 @@ const mockCustomers: Customer[] = [
   }
 ];
 
+const emptyCustomer: Omit<Customer, 'id'> = {
+  name: '',
+  email: '',
+  phone: '',
+  dateOfBirth: '',
+  location: '',
+  segment: 'standard',
+  totalPolicies: 0,
+  totalPremium: 0,
+  lifetimeValue: 0,
+  lastContact: new Date().toISOString().split('T')[0],
+  status: 'prospect'
+};
+
 export const CustomerManagement: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [segmentFilter, setSegmentFilter] = useState<string>('all');
+  const [formData, setFormData] = useState<Omit<Customer, 'id'>>(emptyCustomer);
+
+  const {
+    items: customers,
+    modalType,
+    selectedItem,
+    openViewModal,
+    openAddModal,
+    openEditModal,
+    openDeleteModal,
+    closeModal,
+    handleAdd,
+    handleEdit,
+    handleDelete
+  } = useEntityModals<Customer>('Customer', initialCustomers);
 
   const getSegmentBadge = (segment: string) => {
     const variants = {
@@ -113,7 +152,6 @@ export const CustomerManagement: React.FC = () => {
       standard: 'bg-secondary/10 text-secondary border-secondary/20',
       basic: 'bg-muted text-muted-foreground border-border'
     };
-    
     return variants[segment as keyof typeof variants] || variants.basic;
   };
 
@@ -123,16 +161,45 @@ export const CustomerManagement: React.FC = () => {
       inactive: 'bg-muted text-muted-foreground border-border',
       prospect: 'bg-warning/10 text-warning border-warning/20'
     };
-    
     return variants[status as keyof typeof variants] || variants.active;
   };
 
-  const filteredCustomers = mockCustomers.filter(customer => {
+  const filteredCustomers = customers.filter(customer => {
     const matchesSearch = customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          customer.email.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesSegment = segmentFilter === 'all' || customer.segment === segmentFilter;
     return matchesSearch && matchesSegment;
   });
+
+  const handleOpenAdd = () => {
+    setFormData(emptyCustomer);
+    openAddModal();
+  };
+
+  const handleOpenEdit = (customer: Customer) => {
+    setFormData({
+      name: customer.name,
+      email: customer.email,
+      phone: customer.phone,
+      dateOfBirth: customer.dateOfBirth,
+      location: customer.location,
+      segment: customer.segment,
+      totalPolicies: customer.totalPolicies,
+      totalPremium: customer.totalPremium,
+      lifetimeValue: customer.lifetimeValue,
+      lastContact: customer.lastContact,
+      status: customer.status
+    });
+    openEditModal(customer);
+  };
+
+  const handleSubmit = () => {
+    if (modalType === 'add') {
+      handleAdd({ ...formData, id: '' } as Customer);
+    } else if (modalType === 'edit' && selectedItem) {
+      handleEdit({ ...selectedItem, ...formData });
+    }
+  };
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -144,7 +211,10 @@ export const CustomerManagement: React.FC = () => {
             Manage customer relationships, segments, and engagement analytics
           </p>
         </div>
-        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
+        <Button 
+          onClick={handleOpenAdd}
+          className="bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto"
+        >
           <Plus className="w-4 h-4 mr-2" />
           Add Customer
         </Button>
@@ -157,7 +227,7 @@ export const CustomerManagement: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Total Customers</p>
-                <p className="stat-card-value">8,924</p>
+                <p className="stat-card-value">{customers.length.toLocaleString()}</p>
               </div>
               <Users className="stat-card-icon text-primary hidden sm:block" />
             </div>
@@ -168,7 +238,9 @@ export const CustomerManagement: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Premium Segment</p>
-                <p className="stat-card-value text-primary">1,247</p>
+                <p className="stat-card-value text-primary">
+                  {customers.filter(c => c.segment === 'premium').length}
+                </p>
               </div>
               <TrendingUp className="stat-card-icon text-primary hidden sm:block" />
             </div>
@@ -190,7 +262,9 @@ export const CustomerManagement: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Prospects</p>
-                <p className="stat-card-value text-secondary">456</p>
+                <p className="stat-card-value text-secondary">
+                  {customers.filter(c => c.status === 'prospect').length}
+                </p>
               </div>
               <Users className="stat-card-icon text-secondary hidden sm:block" />
             </div>
@@ -285,9 +359,19 @@ export const CustomerManagement: React.FC = () => {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View</DropdownMenuItem>
-                      <DropdownMenuItem><Phone className="mr-2 h-4 w-4" />Call</DropdownMenuItem>
-                      <DropdownMenuItem><Mail className="mr-2 h-4 w-4" />Email</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => openViewModal(customer)}>
+                        <Eye className="mr-2 h-4 w-4" />View
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleOpenEdit(customer)}>
+                        <Edit className="mr-2 h-4 w-4" />Edit
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem 
+                        onClick={() => openDeleteModal(customer)}
+                        className="text-destructive"
+                      >
+                        <Trash2 className="mr-2 h-4 w-4" />Delete
+                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
@@ -363,12 +447,23 @@ export const CustomerManagement: React.FC = () => {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                          <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View Profile</DropdownMenuItem>
-                          <DropdownMenuItem><Edit className="mr-2 h-4 w-4" />Edit Customer</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => openViewModal(customer)}>
+                            <Eye className="mr-2 h-4 w-4" />View Profile
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleOpenEdit(customer)}>
+                            <Edit className="mr-2 h-4 w-4" />Edit Customer
+                          </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem><Phone className="mr-2 h-4 w-4" />Schedule Call</DropdownMenuItem>
                           <DropdownMenuItem><Mail className="mr-2 h-4 w-4" />Send Email</DropdownMenuItem>
                           <DropdownMenuItem><FileText className="mr-2 h-4 w-4" />View Policies</DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem 
+                            onClick={() => openDeleteModal(customer)}
+                            className="text-destructive"
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" />Delete Customer
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -379,6 +474,116 @@ export const CustomerManagement: React.FC = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* View Modal */}
+      <ViewModal
+        open={modalType === 'view'}
+        onOpenChange={closeModal}
+        title="Customer Details"
+        description="Complete customer profile and policy information"
+      >
+        <CustomerDetailView customer={selectedItem} />
+      </ViewModal>
+
+      {/* Add/Edit Modal */}
+      <FormModal
+        open={modalType === 'add' || modalType === 'edit'}
+        onOpenChange={closeModal}
+        title={modalType === 'add' ? 'Add New Customer' : 'Edit Customer'}
+        description={modalType === 'add' ? 'Enter customer information to create a new record' : 'Update customer information'}
+        onSubmit={handleSubmit}
+        isEditing={modalType === 'edit'}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormField
+            label="Full Name"
+            id="name"
+            value={formData.name}
+            onChange={(value) => setFormData(prev => ({ ...prev, name: value }))}
+            placeholder="Enter full name"
+            required
+          />
+          <FormField
+            label="Email"
+            id="email"
+            type="email"
+            value={formData.email}
+            onChange={(value) => setFormData(prev => ({ ...prev, email: value }))}
+            placeholder="Enter email address"
+            required
+          />
+          <FormField
+            label="Phone"
+            id="phone"
+            value={formData.phone}
+            onChange={(value) => setFormData(prev => ({ ...prev, phone: value }))}
+            placeholder="+1 (555) 000-0000"
+            required
+          />
+          <FormField
+            label="Date of Birth"
+            id="dateOfBirth"
+            type="date"
+            value={formData.dateOfBirth}
+            onChange={(value) => setFormData(prev => ({ ...prev, dateOfBirth: value }))}
+            required
+          />
+          <FormField
+            label="Location"
+            id="location"
+            value={formData.location}
+            onChange={(value) => setFormData(prev => ({ ...prev, location: value }))}
+            placeholder="City, State"
+            required
+          />
+          <div className="space-y-2">
+            <Label htmlFor="segment">Segment</Label>
+            <Select 
+              value={formData.segment} 
+              onValueChange={(value: 'premium' | 'standard' | 'basic') => 
+                setFormData(prev => ({ ...prev, segment: value }))
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select segment" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="premium">Premium</SelectItem>
+                <SelectItem value="standard">Standard</SelectItem>
+                <SelectItem value="basic">Basic</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="status">Status</Label>
+            <Select 
+              value={formData.status} 
+              onValueChange={(value: 'active' | 'inactive' | 'prospect') => 
+                setFormData(prev => ({ ...prev, status: value }))
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="inactive">Inactive</SelectItem>
+                <SelectItem value="prospect">Prospect</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </FormModal>
+
+      {/* Delete Modal */}
+      <DeleteModal
+        open={modalType === 'delete'}
+        onOpenChange={closeModal}
+        title="Delete Customer"
+        description="Are you sure you want to delete this customer? This action cannot be undone."
+        onConfirm={handleDelete}
+        itemName={selectedItem?.name}
+      />
     </div>
   );
 };

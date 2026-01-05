@@ -1,0 +1,543 @@
+import React from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { 
+  User, 
+  Mail, 
+  Phone, 
+  MapPin, 
+  Calendar, 
+  DollarSign,
+  FileText,
+  Shield,
+  Award
+} from 'lucide-react';
+
+// Generic View Modal
+interface ViewModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+}
+
+export const ViewModal: React.FC<ViewModalProps> = ({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children
+}) => (
+  <Dialog open={open} onOpenChange={onOpenChange}>
+    <DialogContent className="max-w-2xl max-h-[90vh]">
+      <DialogHeader>
+        <DialogTitle>{title}</DialogTitle>
+        {description && <DialogDescription>{description}</DialogDescription>}
+      </DialogHeader>
+      <ScrollArea className="max-h-[60vh]">
+        {children}
+      </ScrollArea>
+      <DialogFooter>
+        <Button variant="outline" onClick={() => onOpenChange(false)}>
+          Close
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
+);
+
+// Generic Form Modal for Add/Edit
+interface FormModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description?: string;
+  onSubmit: () => void;
+  submitLabel?: string;
+  isEditing?: boolean;
+  children: React.ReactNode;
+}
+
+export const FormModal: React.FC<FormModalProps> = ({
+  open,
+  onOpenChange,
+  title,
+  description,
+  onSubmit,
+  submitLabel,
+  isEditing = false,
+  children
+}) => (
+  <Dialog open={open} onOpenChange={onOpenChange}>
+    <DialogContent className="max-w-2xl max-h-[90vh]">
+      <DialogHeader>
+        <DialogTitle>{title}</DialogTitle>
+        {description && <DialogDescription>{description}</DialogDescription>}
+      </DialogHeader>
+      <ScrollArea className="max-h-[60vh]">
+        <div className="space-y-4 pr-4">
+          {children}
+        </div>
+      </ScrollArea>
+      <DialogFooter className="gap-2 sm:gap-0">
+        <Button variant="outline" onClick={() => onOpenChange(false)}>
+          Cancel
+        </Button>
+        <Button onClick={onSubmit} className="bg-primary hover:bg-primary-hover">
+          {submitLabel || (isEditing ? 'Save Changes' : 'Add')}
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
+);
+
+// Delete Confirmation Modal
+interface DeleteModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description: string;
+  onConfirm: () => void;
+  itemName?: string;
+}
+
+export const DeleteModal: React.FC<DeleteModalProps> = ({
+  open,
+  onOpenChange,
+  title,
+  description,
+  onConfirm,
+  itemName
+}) => (
+  <AlertDialog open={open} onOpenChange={onOpenChange}>
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>{title}</AlertDialogTitle>
+        <AlertDialogDescription>
+          {description}
+          {itemName && (
+            <span className="block mt-2 font-medium text-foreground">
+              "{itemName}"
+            </span>
+          )}
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel>Cancel</AlertDialogCancel>
+        <AlertDialogAction
+          onClick={onConfirm}
+          className="bg-destructive hover:bg-destructive/90"
+        >
+          Delete
+        </AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>
+);
+
+// Customer Detail View
+interface CustomerViewProps {
+  customer: {
+    name: string;
+    email: string;
+    phone: string;
+    location: string;
+    segment: string;
+    totalPolicies: number;
+    totalPremium: number;
+    lifetimeValue: number;
+    status: string;
+    dateOfBirth?: string;
+    lastContact?: string;
+  } | null;
+}
+
+export const CustomerDetailView: React.FC<CustomerViewProps> = ({ customer }) => {
+  if (!customer) return null;
+  
+  return (
+    <div className="space-y-6 py-4">
+      <div className="flex items-center gap-4">
+        <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+          <User className="w-8 h-8 text-primary" />
+        </div>
+        <div>
+          <h3 className="text-xl font-semibold">{customer.name}</h3>
+          <Badge className="mt-1 capitalize">{customer.segment}</Badge>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="flex items-center gap-3">
+          <Mail className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Email</p>
+            <p className="font-medium">{customer.email}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Phone className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Phone</p>
+            <p className="font-medium">{customer.phone}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <MapPin className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Location</p>
+            <p className="font-medium">{customer.location}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Calendar className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Last Contact</p>
+            <p className="font-medium">{customer.lastContact || 'N/A'}</p>
+          </div>
+        </div>
+      </div>
+      
+      <div className="border-t pt-4">
+        <h4 className="font-medium mb-3">Policy Summary</h4>
+        <div className="grid grid-cols-3 gap-4">
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-2xl font-bold text-primary">{customer.totalPolicies}</p>
+            <p className="text-xs text-muted-foreground">Policies</p>
+          </div>
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-2xl font-bold text-success">${customer.totalPremium.toLocaleString()}</p>
+            <p className="text-xs text-muted-foreground">Total Premium</p>
+          </div>
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-2xl font-bold">${customer.lifetimeValue.toLocaleString()}</p>
+            <p className="text-xs text-muted-foreground">Lifetime Value</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Agent Detail View
+interface AgentViewProps {
+  agent: {
+    name: string;
+    email: string;
+    phone: string;
+    region: string;
+    tier: string;
+    totalPolicies: number;
+    totalPremium: number;
+    commissionEarned: number;
+    targetProgress: number;
+    status: string;
+  } | null;
+}
+
+export const AgentDetailView: React.FC<AgentViewProps> = ({ agent }) => {
+  if (!agent) return null;
+  
+  return (
+    <div className="space-y-6 py-4">
+      <div className="flex items-center gap-4">
+        <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+          <Award className="w-8 h-8 text-primary" />
+        </div>
+        <div>
+          <h3 className="text-xl font-semibold">{agent.name}</h3>
+          <Badge className="mt-1 capitalize">{agent.tier}</Badge>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="flex items-center gap-3">
+          <Mail className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Email</p>
+            <p className="font-medium">{agent.email}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Phone className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Phone</p>
+            <p className="font-medium">{agent.phone}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <MapPin className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Region</p>
+            <p className="font-medium">{agent.region}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Shield className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Status</p>
+            <Badge className="capitalize">{agent.status}</Badge>
+          </div>
+        </div>
+      </div>
+      
+      <div className="border-t pt-4">
+        <h4 className="font-medium mb-3">Performance Summary</h4>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-xl font-bold text-primary">{agent.totalPolicies}</p>
+            <p className="text-xs text-muted-foreground">Policies</p>
+          </div>
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-xl font-bold text-success">${(agent.totalPremium / 1000000).toFixed(2)}M</p>
+            <p className="text-xs text-muted-foreground">Premium</p>
+          </div>
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-xl font-bold text-warning">${(agent.commissionEarned / 1000).toFixed(0)}K</p>
+            <p className="text-xs text-muted-foreground">Commission</p>
+          </div>
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-xl font-bold">{agent.targetProgress}%</p>
+            <p className="text-xs text-muted-foreground">Target</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Claim Detail View
+interface ClaimViewProps {
+  claim: {
+    claimNumber: string;
+    policyNumber: string;
+    claimantName: string;
+    claimType: string;
+    status: string;
+    claimAmount: number;
+    dateSubmitted: string;
+    estimatedSettlement: number;
+    assignedTo: string;
+    priority: string;
+  } | null;
+}
+
+export const ClaimDetailView: React.FC<ClaimViewProps> = ({ claim }) => {
+  if (!claim) return null;
+  
+  return (
+    <div className="space-y-6 py-4">
+      <div className="flex items-center gap-4">
+        <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+          <FileText className="w-8 h-8 text-primary" />
+        </div>
+        <div>
+          <h3 className="text-xl font-semibold">{claim.claimNumber}</h3>
+          <Badge className="mt-1 capitalize">{claim.status.replace('_', ' ')}</Badge>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="flex items-center gap-3">
+          <User className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Claimant</p>
+            <p className="font-medium">{claim.claimantName}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <FileText className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Policy Number</p>
+            <p className="font-medium">{claim.policyNumber}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Shield className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Claim Type</p>
+            <p className="font-medium">{claim.claimType}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Calendar className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Date Submitted</p>
+            <p className="font-medium">{new Date(claim.dateSubmitted).toLocaleDateString()}</p>
+          </div>
+        </div>
+      </div>
+      
+      <div className="border-t pt-4">
+        <h4 className="font-medium mb-3">Claim Details</h4>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-xl font-bold text-primary">${claim.claimAmount.toLocaleString()}</p>
+            <p className="text-xs text-muted-foreground">Claim Amount</p>
+          </div>
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-xl font-bold text-success">${claim.estimatedSettlement.toLocaleString()}</p>
+            <p className="text-xs text-muted-foreground">Est. Settlement</p>
+          </div>
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-sm font-bold">{claim.assignedTo}</p>
+            <p className="text-xs text-muted-foreground">Assigned To</p>
+          </div>
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <Badge className="capitalize">{claim.priority}</Badge>
+            <p className="text-xs text-muted-foreground mt-1">Priority</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Premium Detail View
+interface PremiumViewProps {
+  premium: {
+    policyNumber: string;
+    customerName: string;
+    premiumAmount: number;
+    dueDate: string;
+    status: string;
+    paymentMethod: string;
+    lastPayment: string;
+  } | null;
+}
+
+export const PremiumDetailView: React.FC<PremiumViewProps> = ({ premium }) => {
+  if (!premium) return null;
+  
+  return (
+    <div className="space-y-6 py-4">
+      <div className="flex items-center gap-4">
+        <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+          <DollarSign className="w-8 h-8 text-primary" />
+        </div>
+        <div>
+          <h3 className="text-xl font-semibold">{premium.policyNumber}</h3>
+          <Badge className="mt-1 capitalize">{premium.status.replace('_', ' ')}</Badge>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="flex items-center gap-3">
+          <User className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Customer</p>
+            <p className="font-medium">{premium.customerName}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <DollarSign className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Premium Amount</p>
+            <p className="font-medium">${premium.premiumAmount.toLocaleString()}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Calendar className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Due Date</p>
+            <p className="font-medium">{new Date(premium.dueDate).toLocaleDateString()}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Calendar className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Last Payment</p>
+            <p className="font-medium">{new Date(premium.lastPayment).toLocaleDateString()}</p>
+          </div>
+        </div>
+      </div>
+      
+      <div className="border-t pt-4">
+        <h4 className="font-medium mb-3">Payment Method</h4>
+        <p className="text-muted-foreground">{premium.paymentMethod}</p>
+      </div>
+    </div>
+  );
+};
+
+// Form Fields Components
+interface FormFieldProps {
+  label: string;
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  type?: string;
+  placeholder?: string;
+  required?: boolean;
+}
+
+export const FormField: React.FC<FormFieldProps> = ({
+  label,
+  id,
+  value,
+  onChange,
+  type = 'text',
+  placeholder,
+  required = false
+}) => (
+  <div className="space-y-2">
+    <Label htmlFor={id}>
+      {label}
+      {required && <span className="text-destructive ml-1">*</span>}
+    </Label>
+    <Input
+      id={id}
+      type={type}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      required={required}
+    />
+  </div>
+);
+
+export const FormTextarea: React.FC<Omit<FormFieldProps, 'type'>> = ({
+  label,
+  id,
+  value,
+  onChange,
+  placeholder,
+  required = false
+}) => (
+  <div className="space-y-2">
+    <Label htmlFor={id}>
+      {label}
+      {required && <span className="text-destructive ml-1">*</span>}
+    </Label>
+    <Textarea
+      id={id}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      required={required}
+    />
+  </div>
+);
