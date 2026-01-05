@@ -145,80 +145,80 @@ export const Investigation: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-h1 font-bold text-foreground">Claims Investigation</h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
             Manage claim investigations, field visits, and evidence collection
           </p>
         </div>
-        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground">
+        <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
           <UserCheck className="w-4 h-4 mr-2" />
           Assign Investigator
         </Button>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Active Cases</p>
-                <p className="text-2xl font-bold">47</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Active Cases</p>
+                <p className="text-lg sm:text-2xl font-bold">47</p>
               </div>
-              <SearchIcon className="w-8 h-8 text-primary" />
+              <SearchIcon className="w-6 h-6 sm:w-8 sm:h-8 text-primary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Field Visits Today</p>
-                <p className="text-2xl font-bold text-secondary">8</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Field Visits</p>
+                <p className="text-lg sm:text-2xl font-bold text-secondary">8</p>
               </div>
-              <MapPin className="w-8 h-8 text-secondary" />
+              <MapPin className="w-6 h-6 sm:w-8 sm:h-8 text-secondary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Reports Due</p>
-                <p className="text-2xl font-bold text-warning">12</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Reports Due</p>
+                <p className="text-lg sm:text-2xl font-bold text-warning">12</p>
               </div>
-              <FileText className="w-8 h-8 text-warning" />
+              <FileText className="w-6 h-6 sm:w-8 sm:h-8 text-warning hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Urgent Cases</p>
-                <p className="text-2xl font-bold text-destructive">5</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Urgent</p>
+                <p className="text-lg sm:text-2xl font-bold text-destructive">5</p>
               </div>
-              <AlertTriangle className="w-8 h-8 text-destructive" />
+              <AlertTriangle className="w-6 h-6 sm:w-8 sm:h-8 text-destructive hidden sm:block" />
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Investigation Table */}
         <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Investigation Cases</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Investigation Cases</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Track investigation progress and manage case assignments
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col sm:flex-row gap-4 mb-6">
+            <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6">
               <div className="relative flex-1">
                 <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                 <Input
@@ -243,16 +243,77 @@ export const Investigation: React.FC = () => {
               </Select>
             </div>
 
-            <div className="rounded-md border">
+            {/* Mobile Card View */}
+            <div className="block lg:hidden space-y-3">
+              {filteredInvestigations.map((inv) => (
+                <Card key={inv.id} className="p-3 sm:p-4">
+                  <div className="flex justify-between items-start mb-3">
+                    <div>
+                      <p className="font-medium text-sm">{inv.caseNumber}</p>
+                      <p className="text-xs text-muted-foreground">{inv.claimantName}</p>
+                    </div>
+                    <Badge className={`${getPriorityBadge(inv.priority)} text-xs`}>
+                      {inv.priority.toUpperCase()}
+                    </Badge>
+                  </div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <Badge className={`${getStatusBadge(inv.status)} text-xs`}>
+                      <div className="flex items-center space-x-1">
+                        {getStatusIcon(inv.status)}
+                        <span className="capitalize">{inv.status.replace('_', ' ')}</span>
+                      </div>
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <span className="text-muted-foreground">Investigator:</span>
+                      <p className="font-medium truncate">{inv.investigator}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Due Date:</span>
+                      <p className="font-medium">{new Date(inv.dueDate).toLocaleDateString()}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Amount:</span>
+                      <p className="font-medium">${inv.claimAmount.toLocaleString()}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Claim #:</span>
+                      <p className="font-medium">{inv.claimNumber}</p>
+                    </div>
+                  </div>
+                  <div className="flex justify-end mt-3">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          <MoreHorizontal className="w-4 h-4 mr-1" />
+                          Actions
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View</DropdownMenuItem>
+                        <DropdownMenuItem><Camera className="mr-2 h-4 w-4" />Add Evidence</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem><FileText className="mr-2 h-4 w-4" />Submit Report</DropdownMenuItem>
+                        <DropdownMenuItem><Phone className="mr-2 h-4 w-4" />Contact</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </Card>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden lg:block rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Case #</TableHead>
                     <TableHead>Claimant</TableHead>
-                    <TableHead>Investigator</TableHead>
+                    <TableHead className="hidden xl:table-cell">Investigator</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Priority</TableHead>
-                    <TableHead>Due Date</TableHead>
+                    <TableHead className="hidden xl:table-cell">Due Date</TableHead>
                     <TableHead className="w-[50px]"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -261,7 +322,7 @@ export const Investigation: React.FC = () => {
                     <TableRow key={inv.id}>
                       <TableCell className="font-medium">{inv.caseNumber}</TableCell>
                       <TableCell>{inv.claimantName}</TableCell>
-                      <TableCell>{inv.investigator}</TableCell>
+                      <TableCell className="hidden xl:table-cell">{inv.investigator}</TableCell>
                       <TableCell>
                         <Badge className={getStatusBadge(inv.status)}>
                           <div className="flex items-center space-x-1">
@@ -275,7 +336,7 @@ export const Investigation: React.FC = () => {
                           {inv.priority.toUpperCase()}
                         </Badge>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden xl:table-cell">
                         <div className="flex items-center space-x-2">
                           <Calendar className="w-4 h-4 text-muted-foreground" />
                           <span>{new Date(inv.dueDate).toLocaleDateString()}</span>
@@ -320,51 +381,51 @@ export const Investigation: React.FC = () => {
 
         {/* Investigation Metrics */}
         <Card>
-          <CardHeader>
-            <CardTitle>Investigation Metrics</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Investigation Metrics</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Performance and completion analytics
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+          <CardContent className="space-y-4 sm:space-y-6">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Completion Rate</span>
                 <span className="text-muted-foreground">82%</span>
               </div>
               <Progress value={82} className="h-2" />
             </div>
             
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">On-Time Delivery</span>
                 <span className="text-muted-foreground">91%</span>
               </div>
               <Progress value={91} className="h-2" />
             </div>
             
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Evidence Quality</span>
                 <span className="text-muted-foreground">88%</span>
               </div>
               <Progress value={88} className="h-2" />
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Investigator Workload</h4>
-              <div className="space-y-3">
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Investigator Workload</h4>
+              <div className="space-y-2 sm:space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Mike Chen</span>
-                  <Badge variant="secondary">8 cases</Badge>
+                  <span className="text-xs sm:text-sm">Mike Chen</span>
+                  <Badge variant="secondary" className="text-xs">8 cases</Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Sarah Johnson</span>
-                  <Badge variant="secondary">6 cases</Badge>
+                  <span className="text-xs sm:text-sm">Sarah Johnson</span>
+                  <Badge variant="secondary" className="text-xs">6 cases</Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Lisa Rodriguez</span>
-                  <Badge variant="secondary">5 cases</Badge>
+                  <span className="text-xs sm:text-sm">Lisa Rodriguez</span>
+                  <Badge variant="secondary" className="text-xs">5 cases</Badge>
                 </div>
               </div>
             </div>

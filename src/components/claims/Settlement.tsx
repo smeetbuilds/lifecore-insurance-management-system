@@ -131,86 +131,86 @@ export const Settlement: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-h1 font-bold text-foreground">Claims Settlement</h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
             Process claim payouts and manage settlement workflows
           </p>
         </div>
-        <div className="flex items-center space-x-2">
-          <Button variant="outline">
-            <Download className="w-4 h-4 mr-2" />
-            Export
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" className="sm:size-default">
+            <Download className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Export</span>
           </Button>
-          <Button className="bg-primary hover:bg-primary-hover text-primary-foreground">
-            <Send className="w-4 h-4 mr-2" />
-            Process Batch
+          <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground">
+            <Send className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Process Batch</span>
           </Button>
         </div>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Total Settled</p>
-                <p className="text-2xl font-bold">$4.2M</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Settled</p>
+                <p className="text-lg sm:text-2xl font-bold">$4.2M</p>
               </div>
-              <DollarSign className="w-8 h-8 text-success" />
+              <DollarSign className="w-6 h-6 sm:w-8 sm:h-8 text-success hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Pending</p>
-                <p className="text-2xl font-bold text-warning">$890K</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Pending</p>
+                <p className="text-lg sm:text-2xl font-bold text-warning">$890K</p>
               </div>
-              <Clock className="w-8 h-8 text-warning" />
+              <Clock className="w-6 h-6 sm:w-8 sm:h-8 text-warning hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Processing</p>
-                <p className="text-2xl font-bold text-secondary">23</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Processing</p>
+                <p className="text-lg sm:text-2xl font-bold text-secondary">23</p>
               </div>
-              <CreditCard className="w-8 h-8 text-secondary" />
+              <CreditCard className="w-6 h-6 sm:w-8 sm:h-8 text-secondary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Avg. Time</p>
-                <p className="text-2xl font-bold">3.5 days</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Avg. Time</p>
+                <p className="text-lg sm:text-2xl font-bold">3.5d</p>
               </div>
-              <TrendingUp className="w-8 h-8 text-primary" />
+              <TrendingUp className="w-6 h-6 sm:w-8 sm:h-8 text-primary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Settlements Table */}
         <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Settlement Queue</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Settlement Queue</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Track and process claim settlements
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col sm:flex-row gap-4 mb-6">
+            <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                 <Input
@@ -235,16 +235,75 @@ export const Settlement: React.FC = () => {
               </Select>
             </div>
 
-            <div className="rounded-md border">
+            {/* Mobile Card View */}
+            <div className="block lg:hidden space-y-3">
+              {filteredSettlements.map((settlement) => (
+                <Card key={settlement.id} className="p-3 sm:p-4">
+                  <div className="flex justify-between items-start mb-3">
+                    <div>
+                      <p className="font-medium text-sm">{settlement.claimNumber}</p>
+                      <p className="text-xs text-muted-foreground">{settlement.claimantName}</p>
+                    </div>
+                    <Badge className={`${getStatusBadge(settlement.status)} text-xs`}>
+                      <div className="flex items-center space-x-1">
+                        {getStatusIcon(settlement.status)}
+                        <span className="capitalize">{settlement.status.replace('_', ' ')}</span>
+                      </div>
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <span className="text-muted-foreground">Approved:</span>
+                      <p className="font-medium">${settlement.approvedAmount.toLocaleString()}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Settlement:</span>
+                      <p className="font-bold">${settlement.settlementAmount.toLocaleString()}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Method:</span>
+                      <p className="font-medium flex items-center gap-1">
+                        <CreditCard className="w-3 h-3" />
+                        {settlement.paymentMethod}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Date:</span>
+                      <p className="font-medium">{new Date(settlement.approvedDate).toLocaleDateString()}</p>
+                    </div>
+                  </div>
+                  <div className="flex justify-end mt-3">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          <MoreHorizontal className="w-4 h-4 mr-1" />
+                          Actions
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View</DropdownMenuItem>
+                        <DropdownMenuItem><CheckCircle className="mr-2 h-4 w-4" />Approve</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem><Send className="mr-2 h-4 w-4" />Process</DropdownMenuItem>
+                        <DropdownMenuItem><FileText className="mr-2 h-4 w-4" />Receipt</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </Card>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden lg:block rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Claim #</TableHead>
                     <TableHead>Claimant</TableHead>
-                    <TableHead>Approved</TableHead>
+                    <TableHead className="hidden xl:table-cell">Approved</TableHead>
                     <TableHead>Settlement</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Method</TableHead>
+                    <TableHead className="hidden xl:table-cell">Method</TableHead>
                     <TableHead className="w-[50px]"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -253,7 +312,7 @@ export const Settlement: React.FC = () => {
                     <TableRow key={settlement.id}>
                       <TableCell className="font-medium">{settlement.claimNumber}</TableCell>
                       <TableCell>{settlement.claimantName}</TableCell>
-                      <TableCell>${settlement.approvedAmount.toLocaleString()}</TableCell>
+                      <TableCell className="hidden xl:table-cell">${settlement.approvedAmount.toLocaleString()}</TableCell>
                       <TableCell className="font-bold">${settlement.settlementAmount.toLocaleString()}</TableCell>
                       <TableCell>
                         <Badge className={getStatusBadge(settlement.status)}>
@@ -263,7 +322,7 @@ export const Settlement: React.FC = () => {
                           </div>
                         </Badge>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden xl:table-cell">
                         <div className="flex items-center space-x-2">
                           <CreditCard className="w-4 h-4 text-muted-foreground" />
                           <span>{settlement.paymentMethod}</span>
@@ -308,64 +367,64 @@ export const Settlement: React.FC = () => {
 
         {/* Settlement Analytics */}
         <Card>
-          <CardHeader>
-            <CardTitle>Settlement Analytics</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Settlement Analytics</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Payment performance metrics
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+          <CardContent className="space-y-4 sm:space-y-6">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">On-Time Payment</span>
                 <span className="text-muted-foreground">94%</span>
               </div>
               <Progress value={94} className="h-2" />
             </div>
             
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">First-Time Success</span>
                 <span className="text-muted-foreground">98%</span>
               </div>
               <Progress value={98} className="h-2" />
             </div>
             
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Customer Satisfaction</span>
                 <span className="text-muted-foreground">92%</span>
               </div>
               <Progress value={92} className="h-2" />
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Payment Methods</h4>
-              <div className="space-y-3">
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Payment Methods</h4>
+              <div className="space-y-2 sm:space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Bank Transfer</span>
-                  <span className="text-sm font-medium">68%</span>
+                  <span className="text-xs sm:text-sm">Bank Transfer</span>
+                  <span className="text-xs sm:text-sm font-medium">68%</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Check</span>
-                  <span className="text-sm font-medium">22%</span>
+                  <span className="text-xs sm:text-sm">Check</span>
+                  <span className="text-xs sm:text-sm font-medium">22%</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Direct Deposit</span>
-                  <span className="text-sm font-medium">10%</span>
+                  <span className="text-xs sm:text-sm">Direct Deposit</span>
+                  <span className="text-xs sm:text-sm font-medium">10%</span>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Quick Actions</h4>
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Quick Actions</h4>
               <div className="space-y-2">
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <FileText className="w-4 h-4 mr-2" />
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <FileText className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   Settlement Report
                 </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <Download className="w-4 h-4 mr-2" />
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <Download className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   Export Payments
                 </Button>
               </div>
