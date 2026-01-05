@@ -132,86 +132,86 @@ export const RegulatoryReports: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
           <h1 className="text-h1 font-bold text-foreground">Regulatory Reports</h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
             Manage and submit regulatory filings and compliance reports
           </p>
         </div>
-        <div className="flex items-center space-x-2">
-          <Button variant="outline">
-            <Download className="w-4 h-4 mr-2" />
-            Download Template
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" className="flex-1 sm:flex-none">
+            <Download className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Download Template</span>
           </Button>
-          <Button className="bg-primary hover:bg-primary-hover text-primary-foreground">
-            <Upload className="w-4 h-4 mr-2" />
-            Submit Report
+          <Button size="sm" className="flex-1 sm:flex-none bg-primary hover:bg-primary-hover text-primary-foreground">
+            <Upload className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Submit Report</span>
           </Button>
         </div>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Total Reports</p>
-                <p className="text-2xl font-bold">24</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs sm:text-sm text-muted-foreground truncate">Total Reports</p>
+                <p className="text-lg sm:text-2xl font-bold">24</p>
               </div>
-              <FileText className="w-8 h-8 text-primary" />
+              <FileText className="w-6 h-6 sm:w-8 sm:h-8 text-primary shrink-0" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Submitted</p>
-                <p className="text-2xl font-bold text-success">18</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs sm:text-sm text-muted-foreground truncate">Submitted</p>
+                <p className="text-lg sm:text-2xl font-bold text-success">18</p>
               </div>
-              <CheckCircle className="w-8 h-8 text-success" />
+              <CheckCircle className="w-6 h-6 sm:w-8 sm:h-8 text-success shrink-0" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">In Progress</p>
-                <p className="text-2xl font-bold text-primary">4</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs sm:text-sm text-muted-foreground truncate">In Progress</p>
+                <p className="text-lg sm:text-2xl font-bold text-primary">4</p>
               </div>
-              <Clock className="w-8 h-8 text-primary" />
+              <Clock className="w-6 h-6 sm:w-8 sm:h-8 text-primary shrink-0" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Overdue</p>
-                <p className="text-2xl font-bold text-destructive">2</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs sm:text-sm text-muted-foreground truncate">Overdue</p>
+                <p className="text-lg sm:text-2xl font-bold text-destructive">2</p>
               </div>
-              <AlertTriangle className="w-8 h-8 text-destructive" />
+              <AlertTriangle className="w-6 h-6 sm:w-8 sm:h-8 text-destructive shrink-0" />
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Reports Table */}
         <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Report Schedule</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Report Schedule</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Track regulatory report deadlines and submission status
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col sm:flex-row gap-4 mb-6">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-4 sm:mb-6">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                 <Input
@@ -235,7 +235,61 @@ export const RegulatoryReports: React.FC = () => {
               </Select>
             </div>
 
-            <div className="rounded-md border">
+            {/* Mobile Card View */}
+            <div className="block md:hidden space-y-3">
+              {filteredReports.map((report) => (
+                <Card key={report.id} className="p-3 sm:p-4">
+                  <div className="flex justify-between items-start mb-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-sm truncate">{report.reportName}</p>
+                      <p className="text-xs text-muted-foreground">{report.regulator}</p>
+                    </div>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0 shrink-0">
+                          <MoreHorizontal className="w-4 h-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuItem>
+                          <Eye className="mr-2 h-4 w-4" />
+                          View Report
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <Download className="mr-2 h-4 w-4" />
+                          Download
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem>
+                          <Send className="mr-2 h-4 w-4" />
+                          Submit
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                  <div className="flex flex-wrap gap-2 mb-2">
+                    <Badge variant="outline" className="text-xs">{report.reportType}</Badge>
+                    <Badge variant="outline" className="text-xs">{report.frequency}</Badge>
+                  </div>
+                  <div className="flex justify-between items-center text-xs">
+                    <div className="flex items-center space-x-1 text-muted-foreground">
+                      <Calendar className="w-3 h-3" />
+                      <span>Due: {new Date(report.dueDate).toLocaleDateString()}</span>
+                    </div>
+                    <Badge className={`${getStatusBadge(report.status)} text-xs`}>
+                      <div className="flex items-center space-x-1">
+                        {getStatusIcon(report.status)}
+                        <span className="capitalize">{report.status.replace('_', ' ')}</span>
+                      </div>
+                    </Badge>
+                  </div>
+                </Card>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -309,62 +363,62 @@ export const RegulatoryReports: React.FC = () => {
 
         {/* Compliance Status */}
         <Card>
-          <CardHeader>
-            <CardTitle>Compliance Status</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Compliance Status</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Overall regulatory compliance overview
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="p-4 bg-success/5 border border-success/20 rounded-lg">
+          <CardContent className="space-y-4 sm:space-y-6">
+            <div className="p-3 sm:p-4 bg-success/5 border border-success/20 rounded-lg">
               <div className="flex items-center space-x-3">
-                <Shield className="w-8 h-8 text-success" />
-                <div>
-                  <h4 className="font-medium text-success">Compliant</h4>
-                  <p className="text-sm text-muted-foreground">
+                <Shield className="w-6 h-6 sm:w-8 sm:h-8 text-success shrink-0" />
+                <div className="min-w-0">
+                  <h4 className="font-medium text-success text-sm">Compliant</h4>
+                  <p className="text-xs sm:text-sm text-muted-foreground">
                     All major filings are up to date
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Upcoming Deadlines</h4>
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium">Q3 Financial Report</p>
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm">Upcoming Deadlines</h4>
+              <div className="space-y-2 sm:space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-medium truncate">Q3 Financial Report</p>
                     <p className="text-xs text-muted-foreground">Aug 15, 2024</p>
                   </div>
-                  <Badge className="bg-warning/10 text-warning border-warning/20">
+                  <Badge className="bg-warning/10 text-warning border-warning/20 text-xs shrink-0">
                     15 days
                   </Badge>
                 </div>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium">Monthly Claims Stats</p>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-medium truncate">Monthly Claims Stats</p>
                     <p className="text-xs text-muted-foreground">Aug 15, 2024</p>
                   </div>
-                  <Badge className="bg-warning/10 text-warning border-warning/20">
+                  <Badge className="bg-warning/10 text-warning border-warning/20 text-xs shrink-0">
                     15 days
                   </Badge>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Quick Actions</h4>
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm">Quick Actions</h4>
               <div className="space-y-2">
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <FileText className="w-4 h-4 mr-2" />
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <FileText className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   View All Reports
                 </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <Calendar className="w-4 h-4 mr-2" />
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <Calendar className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   Report Calendar
                 </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <Download className="w-4 h-4 mr-2" />
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <Download className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   Download Templates
                 </Button>
               </div>
