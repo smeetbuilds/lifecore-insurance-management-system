@@ -11,6 +11,7 @@ import { CustomerManagement } from "@/components/crm/CustomerManagement";
 import { GeneralLedger } from "@/components/financials/GeneralLedger";
 import { ExecutiveDashboard } from "@/components/analytics/ExecutiveDashboard";
 import { SystemDocumentation } from "@/components/system/SystemDocumentation";
+import Pending from "./pages/Pending";
 import NotFound from "./pages/NotFound";
 
 // Create placeholder components for missing routes
@@ -48,6 +49,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<DashboardLayout />}>
             <Route index element={<Index />} />
+            <Route path="pending" element={<Pending />} />
             
             {/* Policy Admin Routes */}
             <Route path="policy-admin/lifecycle" element={<PolicyLifecycle />} />
