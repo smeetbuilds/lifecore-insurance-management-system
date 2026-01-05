@@ -132,18 +132,19 @@ export function AppSidebar() {
   return (
     <Sidebar className={`bg-gradient-primary border-r border-sidebar-border shadow-elevated ${collapsed ? 'w-14' : 'w-64'} transition-all duration-300`}>
       <div className="flex items-center justify-between p-4 border-b border-sidebar-border/20">
-        {!collapsed && (
-          <div className="flex items-center space-x-3 animate-fade-in">
-            <div className="w-10 h-10 bg-gradient-secondary rounded-xl flex items-center justify-center shadow-sm">
-              <FileText className="w-6 h-6 text-secondary-foreground" />
-            </div>
+        <div className={`flex items-center space-x-3 animate-fade-in ${collapsed ? 'justify-center w-full' : ''}`}>
+          <div className="w-10 h-10 bg-gradient-secondary rounded-xl flex items-center justify-center shadow-sm flex-shrink-0">
+            <FileText className="w-6 h-6 text-secondary-foreground" />
+          </div>
+          {!collapsed && (
             <div>
               <span className="text-xl font-bold text-sidebar-foreground">LifeCore</span>
               <p className="text-xs text-sidebar-foreground/70">Insurance System</p>
             </div>
-          </div>
-        )}
-        <SidebarTrigger className="text-sidebar-foreground hover:bg-sidebar-accent/20 btn-mobile focus-enhanced" />
+          )}
+        </div>
+        {/* Desktop collapse trigger - hidden on mobile since header has it */}
+        <SidebarTrigger className="hidden md:flex text-sidebar-foreground hover:bg-sidebar-accent/20 btn-mobile focus-enhanced" />
       </div>
 
       <SidebarContent className="p-4 scrollbar-enhanced">
