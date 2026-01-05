@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, Search, User, LogOut, Settings } from 'lucide-react';
+import { Bell, Search, User, LogOut, Settings, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -12,12 +12,16 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 
 export const DashboardHeader: React.FC = () => {
   return (
     <header className="sticky top-0 z-40 h-14 sm:h-16 bg-header/95 backdrop-blur-sm border-b border-header-border px-3 sm:px-4 md:px-6 lg:px-8 flex items-center justify-between shadow-sm">
-      {/* Search Section */}
-      <div className="flex items-center flex-1 max-w-xs sm:max-w-md lg:max-w-lg">
+      {/* Mobile Menu + Search Section */}
+      <div className="flex items-center gap-2 flex-1 max-w-xs sm:max-w-md lg:max-w-lg">
+        {/* Mobile Sidebar Trigger */}
+        <SidebarTrigger className="md:hidden h-9 w-9 flex items-center justify-center" />
+        
         <div className="relative w-full">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
           <Input
