@@ -78,88 +78,88 @@ export const InsuranceAccounting: React.FC = () => {
   const [periodFilter, setPeriodFilter] = useState('current-quarter');
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
           <h1 className="text-h1 font-bold text-foreground">Insurance Accounting</h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
             Specialized insurance accounting, reserves, and statutory reporting
           </p>
         </div>
-        <div className="flex items-center space-x-2">
-          <Button variant="outline">
-            <Download className="w-4 h-4 mr-2" />
-            Export
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" className="flex-1 sm:flex-none">
+            <Download className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Export</span>
           </Button>
-          <Button className="bg-primary hover:bg-primary-hover text-primary-foreground">
-            <FileText className="w-4 h-4 mr-2" />
-            Generate Report
+          <Button size="sm" className="flex-1 sm:flex-none bg-primary hover:bg-primary-hover text-primary-foreground">
+            <FileText className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Generate Report</span>
           </Button>
         </div>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Total Reserves</p>
-                <p className="text-2xl font-bold">$31.5M</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs sm:text-sm text-muted-foreground truncate">Total Reserves</p>
+                <p className="text-lg sm:text-2xl font-bold">$31.5M</p>
               </div>
-              <Calculator className="w-8 h-8 text-primary" />
+              <Calculator className="w-6 h-6 sm:w-8 sm:h-8 text-primary shrink-0" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Premium Income</p>
-                <p className="text-2xl font-bold text-success">$12.8M</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs sm:text-sm text-muted-foreground truncate">Premium Income</p>
+                <p className="text-lg sm:text-2xl font-bold text-success">$12.8M</p>
               </div>
-              <TrendingUp className="w-8 h-8 text-success" />
+              <TrendingUp className="w-6 h-6 sm:w-8 sm:h-8 text-success shrink-0" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Claims Paid</p>
-                <p className="text-2xl font-bold text-destructive">$8.4M</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs sm:text-sm text-muted-foreground truncate">Claims Paid</p>
+                <p className="text-lg sm:text-2xl font-bold text-destructive">$8.4M</p>
               </div>
-              <TrendingDown className="w-8 h-8 text-destructive" />
+              <TrendingDown className="w-6 h-6 sm:w-8 sm:h-8 text-destructive shrink-0" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Loss Ratio</p>
-                <p className="text-2xl font-bold">65.6%</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs sm:text-sm text-muted-foreground truncate">Loss Ratio</p>
+                <p className="text-lg sm:text-2xl font-bold">65.6%</p>
               </div>
-              <PieChart className="w-8 h-8 text-secondary" />
+              <PieChart className="w-6 h-6 sm:w-8 sm:h-8 text-secondary shrink-0" />
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Reserve Accounts */}
         <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Reserve Accounts</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Reserve Accounts</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Insurance-specific reserve and liability accounts
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex gap-4 mb-6">
+            <div className="flex gap-3 sm:gap-4 mb-4 sm:mb-6">
               <Select value={periodFilter} onValueChange={setPeriodFilter}>
-                <SelectTrigger className="w-[200px]">
+                <SelectTrigger className="w-full sm:w-[200px]">
                   <SelectValue placeholder="Select period" />
                 </SelectTrigger>
                 <SelectContent>
@@ -170,7 +170,42 @@ export const InsuranceAccounting: React.FC = () => {
               </Select>
             </div>
 
-            <div className="rounded-md border">
+            {/* Mobile Card View */}
+            <div className="block md:hidden space-y-3">
+              {mockAccounts.map((account) => (
+                <Card key={account.id} className="p-3 sm:p-4">
+                  <div className="flex justify-between items-start mb-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-sm truncate">{account.account}</p>
+                      <Badge variant="outline" className="mt-1 text-xs">{account.category}</Badge>
+                    </div>
+                    <div className="flex items-center space-x-1 shrink-0 ml-2">
+                      {account.change > 0 ? (
+                        <TrendingUp className="w-3 h-3 text-success" />
+                      ) : (
+                        <TrendingDown className="w-3 h-3 text-destructive" />
+                      )}
+                      <span className={`text-xs font-medium ${account.change > 0 ? 'text-success' : 'text-destructive'}`}>
+                        {account.change > 0 ? '+' : ''}{account.change}%
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex justify-between text-xs sm:text-sm mt-2">
+                    <div>
+                      <span className="text-muted-foreground">Current: </span>
+                      <span className="font-bold">${(account.currentBalance / 1000000).toFixed(2)}M</span>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Previous: </span>
+                      <span>${(account.previousBalance / 1000000).toFixed(2)}M</span>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -216,15 +251,15 @@ export const InsuranceAccounting: React.FC = () => {
 
         {/* Accounting Metrics */}
         <Card>
-          <CardHeader>
-            <CardTitle>Key Ratios</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Key Ratios</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Insurance-specific financial ratios
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-4 sm:space-y-6">
             <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Loss Ratio</span>
                 <span className="text-muted-foreground">65.6%</span>
               </div>
@@ -232,7 +267,7 @@ export const InsuranceAccounting: React.FC = () => {
             </div>
             
             <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Expense Ratio</span>
                 <span className="text-muted-foreground">28.4%</span>
               </div>
@@ -240,50 +275,50 @@ export const InsuranceAccounting: React.FC = () => {
             </div>
             
             <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Combined Ratio</span>
                 <span className="text-muted-foreground">94.0%</span>
               </div>
               <Progress value={94} className="h-2" />
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Reserve Adequacy</h4>
-              <div className="space-y-3">
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm">Reserve Adequacy</h4>
+              <div className="space-y-2 sm:space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Loss Reserve</span>
-                  <Badge className="bg-success/10 text-success border-success/20">
+                  <span className="text-xs sm:text-sm">Loss Reserve</span>
+                  <Badge className="bg-success/10 text-success border-success/20 text-xs">
                     Adequate
                   </Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">IBNR Reserve</span>
-                  <Badge className="bg-success/10 text-success border-success/20">
+                  <span className="text-xs sm:text-sm">IBNR Reserve</span>
+                  <Badge className="bg-success/10 text-success border-success/20 text-xs">
                     Adequate
                   </Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Premium Reserve</span>
-                  <Badge className="bg-warning/10 text-warning border-warning/20">
+                  <span className="text-xs sm:text-sm">Premium Reserve</span>
+                  <Badge className="bg-warning/10 text-warning border-warning/20 text-xs">
                     Review
                   </Badge>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Quick Actions</h4>
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm">Quick Actions</h4>
               <div className="space-y-2">
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <Calculator className="w-4 h-4 mr-2" />
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <Calculator className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   Reserve Calculation
                 </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <BarChart3 className="w-4 h-4 mr-2" />
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <BarChart3 className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   Actuarial Reports
                 </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <Calendar className="w-4 h-4 mr-2" />
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <Calendar className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   Quarterly Close
                 </Button>
               </div>
