@@ -132,80 +132,80 @@ export const AgentPortal: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-h1 font-bold text-foreground">Agent Portal</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="text-h1 text-foreground">Agent Portal</h1>
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
             Manage agent relationships, performance, and commissions
           </p>
         </div>
-        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground">
+        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
           <Users className="w-4 h-4 mr-2" />
           Add Agent
         </Button>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Total Agents</p>
-                <p className="text-2xl font-bold">247</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Total Agents</p>
+                <p className="stat-card-value">247</p>
               </div>
-              <Users className="w-8 h-8 text-primary" />
+              <Users className="stat-card-icon text-primary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Top Performers</p>
-                <p className="text-2xl font-bold text-warning">34</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Top Performers</p>
+                <p className="stat-card-value text-warning">34</p>
               </div>
-              <Award className="w-8 h-8 text-warning" />
+              <Award className="stat-card-icon text-warning hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Total Commission</p>
-                <p className="text-2xl font-bold text-success">$1.2M</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Total Commission</p>
+                <p className="stat-card-value text-success">$1.2M</p>
               </div>
-              <DollarSign className="w-8 h-8 text-success" />
+              <DollarSign className="stat-card-icon text-success hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Avg. Target</p>
-                <p className="text-2xl font-bold">89%</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Avg. Target</p>
+                <p className="stat-card-value">89%</p>
               </div>
-              <Target className="w-8 h-8 text-secondary" />
+              <Target className="stat-card-icon text-secondary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Agents Table */}
         <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Agent Directory</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Agent Directory</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               View and manage agent information and performance
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col sm:flex-row gap-4 mb-6">
+            <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                 <Input
@@ -229,7 +229,70 @@ export const AgentPortal: React.FC = () => {
               </Select>
             </div>
 
-            <div className="rounded-md border">
+            {/* Mobile Card View */}
+            <div className="block lg:hidden space-y-3">
+              {filteredAgents.map((agent) => (
+                <Card key={agent.id} className="p-4">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center space-x-3">
+                      <Avatar className="w-10 h-10">
+                        <AvatarFallback className="bg-primary/10 text-primary text-sm">
+                          {agent.name.split(' ').map(n => n[0]).join('')}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="font-medium text-sm">{agent.name}</p>
+                        <p className="text-xs text-muted-foreground">{agent.region}</p>
+                      </div>
+                    </div>
+                    <Badge className={`${getTierBadge(agent.tier)} text-xs`}>
+                      {agent.tier}
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs mb-3">
+                    <div>
+                      <span className="text-muted-foreground">Policies:</span>
+                      <p className="font-medium">{agent.totalPolicies}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Premium:</span>
+                      <p className="font-medium">${(agent.totalPremium / 1000000).toFixed(2)}M</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Commission:</span>
+                      <p className="font-medium">${(agent.commissionEarned / 1000).toFixed(0)}K</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Target:</span>
+                      <div className="flex items-center gap-1">
+                        <Progress value={Math.min(agent.targetProgress, 100)} className="h-2 flex-1" />
+                        <span className={`font-medium ${agent.targetProgress >= 100 ? 'text-success' : ''}`}>
+                          {agent.targetProgress}%
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex justify-end">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          <MoreHorizontal className="w-4 h-4 mr-1" />
+                          Actions
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View</DropdownMenuItem>
+                        <DropdownMenuItem><Phone className="mr-2 h-4 w-4" />Call</DropdownMenuItem>
+                        <DropdownMenuItem><Mail className="mr-2 h-4 w-4" />Email</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </Card>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden lg:block table-responsive rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -248,7 +311,6 @@ export const AgentPortal: React.FC = () => {
                       <TableCell>
                         <div className="flex items-center space-x-3">
                           <Avatar className="w-8 h-8">
-                            <AvatarImage src={`/api/placeholder/32/32`} alt={agent.name} />
                             <AvatarFallback className="bg-primary/10 text-primary">
                               {agent.name.split(' ').map(n => n[0]).join('')}
                             </AvatarFallback>
@@ -314,69 +376,69 @@ export const AgentPortal: React.FC = () => {
 
         {/* Agent Metrics */}
         <Card>
-          <CardHeader>
-            <CardTitle>Performance Metrics</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Performance Metrics</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Agent network performance overview
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+          <CardContent className="space-y-4 sm:space-y-6">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Target Achievement</span>
                 <span className="text-muted-foreground">89%</span>
               </div>
               <Progress value={89} className="h-2" />
             </div>
             
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Retention Rate</span>
                 <span className="text-muted-foreground">94%</span>
               </div>
               <Progress value={94} className="h-2" />
             </div>
             
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Training Completion</span>
                 <span className="text-muted-foreground">78%</span>
               </div>
               <Progress value={78} className="h-2" />
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Top Performers</h4>
-              <div className="space-y-3">
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Top Performers</h4>
+              <div className="space-y-2 sm:space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
                     <Award className="w-4 h-4 text-warning" />
-                    <span className="text-sm">Sarah Johnson</span>
+                    <span className="text-xs sm:text-sm">Sarah Johnson</span>
                   </div>
-                  <span className="text-sm font-medium text-success">125%</span>
+                  <span className="text-xs sm:text-sm font-medium text-success">125%</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
                     <Award className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-sm">Mike Chen</span>
+                    <span className="text-xs sm:text-sm">Mike Chen</span>
                   </div>
-                  <span className="text-sm font-medium">92%</span>
+                  <span className="text-xs sm:text-sm font-medium">92%</span>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Quick Actions</h4>
-              <div className="space-y-2">
-                <Button variant="outline" size="sm" className="w-full justify-start">
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Quick Actions</h4>
+              <div className="grid grid-cols-1 gap-2">
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
                   <FileText className="w-4 h-4 mr-2" />
                   Commission Report
                 </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start">
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
                   <Calendar className="w-4 h-4 mr-2" />
                   Schedule Training
                 </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start">
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
                   <TrendingUp className="w-4 h-4 mr-2" />
                   Performance Review
                 </Button>
