@@ -147,142 +147,202 @@ export const PolicyLifecycle: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-h1 font-bold text-foreground">Policy Administration System</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="text-h1 text-foreground">Policy Administration System</h1>
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
             Complete policy lifecycle management with automated workflows
           </p>
         </div>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Total Policies</p>
-                <p className="text-2xl font-bold">12,847</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Total Policies</p>
+                <p className="stat-card-value">12,847</p>
               </div>
-              <FileText className="w-8 h-8 text-primary" />
+              <FileText className="stat-card-icon text-primary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Active</p>
-                <p className="text-2xl font-bold text-success">11,245</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Active</p>
+                <p className="stat-card-value text-success">11,245</p>
               </div>
-              <CheckCircle className="w-8 h-8 text-success" />
+              <CheckCircle className="stat-card-icon text-success hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Pending UW</p>
-                <p className="text-2xl font-bold text-warning">234</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Pending UW</p>
+                <p className="stat-card-value text-warning">234</p>
               </div>
-              <Clock className="w-8 h-8 text-warning" />
+              <Clock className="stat-card-icon text-warning hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Due Renewal</p>
-                <p className="text-2xl font-bold text-secondary">567</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Due Renewal</p>
+                <p className="stat-card-value text-secondary">567</p>
               </div>
-              <Bell className="w-8 h-8 text-secondary" />
+              <Bell className="stat-card-icon text-secondary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4">
+        <Card className="col-span-2 sm:col-span-1">
+          <CardContent className="stat-card">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Grace Period</p>
-                <p className="text-2xl font-bold text-destructive">89</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Grace Period</p>
+                <p className="stat-card-value text-destructive">89</p>
               </div>
-              <AlertCircle className="w-8 h-8 text-destructive" />
+              <AlertCircle className="stat-card-icon text-destructive hidden sm:block" />
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Policy Administration Tabs */}
-      <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="overview" className="flex items-center gap-2">
-            <FileText className="w-4 h-4" />
-            Overview
-          </TabsTrigger>
-          <TabsTrigger value="issuance" className="flex items-center gap-2">
-            <UserPlus className="w-4 h-4" />
-            New Policy
-          </TabsTrigger>
-          <TabsTrigger value="endorsements" className="flex items-center gap-2">
-            <FileEdit className="w-4 h-4" />
-            Endorsements
-          </TabsTrigger>
-          <TabsTrigger value="renewals" className="flex items-center gap-2">
-            <RefreshCw className="w-4 h-4" />
-            Renewals
-          </TabsTrigger>
-          <TabsTrigger value="actions" className="flex items-center gap-2">
-            <RotateCcw className="w-4 h-4" />
-            Actions
-          </TabsTrigger>
-        </TabsList>
+      <Tabs defaultValue="overview" className="space-y-4 sm:space-y-6">
+        <div className="tabs-responsive">
+          <TabsList className="inline-flex w-auto min-w-full sm:grid sm:w-full sm:grid-cols-5">
+            <TabsTrigger value="overview" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm whitespace-nowrap">
+              <FileText className="w-3 h-3 sm:w-4 sm:h-4" />
+              <span className="hidden xs:inline">Overview</span>
+              <span className="xs:hidden">View</span>
+            </TabsTrigger>
+            <TabsTrigger value="issuance" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm whitespace-nowrap">
+              <UserPlus className="w-3 h-3 sm:w-4 sm:h-4" />
+              <span className="hidden sm:inline">New Policy</span>
+              <span className="sm:hidden">New</span>
+            </TabsTrigger>
+            <TabsTrigger value="endorsements" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm whitespace-nowrap">
+              <FileEdit className="w-3 h-3 sm:w-4 sm:h-4" />
+              <span className="hidden sm:inline">Endorsements</span>
+              <span className="sm:hidden">Endorse</span>
+            </TabsTrigger>
+            <TabsTrigger value="renewals" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm whitespace-nowrap">
+              <RefreshCw className="w-3 h-3 sm:w-4 sm:h-4" />
+              <span className="hidden sm:inline">Renewals</span>
+              <span className="sm:hidden">Renew</span>
+            </TabsTrigger>
+            <TabsTrigger value="actions" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm whitespace-nowrap">
+              <RotateCcw className="w-3 h-3 sm:w-4 sm:h-4" />
+              <span>Actions</span>
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
-        <TabsContent value="overview" className="space-y-6">
+        <TabsContent value="overview" className="space-y-4 sm:space-y-6">
           {/* Policy Overview Dashboard */}
           <Card>
-            <CardHeader>
-              <CardTitle>Policy Management Dashboard</CardTitle>
-              <CardDescription>
+            <CardHeader className="pb-3 sm:pb-6">
+              <CardTitle className="text-base sm:text-lg">Policy Management Dashboard</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">
                 Search and filter policies by status, product type, or customer information
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="flex flex-col sm:flex-row gap-4 mb-6">
+              <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6">
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
-                    placeholder="Search by policy number or customer name..."
+                    placeholder="Search policies..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="pl-10"
                   />
                 </div>
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-full sm:w-[180px]">
-                    <SelectValue placeholder="Filter by status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Statuses</SelectItem>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="pending">Pending</SelectItem>
-                    <SelectItem value="lapsed">Lapsed</SelectItem>
-                    <SelectItem value="cancelled">Cancelled</SelectItem>
-                    <SelectItem value="matured">Matured</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Button variant="outline">
-                  <Filter className="w-4 h-4 mr-2" />
-                  Advanced Filters
-                </Button>
+                <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-full sm:w-[180px]">
+                      <SelectValue placeholder="Filter by status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Statuses</SelectItem>
+                      <SelectItem value="active">Active</SelectItem>
+                      <SelectItem value="pending">Pending</SelectItem>
+                      <SelectItem value="lapsed">Lapsed</SelectItem>
+                      <SelectItem value="cancelled">Cancelled</SelectItem>
+                      <SelectItem value="matured">Matured</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Button variant="outline" className="w-full sm:w-auto">
+                    <Filter className="w-4 h-4 mr-2" />
+                    Filters
+                  </Button>
+                </div>
               </div>
 
-              {/* Policy Table */}
-              <div className="rounded-md border">
+              {/* Mobile Card View */}
+              <div className="block md:hidden space-y-3">
+                {filteredPolicies.map((policy) => (
+                  <Card key={policy.id} className="p-4">
+                    <div className="flex justify-between items-start mb-3">
+                      <div>
+                        <p className="font-medium text-sm">{policy.policyNumber}</p>
+                        <p className="text-xs text-muted-foreground">{policy.customerName}</p>
+                      </div>
+                      <Badge className={`${getStatusBadge(policy.status)} text-xs`}>
+                        <div className="flex items-center space-x-1">
+                          {getStatusIcon(policy.status)}
+                          <span className="capitalize">{policy.status}</span>
+                        </div>
+                      </Badge>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div>
+                        <span className="text-muted-foreground">Product:</span>
+                        <p className="font-medium">{policy.productType}</p>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Premium:</span>
+                        <p className="font-medium">${policy.premiumAmount.toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Coverage:</span>
+                        <p className="font-medium">${policy.coverageAmount.toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Next Due:</span>
+                        <p className="font-medium">{new Date(policy.nextDueDate).toLocaleDateString()}</p>
+                      </div>
+                    </div>
+                    <div className="flex justify-end mt-3">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="outline" size="sm">
+                            <MoreHorizontal className="w-4 h-4 mr-1" />
+                            Actions
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View</DropdownMenuItem>
+                          <DropdownMenuItem><Edit className="mr-2 h-4 w-4" />Edit</DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+
+              {/* Desktop Table View */}
+              <div className="hidden md:block table-responsive rounded-md border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -291,9 +351,9 @@ export const PolicyLifecycle: React.FC = () => {
                       <TableHead>Product Type</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead>Premium</TableHead>
-                      <TableHead>Coverage</TableHead>
-                      <TableHead>Next Due</TableHead>
-                      <TableHead>Agent</TableHead>
+                      <TableHead className="hidden lg:table-cell">Coverage</TableHead>
+                      <TableHead className="hidden lg:table-cell">Next Due</TableHead>
+                      <TableHead className="hidden xl:table-cell">Agent</TableHead>
                       <TableHead className="w-[50px]"></TableHead>
                     </TableRow>
                   </TableHeader>
@@ -312,9 +372,9 @@ export const PolicyLifecycle: React.FC = () => {
                           </Badge>
                         </TableCell>
                         <TableCell>${policy.premiumAmount.toLocaleString()}</TableCell>
-                        <TableCell>${policy.coverageAmount.toLocaleString()}</TableCell>
-                        <TableCell>{new Date(policy.nextDueDate).toLocaleDateString()}</TableCell>
-                        <TableCell>{policy.agent}</TableCell>
+                        <TableCell className="hidden lg:table-cell">${policy.coverageAmount.toLocaleString()}</TableCell>
+                        <TableCell className="hidden lg:table-cell">{new Date(policy.nextDueDate).toLocaleDateString()}</TableCell>
+                        <TableCell className="hidden xl:table-cell">{policy.agent}</TableCell>
                         <TableCell>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
@@ -324,21 +384,11 @@ export const PolicyLifecycle: React.FC = () => {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                              <DropdownMenuItem>
-                                <Eye className="mr-2 h-4 w-4" />
-                                View Details
-                              </DropdownMenuItem>
-                              <DropdownMenuItem>
-                                <Edit className="mr-2 h-4 w-4" />
-                                Edit Policy
-                              </DropdownMenuItem>
+                              <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View Details</DropdownMenuItem>
+                              <DropdownMenuItem><Edit className="mr-2 h-4 w-4" />Edit Policy</DropdownMenuItem>
                               <DropdownMenuSeparator />
-                              <DropdownMenuItem>
-                                Process Renewal
-                              </DropdownMenuItem>
-                              <DropdownMenuItem>
-                                Generate Certificate
-                              </DropdownMenuItem>
+                              <DropdownMenuItem>Process Renewal</DropdownMenuItem>
+                              <DropdownMenuItem>Generate Certificate</DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </TableCell>
@@ -363,66 +413,65 @@ export const PolicyLifecycle: React.FC = () => {
           <PolicyRenewals />
         </TabsContent>
 
-        <TabsContent value="actions" className="space-y-6">
-          {/* Cancellations and Reinstatements */}
+        <TabsContent value="actions" className="space-y-4 sm:space-y-6">
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <RotateCcw className="w-5 h-5" />
+            <CardHeader className="pb-3 sm:pb-6">
+              <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5" />
                 Policy Actions
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-xs sm:text-sm">
                 Handle policy cancellations, reinstatements, and maturity processing
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 <Card className="border-destructive/20">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <Ban className="w-5 h-5 text-destructive" />
+                  <CardHeader className="pb-2 sm:pb-3">
+                    <CardTitle className="text-sm sm:text-lg flex items-center gap-2">
+                      <Ban className="w-4 h-4 sm:w-5 sm:h-5 text-destructive" />
                       Cancellations
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-sm text-muted-foreground mb-4">
+                    <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">
                       Process policy cancellations with proper documentation
                     </p>
-                    <Button variant="outline" className="w-full">
+                    <Button variant="outline" className="w-full text-xs sm:text-sm">
                       Initiate Cancellation
                     </Button>
                   </CardContent>
                 </Card>
 
                 <Card className="border-warning/20">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <RotateCcw className="w-5 h-5 text-warning" />
+                  <CardHeader className="pb-2 sm:pb-3">
+                    <CardTitle className="text-sm sm:text-lg flex items-center gap-2">
+                      <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 text-warning" />
                       Reinstatements
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-sm text-muted-foreground mb-4">
+                    <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">
                       Reinstate lapsed policies within grace period
                     </p>
-                    <Button variant="outline" className="w-full">
+                    <Button variant="outline" className="w-full text-xs sm:text-sm">
                       Process Reinstatement
                     </Button>
                   </CardContent>
                 </Card>
 
-                <Card className="border-primary/20">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <Award className="w-5 h-5 text-primary" />
+                <Card className="border-primary/20 sm:col-span-2 lg:col-span-1">
+                  <CardHeader className="pb-2 sm:pb-3">
+                    <CardTitle className="text-sm sm:text-lg flex items-center gap-2">
+                      <Award className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
                       Maturity Processing
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-sm text-muted-foreground mb-4">
+                    <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">
                       Handle policy maturity events and payouts
                     </p>
-                    <Button variant="outline" className="w-full">
+                    <Button variant="outline" className="w-full text-xs sm:text-sm">
                       Process Maturity
                     </Button>
                   </CardContent>

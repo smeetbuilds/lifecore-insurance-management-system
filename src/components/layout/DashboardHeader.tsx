@@ -15,39 +15,39 @@ import { Badge } from '@/components/ui/badge';
 
 export const DashboardHeader: React.FC = () => {
   return (
-    <header className="sticky top-0 z-40 h-16 bg-header/95 backdrop-blur-sm border-b border-header-border px-responsive flex items-center justify-between shadow-sm">
+    <header className="sticky top-0 z-40 h-14 sm:h-16 bg-header/95 backdrop-blur-sm border-b border-header-border px-3 sm:px-4 md:px-6 lg:px-8 flex items-center justify-between shadow-sm">
       {/* Search Section */}
-      <div className="flex items-center flex-1 max-w-lg">
+      <div className="flex items-center flex-1 max-w-xs sm:max-w-md lg:max-w-lg">
         <div className="relative w-full">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
           <Input
-            placeholder="Search policies, claims, customers..."
-            className="pl-10 bg-background/50 border-border focus:bg-background transition-colors form-input"
+            placeholder="Search..."
+            className="pl-10 bg-background/50 border-border focus:bg-background transition-colors form-input text-sm h-9 sm:h-10"
           />
         </div>
       </div>
 
       {/* Right Section */}
-      <div className="flex items-center gap-responsive-sm">
+      <div className="flex items-center gap-1 sm:gap-2 lg:gap-3">
         {/* Notifications */}
         <div className="relative">
           <Button 
             variant="ghost" 
             size="sm" 
-            className="relative btn-mobile hover:bg-muted/50 focus-enhanced"
+            className="relative h-9 w-9 sm:h-10 sm:w-10 p-0 hover:bg-muted/50 focus-enhanced"
           >
-            <Bell className="w-4 h-4" />
+            <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
             <Badge 
               variant="destructive" 
-              className="absolute -top-1 -right-1 w-5 h-5 p-0 flex items-center justify-center text-xs animate-pulse"
+              className="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 p-0 flex items-center justify-center text-[10px] sm:text-xs animate-pulse"
             >
               3
             </Badge>
           </Button>
         </div>
 
-        {/* Quick Stats */}
-        <div className="hidden lg:flex items-center gap-4 px-4 py-2 bg-card/50 backdrop-blur-sm rounded-xl border shadow-sm">
+        {/* Quick Stats - Hidden on mobile */}
+        <div className="hidden xl:flex items-center gap-4 px-4 py-2 bg-card/50 backdrop-blur-sm rounded-xl border shadow-sm">
           <div className="text-center">
             <div className="text-sm font-bold text-foreground">247</div>
             <div className="text-xs text-muted-foreground">Claims</div>
@@ -64,15 +64,15 @@ export const DashboardHeader: React.FC = () => {
           <DropdownMenuTrigger asChild>
             <Button 
               variant="ghost" 
-              className="flex items-center gap-2 px-2 btn-mobile hover:bg-muted/50 focus-enhanced"
+              className="flex items-center gap-1 sm:gap-2 px-1 sm:px-2 h-9 sm:h-10 hover:bg-muted/50 focus-enhanced"
             >
-              <Avatar className="w-8 h-8 border-2 border-primary/20">
+              <Avatar className="w-7 h-7 sm:w-8 sm:h-8 border-2 border-primary/20">
                 <AvatarImage src="/api/placeholder/32/32" alt="User" />
-                <AvatarFallback className="bg-gradient-primary text-primary-foreground text-sm font-medium">
+                <AvatarFallback className="bg-gradient-primary text-primary-foreground text-xs sm:text-sm font-medium">
                   JD
                 </AvatarFallback>
               </Avatar>
-              <div className="hidden md:block text-left">
+              <div className="hidden lg:block text-left">
                 <div className="text-sm font-medium text-foreground">John Doe</div>
                 <div className="text-xs text-muted-foreground">Senior Underwriter</div>
               </div>
