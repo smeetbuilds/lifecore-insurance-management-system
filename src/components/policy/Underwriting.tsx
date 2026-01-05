@@ -148,80 +148,80 @@ export const Underwriting: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-h1 font-bold text-foreground">Underwriting</h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
             Risk assessment, application review, and policy approval workflows
           </p>
         </div>
-        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground">
+        <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
           <ClipboardCheck className="w-4 h-4 mr-2" />
           Start Review
         </Button>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Pending Review</p>
-                <p className="text-2xl font-bold">47</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Pending</p>
+                <p className="text-lg sm:text-2xl font-bold">47</p>
               </div>
-              <Clock className="w-8 h-8 text-warning" />
+              <Clock className="w-6 h-6 sm:w-8 sm:h-8 text-warning hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">In Review</p>
-                <p className="text-2xl font-bold text-primary">23</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">In Review</p>
+                <p className="text-lg sm:text-2xl font-bold text-primary">23</p>
               </div>
-              <Eye className="w-8 h-8 text-primary" />
+              <Eye className="w-6 h-6 sm:w-8 sm:h-8 text-primary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Approved Today</p>
-                <p className="text-2xl font-bold text-success">12</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Approved</p>
+                <p className="text-lg sm:text-2xl font-bold text-success">12</p>
               </div>
-              <CheckCircle className="w-8 h-8 text-success" />
+              <CheckCircle className="w-6 h-6 sm:w-8 sm:h-8 text-success hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Avg. Turnaround</p>
-                <p className="text-2xl font-bold">2.5 days</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Turnaround</p>
+                <p className="text-lg sm:text-2xl font-bold">2.5d</p>
               </div>
-              <Activity className="w-8 h-8 text-secondary" />
+              <Activity className="w-6 h-6 sm:w-8 sm:h-8 text-secondary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Applications Table */}
         <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Underwriting Queue</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Underwriting Queue</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Applications pending risk assessment and approval
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col sm:flex-row gap-4 mb-6">
+            <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                 <Input
@@ -246,15 +246,74 @@ export const Underwriting: React.FC = () => {
               </Select>
             </div>
 
-            <div className="rounded-md border">
+            {/* Mobile Card View */}
+            <div className="block lg:hidden space-y-3">
+              {filteredApplications.map((app) => (
+                <Card key={app.id} className="p-3 sm:p-4">
+                  <div className="flex justify-between items-start mb-3">
+                    <div>
+                      <p className="font-medium text-sm">{app.applicationNumber}</p>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1">
+                        <User className="w-3 h-3" />
+                        {app.applicantName}
+                      </p>
+                    </div>
+                    <Badge className={`${getStatusBadge(app.status)} text-xs`}>
+                      <div className="flex items-center space-x-1">
+                        {getStatusIcon(app.status)}
+                        <span className="capitalize">{app.status.replace('_', ' ')}</span>
+                      </div>
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <span className="text-muted-foreground">Product:</span>
+                      <p className="font-medium">{app.productType}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Sum Assured:</span>
+                      <p className="font-medium">${app.sumAssured.toLocaleString()}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Risk Score:</span>
+                      <p className={`font-bold ${getRiskColor(app.riskScore)}`}>{app.riskScore}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Underwriter:</span>
+                      <p className="font-medium">{app.underwriter}</p>
+                    </div>
+                  </div>
+                  <div className="flex justify-end mt-3">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          <MoreHorizontal className="w-4 h-4 mr-1" />
+                          Actions
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View</DropdownMenuItem>
+                        <DropdownMenuItem><ClipboardCheck className="mr-2 h-4 w-4" />Start Review</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem><CheckCircle className="mr-2 h-4 w-4" />Approve</DropdownMenuItem>
+                        <DropdownMenuItem><XCircle className="mr-2 h-4 w-4" />Decline</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </Card>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden lg:block rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Application #</TableHead>
                     <TableHead>Applicant</TableHead>
-                    <TableHead>Product</TableHead>
+                    <TableHead className="hidden xl:table-cell">Product</TableHead>
                     <TableHead>Sum Assured</TableHead>
-                    <TableHead>Risk Score</TableHead>
+                    <TableHead>Risk</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="w-[50px]"></TableHead>
                   </TableRow>
@@ -269,7 +328,7 @@ export const Underwriting: React.FC = () => {
                           <span>{app.applicantName}</span>
                         </div>
                       </TableCell>
-                      <TableCell>{app.productType}</TableCell>
+                      <TableCell className="hidden xl:table-cell">{app.productType}</TableCell>
                       <TableCell>${app.sumAssured.toLocaleString()}</TableCell>
                       <TableCell>
                         <span className={`font-bold ${getRiskColor(app.riskScore)}`}>
@@ -323,73 +382,73 @@ export const Underwriting: React.FC = () => {
 
         {/* Underwriting Metrics */}
         <Card>
-          <CardHeader>
-            <CardTitle>Underwriting Metrics</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Underwriting Metrics</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Performance and decision analytics
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+          <CardContent className="space-y-4 sm:space-y-6">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Approval Rate</span>
                 <span className="text-muted-foreground">78%</span>
               </div>
               <Progress value={78} className="h-2" />
             </div>
             
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
-                <span className="font-medium">Auto-Approval Rate</span>
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
+                <span className="font-medium">Auto-Approval</span>
                 <span className="text-muted-foreground">45%</span>
               </div>
               <Progress value={45} className="h-2" />
             </div>
             
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Referral Rate</span>
                 <span className="text-muted-foreground">12%</span>
               </div>
               <Progress value={12} className="h-2" />
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Decision Summary</h4>
-              <div className="space-y-3">
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Decision Summary</h4>
+              <div className="space-y-2 sm:space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm flex items-center">
-                    <CheckCircle className="w-4 h-4 text-success mr-2" />
+                  <span className="text-xs sm:text-sm flex items-center">
+                    <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-success mr-2" />
                     Approved
                   </span>
-                  <span className="text-sm font-medium">156</span>
+                  <span className="text-xs sm:text-sm font-medium">156</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm flex items-center">
-                    <XCircle className="w-4 h-4 text-destructive mr-2" />
+                  <span className="text-xs sm:text-sm flex items-center">
+                    <XCircle className="w-3 h-3 sm:w-4 sm:h-4 text-destructive mr-2" />
                     Declined
                   </span>
-                  <span className="text-sm font-medium">23</span>
+                  <span className="text-xs sm:text-sm font-medium">23</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm flex items-center">
-                    <AlertTriangle className="w-4 h-4 text-secondary mr-2" />
+                  <span className="text-xs sm:text-sm flex items-center">
+                    <AlertTriangle className="w-3 h-3 sm:w-4 sm:h-4 text-secondary mr-2" />
                     Referred
                   </span>
-                  <span className="text-sm font-medium">18</span>
+                  <span className="text-xs sm:text-sm font-medium">18</span>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Quick Actions</h4>
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Quick Actions</h4>
               <div className="space-y-2">
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <FileText className="w-4 h-4 mr-2" />
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <FileText className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   View Guidelines
                 </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <TrendingUp className="w-4 h-4 mr-2" />
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   Risk Reports
                 </Button>
               </div>
