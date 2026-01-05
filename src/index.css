@@ -1,0 +1,349 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Enterprise Life Insurance Software Design System
+   Primary: #1A3D7C (213 68% 29%) - Navigation, Primary Actions
+   Secondary: #FF9F1C (34 100% 55%) - Alerts, Highlights, Focus
+   Background: #E6EAF2 (218 41% 92%) - Cards, Input Backgrounds
+   All colors in HSL format for optimal theming
+*/
+
+@layer base {
+  :root {
+    /* Core Brand Colors */
+    --primary: 213 68% 29%;           /* #1A3D7C - Enterprise Blue */
+    --primary-foreground: 0 0% 98%;   /* White text on primary */
+    --primary-hover: 213 68% 25%;     /* Darker on hover */
+    
+    /* Secondary/Accent Colors */
+    --secondary: 34 100% 55%;         /* #FF9F1C - Amber highlight */
+    --secondary-foreground: 213 68% 15%;
+    --secondary-hover: 34 100% 50%;   /* Darker amber */
+    
+    /* Backgrounds */
+    --background: 0 0% 100%;          /* Pure white */
+    --background-secondary: 218 41% 92%; /* #E6EAF2 - Light blue-gray */
+    --foreground: 213 68% 15%;        /* Dark blue-gray text */
+    
+    /* UI Elements */
+    --card: 0 0% 100%;
+    --card-foreground: 213 68% 15%;
+    
+    --muted: 218 41% 92%;             /* #E6EAF2 equivalent */
+    --muted-foreground: 213 20% 45%;
+    
+    --accent: 34 100% 95%;            /* Light amber background */
+    --accent-foreground: 213 68% 15%;
+    
+    /* Status Colors */
+    --success: 142 71% 45%;           /* Green for success states */
+    --success-foreground: 0 0% 98%;
+    
+    --warning: 34 100% 55%;           /* Amber for warnings */
+    --warning-foreground: 213 68% 15%;
+    
+    --destructive: 0 84% 60%;         /* Red for errors */
+    --destructive-foreground: 0 0% 98%;
+    
+    /* Interactive Elements */
+    --border: 218 41% 85%;
+    --input: 218 41% 92%;
+    --ring: 34 100% 55%;              /* Focus ring in amber */
+    
+    /* Navigation & Layout */
+    --sidebar-background: 213 68% 29%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-accent: 213 68% 35%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    
+    --header-background: 0 0% 100%;
+    --header-foreground: 213 68% 15%;
+    --header-border: 218 41% 85%;
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer components {
+  /* Enhanced Cards with proper spacing and shadows */
+  .card-enhanced {
+    @apply bg-card text-card-foreground rounded-xl border shadow-sm hover:shadow-md transition-all duration-200;
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  }
+  
+  .card-enhanced:hover {
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  }
+
+  /* Gradient backgrounds for visual appeal */
+  .gradient-primary {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary-hover)) 100%);
+  }
+  
+  .gradient-secondary {
+    background: linear-gradient(135deg, hsl(var(--secondary)) 0%, hsl(var(--secondary-hover)) 100%);
+  }
+  
+  .gradient-subtle {
+    background: linear-gradient(135deg, hsl(var(--background)) 0%, hsl(var(--muted)) 100%);
+  }
+
+  /* Enhanced spacing utilities */
+  .space-y-responsive > :not(:first-child) {
+    margin-top: clamp(0.5rem, 2vw, 1.5rem);
+  }
+  
+  .space-x-responsive > :not(:first-child) {
+    margin-left: clamp(0.5rem, 2vw, 1rem);
+  }
+
+  /* Mobile-first button styles */
+  .btn-mobile {
+    @apply min-h-[44px] min-w-[44px] px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200;
+    touch-action: manipulation;
+  }
+  
+  .btn-mobile:active {
+    transform: scale(0.98);
+  }
+
+  /* Responsive container with proper gutters */
+  .container-responsive {
+    @apply w-full mx-auto px-4 sm:px-6 lg:px-8;
+    max-width: 1400px;
+  }
+
+  /* Enhanced form elements */
+  .form-group {
+    @apply space-y-2 mb-4;
+  }
+  
+  .form-input {
+    @apply w-full px-3 py-2 text-sm bg-background border border-input rounded-md;
+    @apply focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent;
+    @apply placeholder:text-muted-foreground;
+    min-height: 40px;
+  }
+  
+  @media (max-width: 768px) {
+    .form-input {
+      font-size: 16px; /* Prevents zoom on mobile */
+      min-height: 44px; /* Better touch target */
+    }
+  }
+
+  /* Responsive text utilities */
+  .text-responsive-xl {
+    @apply text-lg sm:text-xl lg:text-2xl xl:text-3xl;
+  }
+  
+  .text-responsive-lg {
+    @apply text-base sm:text-lg lg:text-xl;
+  }
+  
+  .text-responsive-md {
+    @apply text-sm sm:text-base lg:text-lg;
+  }
+
+  /* Enhanced scrollbar styling */
+  .scrollbar-enhanced {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground)) hsl(var(--muted));
+  }
+  
+  .scrollbar-enhanced::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  
+  .scrollbar-enhanced::-webkit-scrollbar-track {
+    background: hsl(var(--muted));
+    border-radius: 3px;
+  }
+  
+  .scrollbar-enhanced::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground));
+    border-radius: 3px;
+  }
+  
+  .scrollbar-enhanced::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary));
+  }
+
+  /* Mobile responsive table wrapper */
+  .table-responsive {
+    @apply overflow-x-auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Focus and accessibility improvements */
+  .focus-enhanced:focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  /* Animation utilities */
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-out;
+  }
+  
+  .animate-slide-up {
+    animation: slideUp 0.3s ease-out;
+  }
+  
+  .animate-scale-in {
+    animation: scaleIn 0.2s ease-out;
+  }
+
+  /* Loading states */
+  .loading-overlay {
+    @apply absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-50;
+  }
+  
+  .loading-spinner {
+    @apply h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent;
+  }
+}
+
+@layer utilities {
+  /* Enhanced shadow utilities */
+  .shadow-elevated {
+    box-shadow: 0 10px 25px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  }
+  
+  .shadow-floating {
+    box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  }
+
+  /* Responsive padding utilities */
+  .p-responsive {
+    @apply p-4 sm:p-6 lg:p-8;
+  }
+  
+  .px-responsive {
+    @apply px-4 sm:px-6 lg:px-8;
+  }
+  
+  .py-responsive {
+    @apply py-4 sm:py-6 lg:py-8;
+  }
+
+  /* Gap utilities for responsive layouts */
+  .gap-responsive {
+    @apply gap-4 sm:gap-6 lg:gap-8;
+  }
+  
+  .gap-responsive-sm {
+    @apply gap-2 sm:gap-3 lg:gap-4;
+  }
+}
+
+/* Keyframe animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Dark mode enhancements */
+@media (prefers-color-scheme: dark) {
+  .card-enhanced {
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.3), 0 1px 2px -1px rgb(0 0 0 / 0.3);
+  }
+  
+  .card-enhanced:hover {
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+  }
+}

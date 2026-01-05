@@ -1,0 +1,383 @@
+import React, { useState } from 'react';
+import { 
+  Calculator, 
+  TrendingUp, 
+  TrendingDown,
+  DollarSign,
+  FileText,
+  Calendar,
+  Filter,
+  Download,
+  Eye
+} from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
+interface Transaction {
+  id: string;
+  date: string;
+  reference: string;
+  description: string;
+  account: string;
+  debit: number;
+  credit: number;
+  balance: number;
+  type: 'premium' | 'claim' | 'commission' | 'expense' | 'investment';
+}
+
+const mockTransactions: Transaction[] = [
+  {
+    id: '1',
+    date: '2024-07-15',
+    reference: 'TXN-2024-0001',
+    description: 'Premium Collection - Policy TL-2024-0001',
+    account: 'Premium Income',
+    debit: 0,
+    credit: 2847.50,
+    balance: 2847.50,
+    type: 'premium'
+  },
+  {
+    id: '2',
+    date: '2024-07-15',
+    reference: 'TXN-2024-0002',
+    description: 'Claim Payment - CLM-2024-0156',
+    account: 'Claims Expense',
+    debit: 125000,
+    credit: 0,
+    balance: -122152.50,
+    type: 'claim'
+  },
+  {
+    id: '3',
+    date: '2024-07-14',
+    reference: 'TXN-2024-0003',
+    description: 'Agent Commission - Sarah Johnson',
+    account: 'Commission Expense',
+    debit: 284.75,
+    credit: 0,
+    balance: -122437.25,
+    type: 'commission'
+  }
+];
+
+const accountSummary = [
+  {
+    account: 'Assets',
+    currentBalance: 45678900,
+    previousBalance: 44567800,
+    change: 2.49
+  },
+  {
+    account: 'Liabilities',
+    currentBalance: 38945600,
+    previousBalance: 37834500,
+    change: 2.94
+  },
+  {
+    account: 'Equity',
+    currentBalance: 6733300,
+    previousBalance: 6733300,
+    change: 0
+  },
+  {
+    account: 'Premium Income',
+    currentBalance: 2847650,
+    previousBalance: 2645320,
+    change: 7.65
+  }
+];
+
+export const GeneralLedger: React.FC = () => {
+  const [periodFilter, setPeriodFilter] = useState('current-month');
+  const [accountFilter, setAccountFilter] = useState('all');
+
+  const getTransactionIcon = (type: string) => {
+    switch (type) {
+      case 'premium':
+        return <TrendingUp className="w-4 h-4 text-success" />;
+      case 'claim':
+        return <TrendingDown className="w-4 h-4 text-destructive" />;
+      case 'commission':
+        return <DollarSign className="w-4 h-4 text-warning" />;
+      case 'expense':
+        return <TrendingDown className="w-4 h-4 text-muted-foreground" />;
+      case 'investment':
+        return <TrendingUp className="w-4 h-4 text-primary" />;
+      default:
+        return <FileText className="w-4 h-4 text-muted-foreground" />;
+    }
+  };
+
+  const getTransactionBadge = (type: string) => {
+    const variants = {
+      premium: 'bg-success/10 text-success border-success/20',
+      claim: 'bg-destructive/10 text-destructive border-destructive/20',
+      commission: 'bg-warning/10 text-warning border-warning/20',
+      expense: 'bg-muted text-muted-foreground border-border',
+      investment: 'bg-primary/10 text-primary border-primary/20'
+    };
+    
+    return variants[type as keyof typeof variants] || variants.expense;
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-h1 font-bold text-foreground">General Ledger</h1>
+          <p className="text-muted-foreground mt-1">
+            Monitor financial transactions, account balances, and regulatory compliance
+          </p>
+        </div>
+        <div className="flex items-center space-x-2">
+          <Button variant="outline">
+            <Download className="w-4 h-4 mr-2" />
+            Export
+          </Button>
+          <Button className="bg-primary hover:bg-primary-hover text-primary-foreground">
+            <Eye className="w-4 h-4 mr-2" />
+            View Reports
+          </Button>
+        </div>
+      </div>
+
+      {/* Account Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        {accountSummary.map((account, index) => (
+          <Card key={index}>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm font-medium text-muted-foreground">{account.account}</p>
+                <Calculator className="w-4 h-4 text-primary" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-2xl font-bold">${(account.currentBalance / 1000000).toFixed(1)}M</p>
+                <div className="flex items-center space-x-1">
+                  {account.change > 0 ? (
+                    <TrendingUp className="w-4 h-4 text-success" />
+                  ) : account.change < 0 ? (
+                    <TrendingDown className="w-4 h-4 text-destructive" />
+                  ) : null}
+                  <span className={`text-sm font-medium ${
+                    account.change > 0 ? 'text-success' : 
+                    account.change < 0 ? 'text-destructive' : 
+                    'text-muted-foreground'
+                  }`}>
+                    {account.change > 0 ? '+' : ''}{account.change}%
+                  </span>
+                  <span className="text-sm text-muted-foreground">vs last month</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Transaction Log */}
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Recent Transactions</CardTitle>
+            <CardDescription>
+              Latest financial transactions and account movements
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col sm:flex-row gap-4 mb-6">
+              <Select value={periodFilter} onValueChange={setPeriodFilter}>
+                <SelectTrigger className="w-full sm:w-[180px]">
+                  <SelectValue placeholder="Select period" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="current-month">Current Month</SelectItem>
+                  <SelectItem value="last-month">Last Month</SelectItem>
+                  <SelectItem value="quarter">This Quarter</SelectItem>
+                  <SelectItem value="year">This Year</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={accountFilter} onValueChange={setAccountFilter}>
+                <SelectTrigger className="w-full sm:w-[180px]">
+                  <SelectValue placeholder="Filter by account" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Accounts</SelectItem>
+                  <SelectItem value="premium">Premium Income</SelectItem>
+                  <SelectItem value="claims">Claims Expense</SelectItem>
+                  <SelectItem value="commission">Commission</SelectItem>
+                  <SelectItem value="investment">Investment</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button variant="outline">
+                <Filter className="w-4 h-4 mr-2" />
+                More Filters
+              </Button>
+            </div>
+
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Reference</TableHead>
+                    <TableHead>Description</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead className="text-right">Debit</TableHead>
+                    <TableHead className="text-right">Credit</TableHead>
+                    <TableHead className="text-right">Balance</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {mockTransactions.map((transaction) => (
+                    <TableRow key={transaction.id}>
+                      <TableCell>
+                        <div className="flex items-center space-x-2">
+                          <Calendar className="w-4 h-4 text-muted-foreground" />
+                          <span>{new Date(transaction.date).toLocaleDateString()}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="font-medium">{transaction.reference}</TableCell>
+                      <TableCell>
+                        <div>
+                          <p className="text-sm font-medium">{transaction.description}</p>
+                          <p className="text-xs text-muted-foreground">{transaction.account}</p>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge className={getTransactionBadge(transaction.type)}>
+                          <div className="flex items-center space-x-1">
+                            {getTransactionIcon(transaction.type)}
+                            <span className="capitalize">{transaction.type}</span>
+                          </div>
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {transaction.debit > 0 && (
+                          <span className="text-destructive">
+                            ${transaction.debit.toLocaleString()}
+                          </span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {transaction.credit > 0 && (
+                          <span className="text-success">
+                            ${transaction.credit.toLocaleString()}
+                          </span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right font-medium">
+                        <span className={transaction.balance >= 0 ? 'text-success' : 'text-destructive'}>
+                          ${transaction.balance.toLocaleString()}
+                        </span>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Financial Ratios & Compliance */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Financial Ratios</CardTitle>
+            <CardDescription>
+              Key financial metrics and regulatory compliance indicators
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-medium">Solvency Ratio</span>
+                <Badge className="bg-success/10 text-success border-success/20">
+                  152%
+                </Badge>
+              </div>
+              
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-medium">Liquidity Ratio</span>
+                <Badge className="bg-success/10 text-success border-success/20">
+                  2.34
+                </Badge>
+              </div>
+              
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-medium">Claims Ratio</span>
+                <Badge className="bg-warning/10 text-warning border-warning/20">
+                  78%
+                </Badge>
+              </div>
+              
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-medium">Expense Ratio</span>
+                <Badge className="bg-primary/10 text-primary border-primary/20">
+                  23%
+                </Badge>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t">
+              <h4 className="font-medium mb-3">Regulatory Status</h4>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm">Capital Adequacy</span>
+                  <Badge className="bg-success/10 text-success border-success/20">
+                    Compliant
+                  </Badge>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm">Reserve Requirements</span>
+                  <Badge className="bg-success/10 text-success border-success/20">
+                    Met
+                  </Badge>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm">Reporting Status</span>
+                  <Badge className="bg-warning/10 text-warning border-warning/20">
+                    Due Soon
+                  </Badge>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t">
+              <h4 className="font-medium mb-3">Quick Actions</h4>
+              <div className="space-y-2">
+                <Button variant="outline" size="sm" className="w-full justify-start">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Generate P&L Report
+                </Button>
+                <Button variant="outline" size="sm" className="w-full justify-start">
+                  <Calculator className="w-4 h-4 mr-2" />
+                  Balance Sheet
+                </Button>
+                <Button variant="outline" size="sm" className="w-full justify-start">
+                  <TrendingUp className="w-4 h-4 mr-2" />
+                  Cash Flow Statement
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
