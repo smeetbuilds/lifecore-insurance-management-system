@@ -42,6 +42,21 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
+import {
+  BarChart,
+  Bar,
+  PieChart,
+  Pie,
+  Cell,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from 'recharts';
 
 interface RegulatoryReport {
   id: string;
@@ -85,6 +100,31 @@ const mockReports: RegulatoryReport[] = [
     status: 'at_risk',
     lastSubmitted: '2024-07-15'
   }
+];
+
+const complianceHistory = [
+  { month: 'Apr', score: 89, submissions: 12 },
+  { month: 'May', score: 91, submissions: 14 },
+  { month: 'Jun', score: 93, submissions: 11 },
+  { month: 'Jul', score: 92, submissions: 13 },
+  { month: 'Aug', score: 94, submissions: 15 },
+  { month: 'Sep', score: 94, submissions: 12 },
+];
+
+const reportsByCategory = [
+  { name: 'Capital', value: 28, color: 'hsl(var(--primary))' },
+  { name: 'Risk', value: 24, color: 'hsl(var(--success))' },
+  { name: 'Compliance', value: 32, color: 'hsl(var(--warning))' },
+  { name: 'Financial', value: 16, color: 'hsl(var(--secondary))' },
+];
+
+const submissionTrend = [
+  { month: 'Jan', onTime: 45, late: 2 },
+  { month: 'Feb', onTime: 42, late: 3 },
+  { month: 'Mar', onTime: 48, late: 1 },
+  { month: 'Apr', onTime: 44, late: 2 },
+  { month: 'May', onTime: 47, late: 0 },
+  { month: 'Jun', onTime: 46, late: 1 },
 ];
 
 export const RegulatoryReporting: React.FC = () => {
@@ -192,6 +232,125 @@ export const RegulatoryReporting: React.FC = () => {
         </Card>
       </div>
 
+      {/* Charts Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Compliance Score Trend */}
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <TrendingUp className="w-5 h-5 text-primary" />
+              <span>Compliance Score Trend</span>
+            </CardTitle>
+            <CardDescription>Monthly compliance score and submissions</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={250}>
+              <LineChart data={complianceHistory}>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                <XAxis dataKey="month" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
+                <YAxis yAxisId="left" domain={[85, 100]} tick={{ fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => `${v}%`} />
+                <YAxis yAxisId="right" orientation="right" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
+                <Tooltip 
+                  contentStyle={{ 
+                    backgroundColor: 'hsl(var(--card))', 
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '8px'
+                  }}
+                />
+                <Legend />
+                <Line 
+                  yAxisId="left"
+                  type="monotone" 
+                  dataKey="score" 
+                  stroke="hsl(var(--success))" 
+                  strokeWidth={2}
+                  dot={{ fill: 'hsl(var(--success))' }}
+                  name="Score (%)"
+                />
+                <Line 
+                  yAxisId="right"
+                  type="monotone" 
+                  dataKey="submissions" 
+                  stroke="hsl(var(--primary))" 
+                  strokeWidth={2}
+                  dot={{ fill: 'hsl(var(--primary))' }}
+                  name="Submissions"
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        {/* Reports by Category */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <BarChart3 className="w-5 h-5 text-primary" />
+              <span>Reports by Category</span>
+            </CardTitle>
+            <CardDescription>Distribution of regulatory reports</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={250}>
+              <PieChart>
+                <Pie
+                  data={reportsByCategory}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={45}
+                  outerRadius={80}
+                  paddingAngle={3}
+                  dataKey="value"
+                  label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                >
+                  {reportsByCategory.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip 
+                  contentStyle={{ 
+                    backgroundColor: 'hsl(var(--card))', 
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '8px'
+                  }}
+                  formatter={(value: number) => [`${value}%`, 'Share']}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Submission Performance */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <FileText className="w-5 h-5 text-primary" />
+            <span>Submission Performance</span>
+          </CardTitle>
+          <CardDescription>On-time vs late submissions by month</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ResponsiveContainer width="100%" height={220}>
+            <BarChart data={submissionTrend}>
+              <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+              <XAxis dataKey="month" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
+              <YAxis tick={{ fill: 'hsl(var(--muted-foreground))' }} />
+              <Tooltip 
+                contentStyle={{ 
+                  backgroundColor: 'hsl(var(--card))', 
+                  border: '1px solid hsl(var(--border))',
+                  borderRadius: '8px'
+                }}
+              />
+              <Legend />
+              <Bar dataKey="onTime" fill="hsl(var(--success))" name="On Time" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="late" fill="hsl(var(--destructive))" name="Late" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </CardContent>
+      </Card>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Reports Table */}
         <Card className="lg:col-span-2">
@@ -232,7 +391,6 @@ export const RegulatoryReporting: React.FC = () => {
                   <TableRow>
                     <TableHead>Report</TableHead>
                     <TableHead>Category</TableHead>
-                    <TableHead>Frequency</TableHead>
                     <TableHead>Due Date</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="w-[50px]"></TableHead>
@@ -250,7 +408,6 @@ export const RegulatoryReporting: React.FC = () => {
                       <TableCell>
                         <Badge variant="outline">{report.category}</Badge>
                       </TableCell>
-                      <TableCell>{report.frequency}</TableCell>
                       <TableCell>
                         <div className="flex items-center space-x-2">
                           <Calendar className="w-4 h-4 text-muted-foreground" />
@@ -302,9 +459,7 @@ export const RegulatoryReporting: React.FC = () => {
         <Card>
           <CardHeader>
             <CardTitle>Compliance Overview</CardTitle>
-            <CardDescription>
-              Regulatory compliance health check
-            </CardDescription>
+            <CardDescription>Regulatory compliance health check</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="p-4 bg-success/5 border border-success/20 rounded-lg">
@@ -312,9 +467,7 @@ export const RegulatoryReporting: React.FC = () => {
                 <Shield className="w-8 h-8 text-success" />
                 <div>
                   <h4 className="font-medium text-success">Good Standing</h4>
-                  <p className="text-sm text-muted-foreground">
-                    All critical requirements met
-                  </p>
+                  <p className="text-sm text-muted-foreground">All critical requirements met</p>
                 </div>
               </div>
             </div>
@@ -348,40 +501,16 @@ export const RegulatoryReporting: React.FC = () => {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm">Insurance Regulator</span>
-                  <Badge className="bg-success/10 text-success border-success/20">
-                    Compliant
-                  </Badge>
+                  <Badge className="bg-success/10 text-success border-success/20">Compliant</Badge>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm">Financial Authority</span>
-                  <Badge className="bg-success/10 text-success border-success/20">
-                    Compliant
-                  </Badge>
+                  <Badge className="bg-success/10 text-success border-success/20">Compliant</Badge>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm">Data Protection</span>
-                  <Badge className="bg-warning/10 text-warning border-warning/20">
-                    Review
-                  </Badge>
+                  <Badge className="bg-warning/10 text-warning border-warning/20">Review</Badge>
                 </div>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Quick Actions</h4>
-              <div className="space-y-2">
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <BarChart3 className="w-4 h-4 mr-2" />
-                  Compliance Dashboard
-                </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <Calendar className="w-4 h-4 mr-2" />
-                  Submission Calendar
-                </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <FileText className="w-4 h-4 mr-2" />
-                  Audit Trail
-                </Button>
               </div>
             </div>
           </CardContent>
