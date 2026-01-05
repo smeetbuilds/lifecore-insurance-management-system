@@ -1,0 +1,376 @@
+import React, { useState } from 'react';
+import { 
+  Search as SearchIcon, 
+  Filter, 
+  MoreHorizontal,
+  Eye,
+  UserCheck,
+  Clock,
+  AlertTriangle,
+  CheckCircle,
+  FileText,
+  MapPin,
+  Camera,
+  Phone,
+  Calendar
+} from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Progress } from '@/components/ui/progress';
+
+interface Investigation {
+  id: string;
+  caseNumber: string;
+  claimNumber: string;
+  claimantName: string;
+  investigator: string;
+  status: 'assigned' | 'in_progress' | 'field_visit' | 'report_pending' | 'completed';
+  priority: 'low' | 'medium' | 'high' | 'urgent';
+  assignedDate: string;
+  dueDate: string;
+  claimAmount: number;
+}
+
+const mockInvestigations: Investigation[] = [
+  {
+    id: '1',
+    caseNumber: 'INV-2024-0089',
+    claimNumber: 'CLM-2024-0156',
+    claimantName: 'John Smith',
+    investigator: 'Mike Chen',
+    status: 'in_progress',
+    priority: 'high',
+    assignedDate: '2024-07-10',
+    dueDate: '2024-07-25',
+    claimAmount: 500000
+  },
+  {
+    id: '2',
+    caseNumber: 'INV-2024-0090',
+    claimNumber: 'CLM-2024-0157',
+    claimantName: 'Maria Garcia',
+    investigator: 'Sarah Johnson',
+    status: 'field_visit',
+    priority: 'medium',
+    assignedDate: '2024-07-12',
+    dueDate: '2024-07-27',
+    claimAmount: 75000
+  },
+  {
+    id: '3',
+    caseNumber: 'INV-2024-0091',
+    claimNumber: 'CLM-2024-0158',
+    claimantName: 'Robert Wilson',
+    investigator: 'Lisa Rodriguez',
+    status: 'report_pending',
+    priority: 'urgent',
+    assignedDate: '2024-07-08',
+    dueDate: '2024-07-20',
+    claimAmount: 250000
+  }
+];
+
+export const Investigation: React.FC = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+
+  const getStatusBadge = (status: string) => {
+    const variants = {
+      assigned: 'bg-muted text-muted-foreground border-border',
+      in_progress: 'bg-primary/10 text-primary border-primary/20',
+      field_visit: 'bg-secondary/10 text-secondary border-secondary/20',
+      report_pending: 'bg-warning/10 text-warning border-warning/20',
+      completed: 'bg-success/10 text-success border-success/20'
+    };
+    return variants[status as keyof typeof variants] || variants.assigned;
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'assigned':
+        return <UserCheck className="w-4 h-4 text-muted-foreground" />;
+      case 'in_progress':
+        return <Clock className="w-4 h-4 text-primary" />;
+      case 'field_visit':
+        return <MapPin className="w-4 h-4 text-secondary" />;
+      case 'report_pending':
+        return <FileText className="w-4 h-4 text-warning" />;
+      case 'completed':
+        return <CheckCircle className="w-4 h-4 text-success" />;
+      default:
+        return <Clock className="w-4 h-4 text-muted-foreground" />;
+    }
+  };
+
+  const getPriorityBadge = (priority: string) => {
+    const variants = {
+      low: 'bg-muted text-muted-foreground border-border',
+      medium: 'bg-warning/10 text-warning border-warning/20',
+      high: 'bg-secondary/10 text-secondary border-secondary/20',
+      urgent: 'bg-destructive/10 text-destructive border-destructive/20'
+    };
+    return variants[priority as keyof typeof variants] || variants.low;
+  };
+
+  const filteredInvestigations = mockInvestigations.filter(inv => {
+    const matchesSearch = inv.caseNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         inv.claimantName.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === 'all' || inv.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  return (
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-h1 font-bold text-foreground">Claims Investigation</h1>
+          <p className="text-muted-foreground mt-1">
+            Manage claim investigations, field visits, and evidence collection
+          </p>
+        </div>
+        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground">
+          <UserCheck className="w-4 h-4 mr-2" />
+          Assign Investigator
+        </Button>
+      </div>
+
+      {/* Quick Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Active Cases</p>
+                <p className="text-2xl font-bold">47</p>
+              </div>
+              <SearchIcon className="w-8 h-8 text-primary" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Field Visits Today</p>
+                <p className="text-2xl font-bold text-secondary">8</p>
+              </div>
+              <MapPin className="w-8 h-8 text-secondary" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Reports Due</p>
+                <p className="text-2xl font-bold text-warning">12</p>
+              </div>
+              <FileText className="w-8 h-8 text-warning" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Urgent Cases</p>
+                <p className="text-2xl font-bold text-destructive">5</p>
+              </div>
+              <AlertTriangle className="w-8 h-8 text-destructive" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Investigation Table */}
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Investigation Cases</CardTitle>
+            <CardDescription>
+              Track investigation progress and manage case assignments
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col sm:flex-row gap-4 mb-6">
+              <div className="relative flex-1">
+                <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                <Input
+                  placeholder="Search cases..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-full sm:w-[180px]">
+                  <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Statuses</SelectItem>
+                  <SelectItem value="assigned">Assigned</SelectItem>
+                  <SelectItem value="in_progress">In Progress</SelectItem>
+                  <SelectItem value="field_visit">Field Visit</SelectItem>
+                  <SelectItem value="report_pending">Report Pending</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Case #</TableHead>
+                    <TableHead>Claimant</TableHead>
+                    <TableHead>Investigator</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Priority</TableHead>
+                    <TableHead>Due Date</TableHead>
+                    <TableHead className="w-[50px]"></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredInvestigations.map((inv) => (
+                    <TableRow key={inv.id}>
+                      <TableCell className="font-medium">{inv.caseNumber}</TableCell>
+                      <TableCell>{inv.claimantName}</TableCell>
+                      <TableCell>{inv.investigator}</TableCell>
+                      <TableCell>
+                        <Badge className={getStatusBadge(inv.status)}>
+                          <div className="flex items-center space-x-1">
+                            {getStatusIcon(inv.status)}
+                            <span className="capitalize">{inv.status.replace('_', ' ')}</span>
+                          </div>
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge className={getPriorityBadge(inv.priority)}>
+                          {inv.priority.toUpperCase()}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center space-x-2">
+                          <Calendar className="w-4 h-4 text-muted-foreground" />
+                          <span>{new Date(inv.dueDate).toLocaleDateString()}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm">
+                              <MoreHorizontal className="w-4 h-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <DropdownMenuItem>
+                              <Eye className="mr-2 h-4 w-4" />
+                              View Details
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Camera className="mr-2 h-4 w-4" />
+                              Add Evidence
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem>
+                              <FileText className="mr-2 h-4 w-4" />
+                              Submit Report
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Phone className="mr-2 h-4 w-4" />
+                              Contact Investigator
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Investigation Metrics */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Investigation Metrics</CardTitle>
+            <CardDescription>
+              Performance and completion analytics
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-3">
+              <div className="flex justify-between text-sm">
+                <span className="font-medium">Completion Rate</span>
+                <span className="text-muted-foreground">82%</span>
+              </div>
+              <Progress value={82} className="h-2" />
+            </div>
+            
+            <div className="space-y-3">
+              <div className="flex justify-between text-sm">
+                <span className="font-medium">On-Time Delivery</span>
+                <span className="text-muted-foreground">91%</span>
+              </div>
+              <Progress value={91} className="h-2" />
+            </div>
+            
+            <div className="space-y-3">
+              <div className="flex justify-between text-sm">
+                <span className="font-medium">Evidence Quality</span>
+                <span className="text-muted-foreground">88%</span>
+              </div>
+              <Progress value={88} className="h-2" />
+            </div>
+
+            <div className="pt-4 border-t">
+              <h4 className="font-medium mb-3">Investigator Workload</h4>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm">Mike Chen</span>
+                  <Badge variant="secondary">8 cases</Badge>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm">Sarah Johnson</span>
+                  <Badge variant="secondary">6 cases</Badge>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm">Lisa Rodriguez</span>
+                  <Badge variant="secondary">5 cases</Badge>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
