@@ -3,7 +3,6 @@ import {
   Shield, 
   Plus, 
   Search, 
-  Filter, 
   MoreHorizontal,
   Eye,
   UserCheck,
@@ -13,12 +12,15 @@ import {
   CheckCircle,
   FileText,
   Phone,
-  Mail
+  Mail,
+  Edit,
+  Trash2
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
 import {
   Table,
   TableBody,
@@ -43,6 +45,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
+import { 
+  ViewModal, 
+  FormModal, 
+  DeleteModal,
+  ClaimDetailView,
+  FormField 
+} from '@/components/common/EntityModals';
+import { useEntityModals } from '@/hooks/useEntityModals';
 
 interface Claim {
   id: string;
@@ -58,7 +68,7 @@ interface Claim {
   priority: 'low' | 'medium' | 'high' | 'urgent';
 }
 
-const mockClaims: Claim[] = [
+const initialClaims: Claim[] = [
   {
     id: '1',
     claimNumber: 'CLM-2024-0156',
@@ -100,9 +110,37 @@ const mockClaims: Claim[] = [
   }
 ];
 
+const emptyClaim: Omit<Claim, 'id'> = {
+  claimNumber: '',
+  policyNumber: '',
+  claimantName: '',
+  claimType: '',
+  status: 'submitted',
+  claimAmount: 0,
+  dateSubmitted: new Date().toISOString().split('T')[0],
+  estimatedSettlement: 0,
+  assignedTo: '',
+  priority: 'medium'
+};
+
 export const ClaimsProcessing: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [formData, setFormData] = useState<Omit<Claim, 'id'>>(emptyClaim);
+
+  const {
+    items: claims,
+    modalType,
+    selectedItem,
+    openViewModal,
+    openAddModal,
+    openEditModal,
+    openDeleteModal,
+    closeModal,
+    handleAdd,
+    handleEdit,
+    handleDelete
+  } = useEntityModals<Claim>('Claim', initialClaims);
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -132,7 +170,6 @@ export const ClaimsProcessing: React.FC = () => {
       denied: 'bg-destructive/10 text-destructive border-destructive/20',
       settled: 'bg-success/10 text-success border-success/20'
     };
-    
     return variants[status as keyof typeof variants] || 'bg-muted text-muted-foreground border-border';
   };
 
@@ -143,17 +180,46 @@ export const ClaimsProcessing: React.FC = () => {
       high: 'bg-secondary/10 text-secondary border-secondary/20',
       urgent: 'bg-destructive/10 text-destructive border-destructive/20'
     };
-    
     return variants[priority as keyof typeof variants] || variants.low;
   };
 
-  const filteredClaims = mockClaims.filter(claim => {
+  const filteredClaims = claims.filter(claim => {
     const matchesSearch = claim.claimNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          claim.claimantName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          claim.policyNumber.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || claim.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
+
+  const handleOpenAdd = () => {
+    const newClaimNumber = `CLM-2024-${String(claims.length + 159).padStart(4, '0')}`;
+    setFormData({ ...emptyClaim, claimNumber: newClaimNumber });
+    openAddModal();
+  };
+
+  const handleOpenEdit = (claim: Claim) => {
+    setFormData({
+      claimNumber: claim.claimNumber,
+      policyNumber: claim.policyNumber,
+      claimantName: claim.claimantName,
+      claimType: claim.claimType,
+      status: claim.status,
+      claimAmount: claim.claimAmount,
+      dateSubmitted: claim.dateSubmitted,
+      estimatedSettlement: claim.estimatedSettlement,
+      assignedTo: claim.assignedTo,
+      priority: claim.priority
+    });
+    openEditModal(claim);
+  };
+
+  const handleSubmit = () => {
+    if (modalType === 'add') {
+      handleAdd({ ...formData, id: '', name: formData.claimNumber } as Claim & { name: string });
+    } else if (modalType === 'edit' && selectedItem) {
+      handleEdit({ ...selectedItem, ...formData });
+    }
+  };
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -165,7 +231,10 @@ export const ClaimsProcessing: React.FC = () => {
             Manage claim submissions, investigations, and settlements
           </p>
         </div>
-        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
+        <Button 
+          onClick={handleOpenAdd}
+          className="bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto"
+        >
           <Plus className="w-4 h-4 mr-2" />
           New Claim
         </Button>
@@ -178,7 +247,7 @@ export const ClaimsProcessing: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Total Claims</p>
-                <p className="stat-card-value">1,247</p>
+                <p className="stat-card-value">{claims.length}</p>
               </div>
               <Shield className="stat-card-icon text-primary hidden sm:block" />
             </div>
@@ -189,7 +258,9 @@ export const ClaimsProcessing: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Pending Review</p>
-                <p className="stat-card-value text-warning">89</p>
+                <p className="stat-card-value text-warning">
+                  {claims.filter(c => c.status === 'under_review').length}
+                </p>
               </div>
               <Clock className="stat-card-icon text-warning hidden sm:block" />
             </div>
@@ -200,7 +271,9 @@ export const ClaimsProcessing: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Investigation</p>
-                <p className="stat-card-value text-secondary">34</p>
+                <p className="stat-card-value text-secondary">
+                  {claims.filter(c => c.status === 'investigation').length}
+                </p>
               </div>
               <AlertTriangle className="stat-card-icon text-secondary hidden sm:block" />
             </div>
@@ -295,8 +368,19 @@ export const ClaimsProcessing: React.FC = () => {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View</DropdownMenuItem>
-                        <DropdownMenuItem><UserCheck className="mr-2 h-4 w-4" />Assign</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openViewModal(claim)}>
+                          <Eye className="mr-2 h-4 w-4" />View
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleOpenEdit(claim)}>
+                          <Edit className="mr-2 h-4 w-4" />Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem 
+                          onClick={() => openDeleteModal(claim)}
+                          className="text-destructive"
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />Delete
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
@@ -347,11 +431,23 @@ export const ClaimsProcessing: React.FC = () => {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View Details</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => openViewModal(claim)}>
+                              <Eye className="mr-2 h-4 w-4" />View Details
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleOpenEdit(claim)}>
+                              <Edit className="mr-2 h-4 w-4" />Edit Claim
+                            </DropdownMenuItem>
                             <DropdownMenuItem><UserCheck className="mr-2 h-4 w-4" />Assign Investigator</DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem><Phone className="mr-2 h-4 w-4" />Contact Claimant</DropdownMenuItem>
                             <DropdownMenuItem><Mail className="mr-2 h-4 w-4" />Send Documentation</DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem 
+                              onClick={() => openDeleteModal(claim)}
+                              className="text-destructive"
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />Delete Claim
+                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -425,6 +521,143 @@ export const ClaimsProcessing: React.FC = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* View Modal */}
+      <ViewModal
+        open={modalType === 'view'}
+        onOpenChange={closeModal}
+        title="Claim Details"
+        description="Complete claim information and status"
+      >
+        <ClaimDetailView claim={selectedItem} />
+      </ViewModal>
+
+      {/* Add/Edit Modal */}
+      <FormModal
+        open={modalType === 'add' || modalType === 'edit'}
+        onOpenChange={closeModal}
+        title={modalType === 'add' ? 'New Claim' : 'Edit Claim'}
+        description={modalType === 'add' ? 'Enter claim information' : 'Update claim information'}
+        onSubmit={handleSubmit}
+        isEditing={modalType === 'edit'}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormField
+            label="Claim Number"
+            id="claimNumber"
+            value={formData.claimNumber}
+            onChange={(value) => setFormData(prev => ({ ...prev, claimNumber: value }))}
+            placeholder="CLM-2024-0000"
+            required
+          />
+          <FormField
+            label="Policy Number"
+            id="policyNumber"
+            value={formData.policyNumber}
+            onChange={(value) => setFormData(prev => ({ ...prev, policyNumber: value }))}
+            placeholder="TL-2024-0000"
+            required
+          />
+          <FormField
+            label="Claimant Name"
+            id="claimantName"
+            value={formData.claimantName}
+            onChange={(value) => setFormData(prev => ({ ...prev, claimantName: value }))}
+            placeholder="Enter claimant name"
+            required
+          />
+          <FormField
+            label="Claim Type"
+            id="claimType"
+            value={formData.claimType}
+            onChange={(value) => setFormData(prev => ({ ...prev, claimType: value }))}
+            placeholder="e.g., Death Benefit"
+            required
+          />
+          <FormField
+            label="Claim Amount"
+            id="claimAmount"
+            type="number"
+            value={formData.claimAmount.toString()}
+            onChange={(value) => setFormData(prev => ({ ...prev, claimAmount: parseFloat(value) || 0 }))}
+            placeholder="Enter amount"
+            required
+          />
+          <FormField
+            label="Estimated Settlement"
+            id="estimatedSettlement"
+            type="number"
+            value={formData.estimatedSettlement.toString()}
+            onChange={(value) => setFormData(prev => ({ ...prev, estimatedSettlement: parseFloat(value) || 0 }))}
+            placeholder="Enter amount"
+          />
+          <FormField
+            label="Assigned To"
+            id="assignedTo"
+            value={formData.assignedTo}
+            onChange={(value) => setFormData(prev => ({ ...prev, assignedTo: value }))}
+            placeholder="Investigator name"
+          />
+          <FormField
+            label="Date Submitted"
+            id="dateSubmitted"
+            type="date"
+            value={formData.dateSubmitted}
+            onChange={(value) => setFormData(prev => ({ ...prev, dateSubmitted: value }))}
+            required
+          />
+          <div className="space-y-2">
+            <Label htmlFor="status">Status</Label>
+            <Select 
+              value={formData.status} 
+              onValueChange={(value: Claim['status']) => 
+                setFormData(prev => ({ ...prev, status: value }))
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="submitted">Submitted</SelectItem>
+                <SelectItem value="under_review">Under Review</SelectItem>
+                <SelectItem value="investigation">Investigation</SelectItem>
+                <SelectItem value="approved">Approved</SelectItem>
+                <SelectItem value="denied">Denied</SelectItem>
+                <SelectItem value="settled">Settled</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="priority">Priority</Label>
+            <Select 
+              value={formData.priority} 
+              onValueChange={(value: Claim['priority']) => 
+                setFormData(prev => ({ ...prev, priority: value }))
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select priority" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="low">Low</SelectItem>
+                <SelectItem value="medium">Medium</SelectItem>
+                <SelectItem value="high">High</SelectItem>
+                <SelectItem value="urgent">Urgent</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </FormModal>
+
+      {/* Delete Modal */}
+      <DeleteModal
+        open={modalType === 'delete'}
+        onOpenChange={closeModal}
+        title="Delete Claim"
+        description="Are you sure you want to delete this claim? This action cannot be undone."
+        onConfirm={handleDelete}
+        itemName={selectedItem?.claimNumber}
+      />
     </div>
   );
 };

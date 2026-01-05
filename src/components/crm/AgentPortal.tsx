@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { 
   Users, 
   Search, 
-  Filter, 
   MoreHorizontal,
   Eye,
   Edit,
@@ -12,14 +11,15 @@ import {
   DollarSign,
   Award,
   Target,
-  Calendar,
-  FileText
+  Plus,
+  Trash2
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Label } from '@/components/ui/label';
 import {
   Table,
   TableBody,
@@ -44,6 +44,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
+import { 
+  ViewModal, 
+  FormModal, 
+  DeleteModal,
+  AgentDetailView,
+  FormField 
+} from '@/components/common/EntityModals';
+import { useEntityModals } from '@/hooks/useEntityModals';
 
 interface Agent {
   id: string;
@@ -59,7 +67,7 @@ interface Agent {
   status: 'active' | 'inactive' | 'probation';
 }
 
-const mockAgents: Agent[] = [
+const initialAgents: Agent[] = [
   {
     id: '1',
     name: 'Sarah Johnson',
@@ -101,9 +109,37 @@ const mockAgents: Agent[] = [
   }
 ];
 
+const emptyAgent: Omit<Agent, 'id'> = {
+  name: '',
+  email: '',
+  phone: '',
+  region: '',
+  tier: 'bronze',
+  totalPolicies: 0,
+  totalPremium: 0,
+  commissionEarned: 0,
+  targetProgress: 0,
+  status: 'active'
+};
+
 export const AgentPortal: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [tierFilter, setTierFilter] = useState<string>('all');
+  const [formData, setFormData] = useState<Omit<Agent, 'id'>>(emptyAgent);
+
+  const {
+    items: agents,
+    modalType,
+    selectedItem,
+    openViewModal,
+    openAddModal,
+    openEditModal,
+    openDeleteModal,
+    closeModal,
+    handleAdd,
+    handleEdit,
+    handleDelete
+  } = useEntityModals<Agent>('Agent', initialAgents);
 
   const getTierBadge = (tier: string) => {
     const variants = {
@@ -124,12 +160,41 @@ export const AgentPortal: React.FC = () => {
     return variants[status as keyof typeof variants] || variants.active;
   };
 
-  const filteredAgents = mockAgents.filter(agent => {
+  const filteredAgents = agents.filter(agent => {
     const matchesSearch = agent.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          agent.email.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesTier = tierFilter === 'all' || agent.tier === tierFilter;
     return matchesSearch && matchesTier;
   });
+
+  const handleOpenAdd = () => {
+    setFormData(emptyAgent);
+    openAddModal();
+  };
+
+  const handleOpenEdit = (agent: Agent) => {
+    setFormData({
+      name: agent.name,
+      email: agent.email,
+      phone: agent.phone,
+      region: agent.region,
+      tier: agent.tier,
+      totalPolicies: agent.totalPolicies,
+      totalPremium: agent.totalPremium,
+      commissionEarned: agent.commissionEarned,
+      targetProgress: agent.targetProgress,
+      status: agent.status
+    });
+    openEditModal(agent);
+  };
+
+  const handleSubmit = () => {
+    if (modalType === 'add') {
+      handleAdd({ ...formData, id: '' } as Agent);
+    } else if (modalType === 'edit' && selectedItem) {
+      handleEdit({ ...selectedItem, ...formData });
+    }
+  };
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -141,8 +206,11 @@ export const AgentPortal: React.FC = () => {
             Manage agent relationships, performance, and commissions
           </p>
         </div>
-        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
-          <Users className="w-4 h-4 mr-2" />
+        <Button 
+          onClick={handleOpenAdd}
+          className="bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto"
+        >
+          <Plus className="w-4 h-4 mr-2" />
           Add Agent
         </Button>
       </div>
@@ -154,7 +222,7 @@ export const AgentPortal: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Total Agents</p>
-                <p className="stat-card-value">247</p>
+                <p className="stat-card-value">{agents.length}</p>
               </div>
               <Users className="stat-card-icon text-primary hidden sm:block" />
             </div>
@@ -165,7 +233,9 @@ export const AgentPortal: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Top Performers</p>
-                <p className="stat-card-value text-warning">34</p>
+                <p className="stat-card-value text-warning">
+                  {agents.filter(a => a.targetProgress >= 100).length}
+                </p>
               </div>
               <Award className="stat-card-icon text-warning hidden sm:block" />
             </div>
@@ -281,9 +351,19 @@ export const AgentPortal: React.FC = () => {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View</DropdownMenuItem>
-                        <DropdownMenuItem><Phone className="mr-2 h-4 w-4" />Call</DropdownMenuItem>
-                        <DropdownMenuItem><Mail className="mr-2 h-4 w-4" />Email</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openViewModal(agent)}>
+                          <Eye className="mr-2 h-4 w-4" />View
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleOpenEdit(agent)}>
+                          <Edit className="mr-2 h-4 w-4" />Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem 
+                          onClick={() => openDeleteModal(agent)}
+                          className="text-destructive"
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />Delete
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
@@ -346,22 +426,21 @@ export const AgentPortal: React.FC = () => {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <DropdownMenuItem>
-                              <Eye className="mr-2 h-4 w-4" />
-                              View Profile
+                            <DropdownMenuItem onClick={() => openViewModal(agent)}>
+                              <Eye className="mr-2 h-4 w-4" />View Profile
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Edit className="mr-2 h-4 w-4" />
-                              Edit Agent
+                            <DropdownMenuItem onClick={() => handleOpenEdit(agent)}>
+                              <Edit className="mr-2 h-4 w-4" />Edit Agent
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem>
-                              <Phone className="mr-2 h-4 w-4" />
-                              Call Agent
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Mail className="mr-2 h-4 w-4" />
-                              Send Email
+                            <DropdownMenuItem><Phone className="mr-2 h-4 w-4" />Call Agent</DropdownMenuItem>
+                            <DropdownMenuItem><Mail className="mr-2 h-4 w-4" />Send Email</DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem 
+                              onClick={() => openDeleteModal(agent)}
+                              className="text-destructive"
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />Delete Agent
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -410,20 +489,20 @@ export const AgentPortal: React.FC = () => {
             <div className="pt-3 sm:pt-4 border-t">
               <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Top Performers</h4>
               <div className="space-y-2 sm:space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <Award className="w-4 h-4 text-warning" />
-                    <span className="text-xs sm:text-sm">Sarah Johnson</span>
-                  </div>
-                  <span className="text-xs sm:text-sm font-medium text-success">125%</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <Award className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-xs sm:text-sm">Mike Chen</span>
-                  </div>
-                  <span className="text-xs sm:text-sm font-medium">92%</span>
-                </div>
+                {agents
+                  .sort((a, b) => b.targetProgress - a.targetProgress)
+                  .slice(0, 3)
+                  .map((agent, index) => (
+                    <div key={agent.id} className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <Award className={`w-4 h-4 ${index === 0 ? 'text-warning' : 'text-muted-foreground'}`} />
+                        <span className="text-xs sm:text-sm">{agent.name}</span>
+                      </div>
+                      <span className={`text-xs sm:text-sm font-medium ${agent.targetProgress >= 100 ? 'text-success' : ''}`}>
+                        {agent.targetProgress}%
+                      </span>
+                    </div>
+                  ))}
               </div>
             </div>
 
@@ -431,22 +510,125 @@ export const AgentPortal: React.FC = () => {
               <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Quick Actions</h4>
               <div className="grid grid-cols-1 gap-2">
                 <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
-                  <FileText className="w-4 h-4 mr-2" />
-                  Commission Report
-                </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
-                  <Calendar className="w-4 h-4 mr-2" />
-                  Schedule Training
-                </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
                   <TrendingUp className="w-4 h-4 mr-2" />
-                  Performance Review
+                  Performance Report
+                </Button>
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <DollarSign className="w-4 h-4 mr-2" />
+                  Commission Summary
+                </Button>
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <Award className="w-4 h-4 mr-2" />
+                  Leaderboard
                 </Button>
               </div>
             </div>
           </CardContent>
         </Card>
       </div>
+
+      {/* View Modal */}
+      <ViewModal
+        open={modalType === 'view'}
+        onOpenChange={closeModal}
+        title="Agent Details"
+        description="Complete agent profile and performance information"
+      >
+        <AgentDetailView agent={selectedItem} />
+      </ViewModal>
+
+      {/* Add/Edit Modal */}
+      <FormModal
+        open={modalType === 'add' || modalType === 'edit'}
+        onOpenChange={closeModal}
+        title={modalType === 'add' ? 'Add New Agent' : 'Edit Agent'}
+        description={modalType === 'add' ? 'Enter agent information to create a new record' : 'Update agent information'}
+        onSubmit={handleSubmit}
+        isEditing={modalType === 'edit'}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormField
+            label="Full Name"
+            id="name"
+            value={formData.name}
+            onChange={(value) => setFormData(prev => ({ ...prev, name: value }))}
+            placeholder="Enter full name"
+            required
+          />
+          <FormField
+            label="Email"
+            id="email"
+            type="email"
+            value={formData.email}
+            onChange={(value) => setFormData(prev => ({ ...prev, email: value }))}
+            placeholder="Enter email address"
+            required
+          />
+          <FormField
+            label="Phone"
+            id="phone"
+            value={formData.phone}
+            onChange={(value) => setFormData(prev => ({ ...prev, phone: value }))}
+            placeholder="+1 (555) 000-0000"
+            required
+          />
+          <FormField
+            label="Region"
+            id="region"
+            value={formData.region}
+            onChange={(value) => setFormData(prev => ({ ...prev, region: value }))}
+            placeholder="e.g., Northeast"
+            required
+          />
+          <div className="space-y-2">
+            <Label htmlFor="tier">Tier</Label>
+            <Select 
+              value={formData.tier} 
+              onValueChange={(value: 'bronze' | 'silver' | 'gold' | 'platinum') => 
+                setFormData(prev => ({ ...prev, tier: value }))
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select tier" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="bronze">Bronze</SelectItem>
+                <SelectItem value="silver">Silver</SelectItem>
+                <SelectItem value="gold">Gold</SelectItem>
+                <SelectItem value="platinum">Platinum</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="status">Status</Label>
+            <Select 
+              value={formData.status} 
+              onValueChange={(value: 'active' | 'inactive' | 'probation') => 
+                setFormData(prev => ({ ...prev, status: value }))
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="inactive">Inactive</SelectItem>
+                <SelectItem value="probation">Probation</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </FormModal>
+
+      {/* Delete Modal */}
+      <DeleteModal
+        open={modalType === 'delete'}
+        onOpenChange={closeModal}
+        title="Delete Agent"
+        description="Are you sure you want to delete this agent? This action cannot be undone."
+        onConfirm={handleDelete}
+        itemName={selectedItem?.name}
+      />
     </div>
   );
 };
