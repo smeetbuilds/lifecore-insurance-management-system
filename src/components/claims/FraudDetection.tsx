@@ -137,80 +137,80 @@ export const FraudDetection: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-h1 font-bold text-foreground">Fraud Detection</h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
             AI-powered fraud detection and investigation management
           </p>
         </div>
-        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground">
+        <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
           <ShieldAlert className="w-4 h-4 mr-2" />
           Run Analysis
         </Button>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Flagged Cases</p>
-                <p className="text-2xl font-bold text-warning">34</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Flagged</p>
+                <p className="text-lg sm:text-2xl font-bold text-warning">34</p>
               </div>
-              <Flag className="w-8 h-8 text-warning" />
+              <Flag className="w-6 h-6 sm:w-8 sm:h-8 text-warning hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Confirmed Fraud</p>
-                <p className="text-2xl font-bold text-destructive">12</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Confirmed</p>
+                <p className="text-lg sm:text-2xl font-bold text-destructive">12</p>
               </div>
-              <XCircle className="w-8 h-8 text-destructive" />
+              <XCircle className="w-6 h-6 sm:w-8 sm:h-8 text-destructive hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Amount Saved</p>
-                <p className="text-2xl font-bold text-success">$2.1M</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Saved</p>
+                <p className="text-lg sm:text-2xl font-bold text-success">$2.1M</p>
               </div>
-              <TrendingUp className="w-8 h-8 text-success" />
+              <TrendingUp className="w-6 h-6 sm:w-8 sm:h-8 text-success hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Detection Rate</p>
-                <p className="text-2xl font-bold">94%</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Detection</p>
+                <p className="text-lg sm:text-2xl font-bold">94%</p>
               </div>
-              <Activity className="w-8 h-8 text-primary" />
+              <Activity className="w-6 h-6 sm:w-8 sm:h-8 text-primary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Fraud Cases Table */}
         <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Suspicious Claims</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Suspicious Claims</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Claims flagged by fraud detection algorithms
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col sm:flex-row gap-4 mb-6">
+            <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                 <Input
@@ -235,14 +235,78 @@ export const FraudDetection: React.FC = () => {
               </Select>
             </div>
 
-            <div className="rounded-md border">
+            {/* Mobile Card View */}
+            <div className="block lg:hidden space-y-3">
+              {filteredCases.map((fc) => (
+                <Card key={fc.id} className="p-3 sm:p-4">
+                  <div className="flex justify-between items-start mb-3">
+                    <div>
+                      <p className="font-medium text-sm">{fc.claimNumber}</p>
+                      <p className="text-xs text-muted-foreground">{fc.claimantName}</p>
+                    </div>
+                    <Badge className={`${getStatusBadge(fc.status)} text-xs`}>
+                      <div className="flex items-center space-x-1">
+                        {getStatusIcon(fc.status)}
+                        <span className="capitalize">{fc.status}</span>
+                      </div>
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <span className="text-muted-foreground">Risk Score:</span>
+                      <p className={`font-bold ${getRiskColor(fc.riskScore)}`}>{fc.riskScore}%</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Amount:</span>
+                      <p className="font-medium">${fc.claimAmount.toLocaleString()}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Type:</span>
+                      <p className="font-medium">{fc.fraudType}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Detected:</span>
+                      <p className="font-medium">{new Date(fc.detectedDate).toLocaleDateString()}</p>
+                    </div>
+                  </div>
+                  <div className="mt-2">
+                    <span className="text-xs text-muted-foreground">Indicators:</span>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {fc.indicators.slice(0, 2).map((indicator, idx) => (
+                        <Badge key={idx} variant="outline" className="text-xs">{indicator}</Badge>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex justify-end mt-3">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          <MoreHorizontal className="w-4 h-4 mr-1" />
+                          Actions
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View</DropdownMenuItem>
+                        <DropdownMenuItem><FileText className="mr-2 h-4 w-4" />Evidence</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem><XCircle className="mr-2 h-4 w-4" />Confirm Fraud</DropdownMenuItem>
+                        <DropdownMenuItem><CheckCircle className="mr-2 h-4 w-4" />Clear Case</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </Card>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden lg:block rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Claim #</TableHead>
                     <TableHead>Claimant</TableHead>
-                    <TableHead>Risk Score</TableHead>
-                    <TableHead>Fraud Type</TableHead>
+                    <TableHead>Risk</TableHead>
+                    <TableHead className="hidden xl:table-cell">Fraud Type</TableHead>
                     <TableHead>Amount</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="w-[50px]"></TableHead>
@@ -258,7 +322,7 @@ export const FraudDetection: React.FC = () => {
                           {fc.riskScore}%
                         </span>
                       </TableCell>
-                      <TableCell>{fc.fraudType}</TableCell>
+                      <TableCell className="hidden xl:table-cell">{fc.fraudType}</TableCell>
                       <TableCell>${fc.claimAmount.toLocaleString()}</TableCell>
                       <TableCell>
                         <Badge className={getStatusBadge(fc.status)}>
@@ -307,68 +371,68 @@ export const FraudDetection: React.FC = () => {
 
         {/* Fraud Analytics */}
         <Card>
-          <CardHeader>
-            <CardTitle>Fraud Analytics</CardTitle>
-            <CardDescription>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-base sm:text-lg">Fraud Analytics</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Detection patterns and trends
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+          <CardContent className="space-y-4 sm:space-y-6">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Detection Accuracy</span>
                 <span className="text-muted-foreground">94%</span>
               </div>
               <Progress value={94} className="h-2" />
             </div>
             
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">False Positive Rate</span>
                 <span className="text-muted-foreground">6%</span>
               </div>
               <Progress value={6} className="h-2" />
             </div>
             
-            <div className="space-y-3">
-              <div className="flex justify-between text-sm">
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm">
                 <span className="font-medium">Cases Resolved</span>
                 <span className="text-muted-foreground">89%</span>
               </div>
               <Progress value={89} className="h-2" />
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Common Fraud Types</h4>
-              <div className="space-y-3">
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Common Fraud Types</h4>
+              <div className="space-y-2 sm:space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Document Forgery</span>
-                  <Badge variant="secondary">42%</Badge>
+                  <span className="text-xs sm:text-sm">Document Forgery</span>
+                  <Badge variant="secondary" className="text-xs">42%</Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Staged Incidents</span>
-                  <Badge variant="secondary">28%</Badge>
+                  <span className="text-xs sm:text-sm">Staged Incidents</span>
+                  <Badge variant="secondary" className="text-xs">28%</Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Identity Fraud</span>
-                  <Badge variant="secondary">18%</Badge>
+                  <span className="text-xs sm:text-sm">Identity Fraud</span>
+                  <Badge variant="secondary" className="text-xs">18%</Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">Inflated Claims</span>
-                  <Badge variant="secondary">12%</Badge>
+                  <span className="text-xs sm:text-sm">Inflated Claims</span>
+                  <Badge variant="secondary" className="text-xs">12%</Badge>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t">
-              <h4 className="font-medium mb-3">Quick Actions</h4>
+            <div className="pt-3 sm:pt-4 border-t">
+              <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Quick Actions</h4>
               <div className="space-y-2">
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <FileText className="w-4 h-4 mr-2" />
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <FileText className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   Fraud Report
                 </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start">
-                  <UserX className="w-4 h-4 mr-2" />
+                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                  <UserX className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   Blacklist Management
                 </Button>
               </div>
