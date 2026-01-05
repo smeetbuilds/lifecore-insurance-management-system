@@ -13,12 +13,15 @@ import {
   FileSpreadsheet,
   Clock,
   CheckCircle,
-  Plus
+  Plus,
+  Edit,
+  Trash2
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
 import {
   Table,
   TableBody,
@@ -42,6 +45,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { 
+  ViewModal, 
+  FormModal, 
+  DeleteModal,
+  DocumentDetailView,
+  FormField 
+} from '@/components/common/EntityModals';
+import { useEntityModals } from '@/hooks/useEntityModals';
 
 interface Document {
   id: string;
@@ -55,7 +66,7 @@ interface Document {
   status: 'verified' | 'pending' | 'rejected';
 }
 
-const mockDocuments: Document[] = [
+const initialDocuments: Document[] = [
   {
     id: '1',
     name: 'Policy Application Form',
@@ -102,9 +113,35 @@ const mockDocuments: Document[] = [
   }
 ];
 
+const emptyDocument: Omit<Document, 'id'> = {
+  name: '',
+  type: 'pdf',
+  category: 'Application',
+  policyNumber: '',
+  uploadedBy: '',
+  uploadedDate: new Date().toISOString().split('T')[0],
+  size: '0 KB',
+  status: 'pending'
+};
+
 export const Documents: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [formData, setFormData] = useState<Omit<Document, 'id'>>(emptyDocument);
+
+  const {
+    items: documents,
+    modalType,
+    selectedItem,
+    openViewModal,
+    openAddModal,
+    openEditModal,
+    openDeleteModal,
+    closeModal,
+    handleAdd,
+    handleEdit,
+    handleDelete
+  } = useEntityModals<Document>('Document', initialDocuments);
 
   const getTypeIcon = (type: string) => {
     switch (type) {
@@ -139,12 +176,39 @@ export const Documents: React.FC = () => {
     }
   };
 
-  const filteredDocuments = mockDocuments.filter(doc => {
+  const filteredDocuments = documents.filter(doc => {
     const matchesSearch = doc.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          doc.policyNumber.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = categoryFilter === 'all' || doc.category === categoryFilter;
     return matchesSearch && matchesCategory;
   });
+
+  const handleOpenAdd = () => {
+    setFormData(emptyDocument);
+    openAddModal();
+  };
+
+  const handleOpenEdit = (doc: Document) => {
+    setFormData({
+      name: doc.name,
+      type: doc.type,
+      category: doc.category,
+      policyNumber: doc.policyNumber,
+      uploadedBy: doc.uploadedBy,
+      uploadedDate: doc.uploadedDate,
+      size: doc.size,
+      status: doc.status
+    });
+    openEditModal(doc);
+  };
+
+  const handleSubmit = () => {
+    if (modalType === 'add') {
+      handleAdd({ ...formData, id: '' } as Document);
+    } else if (modalType === 'edit' && selectedItem) {
+      handleEdit({ ...selectedItem, ...formData });
+    }
+  };
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -156,7 +220,7 @@ export const Documents: React.FC = () => {
             Manage policy documents, verification, and digital records
           </p>
         </div>
-        <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
+        <Button onClick={handleOpenAdd} size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
           <Upload className="w-4 h-4 mr-2" />
           Upload Document
         </Button>
@@ -169,7 +233,7 @@ export const Documents: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Total Docs</p>
-                <p className="text-lg sm:text-2xl font-bold">12,456</p>
+                <p className="text-lg sm:text-2xl font-bold">{documents.length}</p>
               </div>
               <FileText className="w-6 h-6 sm:w-8 sm:h-8 text-primary hidden sm:block" />
             </div>
@@ -180,7 +244,9 @@ export const Documents: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Verified</p>
-                <p className="text-lg sm:text-2xl font-bold text-success">11,234</p>
+                <p className="text-lg sm:text-2xl font-bold text-success">
+                  {documents.filter(d => d.status === 'verified').length}
+                </p>
               </div>
               <CheckCircle className="w-6 h-6 sm:w-8 sm:h-8 text-success hidden sm:block" />
             </div>
@@ -191,7 +257,9 @@ export const Documents: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Pending</p>
-                <p className="text-lg sm:text-2xl font-bold text-warning">189</p>
+                <p className="text-lg sm:text-2xl font-bold text-warning">
+                  {documents.filter(d => d.status === 'pending').length}
+                </p>
               </div>
               <Clock className="w-6 h-6 sm:w-8 sm:h-8 text-warning hidden sm:block" />
             </div>
@@ -278,14 +346,6 @@ export const Documents: React.FC = () => {
                       <span className="text-muted-foreground">Size:</span>
                       <p className="font-medium">{doc.size}</p>
                     </div>
-                    <div>
-                      <span className="text-muted-foreground">Uploaded:</span>
-                      <p className="font-medium">{new Date(doc.uploadedDate).toLocaleDateString()}</p>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground">By:</span>
-                      <p className="font-medium truncate">{doc.uploadedBy}</p>
-                    </div>
                   </div>
                   <div className="flex justify-end mt-3">
                     <DropdownMenu>
@@ -296,9 +356,20 @@ export const Documents: React.FC = () => {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openViewModal(doc)}>
+                          <Eye className="mr-2 h-4 w-4" />View
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleOpenEdit(doc)}>
+                          <Edit className="mr-2 h-4 w-4" />Edit
+                        </DropdownMenuItem>
                         <DropdownMenuItem><Download className="mr-2 h-4 w-4" />Download</DropdownMenuItem>
-                        <DropdownMenuItem><CheckCircle className="mr-2 h-4 w-4" />Verify</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem 
+                          onClick={() => openDeleteModal(doc)}
+                          className="text-destructive"
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />Delete
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
@@ -357,18 +428,21 @@ export const Documents: React.FC = () => {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <DropdownMenuItem>
-                              <Eye className="mr-2 h-4 w-4" />
-                              View Document
+                            <DropdownMenuItem onClick={() => openViewModal(doc)}>
+                              <Eye className="mr-2 h-4 w-4" />View Document
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Download className="mr-2 h-4 w-4" />
-                              Download
+                            <DropdownMenuItem onClick={() => handleOpenEdit(doc)}>
+                              <Edit className="mr-2 h-4 w-4" />Edit
                             </DropdownMenuItem>
+                            <DropdownMenuItem><Download className="mr-2 h-4 w-4" />Download</DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem>
-                              <CheckCircle className="mr-2 h-4 w-4" />
-                              Verify
+                            <DropdownMenuItem><CheckCircle className="mr-2 h-4 w-4" />Verify</DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem 
+                              onClick={() => openDeleteModal(doc)}
+                              className="text-destructive"
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />Delete
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -395,28 +469,36 @@ export const Documents: React.FC = () => {
                 <Folder className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
                 <span className="font-medium text-xs sm:text-sm">Applications</span>
               </div>
-              <Badge variant="secondary" className="text-xs">3,456</Badge>
+              <Badge variant="secondary" className="text-xs">
+                {documents.filter(d => d.category === 'Application').length}
+              </Badge>
             </div>
             <div className="flex items-center justify-between p-2 sm:p-3 bg-muted/50 rounded-lg">
               <div className="flex items-center space-x-2 sm:space-x-3">
                 <Folder className="w-4 h-4 sm:w-5 sm:h-5 text-destructive" />
                 <span className="font-medium text-xs sm:text-sm">Medical Records</span>
               </div>
-              <Badge variant="secondary" className="text-xs">2,890</Badge>
+              <Badge variant="secondary" className="text-xs">
+                {documents.filter(d => d.category === 'Medical').length}
+              </Badge>
             </div>
             <div className="flex items-center justify-between p-2 sm:p-3 bg-muted/50 rounded-lg">
               <div className="flex items-center space-x-2 sm:space-x-3">
                 <Folder className="w-4 h-4 sm:w-5 sm:h-5 text-success" />
                 <span className="font-medium text-xs sm:text-sm">Identity Proofs</span>
               </div>
-              <Badge variant="secondary" className="text-xs">4,123</Badge>
+              <Badge variant="secondary" className="text-xs">
+                {documents.filter(d => d.category === 'Identity').length}
+              </Badge>
             </div>
             <div className="flex items-center justify-between p-2 sm:p-3 bg-muted/50 rounded-lg">
               <div className="flex items-center space-x-2 sm:space-x-3">
                 <Folder className="w-4 h-4 sm:w-5 sm:h-5 text-warning" />
                 <span className="font-medium text-xs sm:text-sm">Financial Docs</span>
               </div>
-              <Badge variant="secondary" className="text-xs">1,987</Badge>
+              <Badge variant="secondary" className="text-xs">
+                {documents.filter(d => d.category === 'Financial').length}
+              </Badge>
             </div>
 
             <div className="pt-3 sm:pt-4 border-t">
@@ -439,6 +521,120 @@ export const Documents: React.FC = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* View Modal */}
+      <ViewModal
+        open={modalType === 'view'}
+        onOpenChange={closeModal}
+        title="Document Details"
+        description="Complete document information"
+      >
+        <DocumentDetailView document={selectedItem} />
+      </ViewModal>
+
+      {/* Add/Edit Modal */}
+      <FormModal
+        open={modalType === 'add' || modalType === 'edit'}
+        onOpenChange={closeModal}
+        title={modalType === 'add' ? 'Upload Document' : 'Edit Document'}
+        description={modalType === 'add' ? 'Enter document information' : 'Update document information'}
+        onSubmit={handleSubmit}
+        isEditing={modalType === 'edit'}
+        submitLabel={modalType === 'add' ? 'Upload' : 'Save Changes'}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormField
+            label="Document Name"
+            id="name"
+            value={formData.name}
+            onChange={(value) => setFormData(prev => ({ ...prev, name: value }))}
+            placeholder="Enter document name"
+            required
+          />
+          <FormField
+            label="Policy Number"
+            id="policyNumber"
+            value={formData.policyNumber}
+            onChange={(value) => setFormData(prev => ({ ...prev, policyNumber: value }))}
+            placeholder="TL-2024-0000"
+            required
+          />
+          <div className="space-y-2">
+            <Label htmlFor="type">Document Type</Label>
+            <Select 
+              value={formData.type} 
+              onValueChange={(value: Document['type']) => 
+                setFormData(prev => ({ ...prev, type: value }))
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pdf">PDF</SelectItem>
+                <SelectItem value="image">Image</SelectItem>
+                <SelectItem value="spreadsheet">Spreadsheet</SelectItem>
+                <SelectItem value="document">Document</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="category">Category</Label>
+            <Select 
+              value={formData.category} 
+              onValueChange={(value) => 
+                setFormData(prev => ({ ...prev, category: value }))
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Application">Application</SelectItem>
+                <SelectItem value="Medical">Medical</SelectItem>
+                <SelectItem value="Identity">Identity</SelectItem>
+                <SelectItem value="Financial">Financial</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <FormField
+            label="Uploaded By"
+            id="uploadedBy"
+            value={formData.uploadedBy}
+            onChange={(value) => setFormData(prev => ({ ...prev, uploadedBy: value }))}
+            placeholder="Enter name"
+            required
+          />
+          <div className="space-y-2">
+            <Label htmlFor="status">Status</Label>
+            <Select 
+              value={formData.status} 
+              onValueChange={(value: Document['status']) => 
+                setFormData(prev => ({ ...prev, status: value }))
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="verified">Verified</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </FormModal>
+
+      {/* Delete Modal */}
+      <DeleteModal
+        open={modalType === 'delete'}
+        onOpenChange={closeModal}
+        title="Delete Document"
+        description="Are you sure you want to delete this document? This action cannot be undone."
+        onConfirm={handleDelete}
+        itemName={selectedItem?.name}
+      />
     </div>
   );
 };

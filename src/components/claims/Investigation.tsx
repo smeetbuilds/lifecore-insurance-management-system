@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { 
   Search as SearchIcon, 
-  Filter, 
   MoreHorizontal,
   Eye,
   UserCheck,
@@ -12,12 +11,16 @@ import {
   MapPin,
   Camera,
   Phone,
-  Calendar
+  Calendar,
+  Edit,
+  Trash2,
+  Plus
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
 import {
   Table,
   TableBody,
@@ -42,9 +45,18 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
+import { 
+  ViewModal, 
+  FormModal, 
+  DeleteModal,
+  InvestigationDetailView,
+  FormField 
+} from '@/components/common/EntityModals';
+import { useEntityModals } from '@/hooks/useEntityModals';
 
-interface Investigation {
+interface InvestigationType {
   id: string;
+  name?: string;
   caseNumber: string;
   claimNumber: string;
   claimantName: string;
@@ -56,7 +68,7 @@ interface Investigation {
   claimAmount: number;
 }
 
-const mockInvestigations: Investigation[] = [
+const initialInvestigations: InvestigationType[] = [
   {
     id: '1',
     caseNumber: 'INV-2024-0089',
@@ -95,9 +107,36 @@ const mockInvestigations: Investigation[] = [
   }
 ];
 
+const emptyInvestigation: Omit<InvestigationType, 'id'> = {
+  caseNumber: '',
+  claimNumber: '',
+  claimantName: '',
+  investigator: '',
+  status: 'assigned',
+  priority: 'medium',
+  assignedDate: new Date().toISOString().split('T')[0],
+  dueDate: new Date().toISOString().split('T')[0],
+  claimAmount: 0
+};
+
 export const Investigation: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [formData, setFormData] = useState<Omit<InvestigationType, 'id'>>(emptyInvestigation);
+
+  const {
+    items: investigations,
+    modalType,
+    selectedItem,
+    openViewModal,
+    openAddModal,
+    openEditModal,
+    openDeleteModal,
+    closeModal,
+    handleAdd,
+    handleEdit,
+    handleDelete
+  } = useEntityModals<InvestigationType>('Investigation', initialInvestigations);
 
   const getStatusBadge = (status: string) => {
     const variants = {
@@ -137,12 +176,41 @@ export const Investigation: React.FC = () => {
     return variants[priority as keyof typeof variants] || variants.low;
   };
 
-  const filteredInvestigations = mockInvestigations.filter(inv => {
+  const filteredInvestigations = investigations.filter(inv => {
     const matchesSearch = inv.caseNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          inv.claimantName.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || inv.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
+
+  const handleOpenAdd = () => {
+    const newCaseNumber = `INV-2024-${String(investigations.length + 92).padStart(4, '0')}`;
+    setFormData({ ...emptyInvestigation, caseNumber: newCaseNumber });
+    openAddModal();
+  };
+
+  const handleOpenEdit = (inv: InvestigationType) => {
+    setFormData({
+      caseNumber: inv.caseNumber,
+      claimNumber: inv.claimNumber,
+      claimantName: inv.claimantName,
+      investigator: inv.investigator,
+      status: inv.status,
+      priority: inv.priority,
+      assignedDate: inv.assignedDate,
+      dueDate: inv.dueDate,
+      claimAmount: inv.claimAmount
+    });
+    openEditModal(inv);
+  };
+
+  const handleSubmit = () => {
+    if (modalType === 'add') {
+      handleAdd({ ...formData, id: '', name: formData.caseNumber } as InvestigationType);
+    } else if (modalType === 'edit' && selectedItem) {
+      handleEdit({ ...selectedItem, ...formData });
+    }
+  };
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -154,9 +222,9 @@ export const Investigation: React.FC = () => {
             Manage claim investigations, field visits, and evidence collection
           </p>
         </div>
-        <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
-          <UserCheck className="w-4 h-4 mr-2" />
-          Assign Investigator
+        <Button onClick={handleOpenAdd} size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
+          <Plus className="w-4 h-4 mr-2" />
+          New Investigation
         </Button>
       </div>
 
@@ -167,7 +235,7 @@ export const Investigation: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Active Cases</p>
-                <p className="text-lg sm:text-2xl font-bold">47</p>
+                <p className="text-lg sm:text-2xl font-bold">{investigations.length}</p>
               </div>
               <SearchIcon className="w-6 h-6 sm:w-8 sm:h-8 text-primary hidden sm:block" />
             </div>
@@ -178,7 +246,9 @@ export const Investigation: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Field Visits</p>
-                <p className="text-lg sm:text-2xl font-bold text-secondary">8</p>
+                <p className="text-lg sm:text-2xl font-bold text-secondary">
+                  {investigations.filter(i => i.status === 'field_visit').length}
+                </p>
               </div>
               <MapPin className="w-6 h-6 sm:w-8 sm:h-8 text-secondary hidden sm:block" />
             </div>
@@ -189,7 +259,9 @@ export const Investigation: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Reports Due</p>
-                <p className="text-lg sm:text-2xl font-bold text-warning">12</p>
+                <p className="text-lg sm:text-2xl font-bold text-warning">
+                  {investigations.filter(i => i.status === 'report_pending').length}
+                </p>
               </div>
               <FileText className="w-6 h-6 sm:w-8 sm:h-8 text-warning hidden sm:block" />
             </div>
@@ -200,7 +272,9 @@ export const Investigation: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Urgent</p>
-                <p className="text-lg sm:text-2xl font-bold text-destructive">5</p>
+                <p className="text-lg sm:text-2xl font-bold text-destructive">
+                  {investigations.filter(i => i.priority === 'urgent').length}
+                </p>
               </div>
               <AlertTriangle className="w-6 h-6 sm:w-8 sm:h-8 text-destructive hidden sm:block" />
             </div>
@@ -273,14 +347,6 @@ export const Investigation: React.FC = () => {
                       <span className="text-muted-foreground">Due Date:</span>
                       <p className="font-medium">{new Date(inv.dueDate).toLocaleDateString()}</p>
                     </div>
-                    <div>
-                      <span className="text-muted-foreground">Amount:</span>
-                      <p className="font-medium">${inv.claimAmount.toLocaleString()}</p>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground">Claim #:</span>
-                      <p className="font-medium">{inv.claimNumber}</p>
-                    </div>
                   </div>
                   <div className="flex justify-end mt-3">
                     <DropdownMenu>
@@ -291,11 +357,20 @@ export const Investigation: React.FC = () => {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem><Eye className="mr-2 h-4 w-4" />View</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openViewModal(inv)}>
+                          <Eye className="mr-2 h-4 w-4" />View
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleOpenEdit(inv)}>
+                          <Edit className="mr-2 h-4 w-4" />Edit
+                        </DropdownMenuItem>
                         <DropdownMenuItem><Camera className="mr-2 h-4 w-4" />Add Evidence</DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem><FileText className="mr-2 h-4 w-4" />Submit Report</DropdownMenuItem>
-                        <DropdownMenuItem><Phone className="mr-2 h-4 w-4" />Contact</DropdownMenuItem>
+                        <DropdownMenuItem 
+                          onClick={() => openDeleteModal(inv)}
+                          className="text-destructive"
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />Delete
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
@@ -351,22 +426,22 @@ export const Investigation: React.FC = () => {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <DropdownMenuItem>
-                              <Eye className="mr-2 h-4 w-4" />
-                              View Details
+                            <DropdownMenuItem onClick={() => openViewModal(inv)}>
+                              <Eye className="mr-2 h-4 w-4" />View Details
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Camera className="mr-2 h-4 w-4" />
-                              Add Evidence
+                            <DropdownMenuItem onClick={() => handleOpenEdit(inv)}>
+                              <Edit className="mr-2 h-4 w-4" />Edit Case
                             </DropdownMenuItem>
+                            <DropdownMenuItem><Camera className="mr-2 h-4 w-4" />Add Evidence</DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem>
-                              <FileText className="mr-2 h-4 w-4" />
-                              Submit Report
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Phone className="mr-2 h-4 w-4" />
-                              Contact Investigator
+                            <DropdownMenuItem><FileText className="mr-2 h-4 w-4" />Submit Report</DropdownMenuItem>
+                            <DropdownMenuItem><Phone className="mr-2 h-4 w-4" />Contact Investigator</DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem 
+                              onClick={() => openDeleteModal(inv)}
+                              className="text-destructive"
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />Delete Case
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -432,6 +507,127 @@ export const Investigation: React.FC = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* View Modal */}
+      <ViewModal
+        open={modalType === 'view'}
+        onOpenChange={closeModal}
+        title="Investigation Details"
+        description="Complete investigation case information"
+      >
+        <InvestigationDetailView investigation={selectedItem} />
+      </ViewModal>
+
+      {/* Add/Edit Modal */}
+      <FormModal
+        open={modalType === 'add' || modalType === 'edit'}
+        onOpenChange={closeModal}
+        title={modalType === 'add' ? 'New Investigation' : 'Edit Investigation'}
+        description={modalType === 'add' ? 'Enter investigation details' : 'Update investigation information'}
+        onSubmit={handleSubmit}
+        isEditing={modalType === 'edit'}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormField
+            label="Case Number"
+            id="caseNumber"
+            value={formData.caseNumber}
+            onChange={(value) => setFormData(prev => ({ ...prev, caseNumber: value }))}
+            placeholder="INV-2024-0000"
+            required
+          />
+          <FormField
+            label="Claim Number"
+            id="claimNumber"
+            value={formData.claimNumber}
+            onChange={(value) => setFormData(prev => ({ ...prev, claimNumber: value }))}
+            placeholder="CLM-2024-0000"
+            required
+          />
+          <FormField
+            label="Claimant Name"
+            id="claimantName"
+            value={formData.claimantName}
+            onChange={(value) => setFormData(prev => ({ ...prev, claimantName: value }))}
+            placeholder="Enter claimant name"
+            required
+          />
+          <FormField
+            label="Investigator"
+            id="investigator"
+            value={formData.investigator}
+            onChange={(value) => setFormData(prev => ({ ...prev, investigator: value }))}
+            placeholder="Enter investigator name"
+            required
+          />
+          <FormField
+            label="Claim Amount"
+            id="claimAmount"
+            type="number"
+            value={formData.claimAmount.toString()}
+            onChange={(value) => setFormData(prev => ({ ...prev, claimAmount: parseFloat(value) || 0 }))}
+            placeholder="Enter amount"
+            required
+          />
+          <FormField
+            label="Due Date"
+            id="dueDate"
+            type="date"
+            value={formData.dueDate}
+            onChange={(value) => setFormData(prev => ({ ...prev, dueDate: value }))}
+            required
+          />
+          <div className="space-y-2">
+            <Label htmlFor="status">Status</Label>
+            <Select 
+              value={formData.status} 
+              onValueChange={(value: InvestigationType['status']) => 
+                setFormData(prev => ({ ...prev, status: value }))
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="assigned">Assigned</SelectItem>
+                <SelectItem value="in_progress">In Progress</SelectItem>
+                <SelectItem value="field_visit">Field Visit</SelectItem>
+                <SelectItem value="report_pending">Report Pending</SelectItem>
+                <SelectItem value="completed">Completed</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="priority">Priority</Label>
+            <Select 
+              value={formData.priority} 
+              onValueChange={(value: InvestigationType['priority']) => 
+                setFormData(prev => ({ ...prev, priority: value }))
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select priority" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="low">Low</SelectItem>
+                <SelectItem value="medium">Medium</SelectItem>
+                <SelectItem value="high">High</SelectItem>
+                <SelectItem value="urgent">Urgent</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </FormModal>
+
+      {/* Delete Modal */}
+      <DeleteModal
+        open={modalType === 'delete'}
+        onOpenChange={closeModal}
+        title="Delete Investigation"
+        description="Are you sure you want to delete this investigation case? This action cannot be undone."
+        onConfirm={handleDelete}
+        itemName={selectedItem?.caseNumber}
+      />
     </div>
   );
 };

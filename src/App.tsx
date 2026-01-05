@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import Index from "./pages/Index";
 import { PolicyLifecycle } from "@/components/policy/PolicyLifecycle";
+import { PolicyRenewals } from "@/components/policy/PolicyRenewals";
 import { ClaimsProcessing } from "@/components/claims/ClaimsProcessing";
 import { CustomerManagement } from "@/components/crm/CustomerManagement";
 import { GeneralLedger } from "@/components/financials/GeneralLedger";
@@ -43,6 +44,7 @@ const App = () => (
             <Route path="policy-admin/premium" element={<PremiumManagement />} />
             <Route path="policy-admin/underwriting" element={<Underwriting />} />
             <Route path="policy-admin/documents" element={<Documents />} />
+            <Route path="policy-admin/renewals" element={<PolicyRenewals />} />
             
             {/* Claims Routes */}
             <Route path="claims/processing" element={<ClaimsProcessing />} />

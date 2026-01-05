@@ -32,7 +32,13 @@ import {
   DollarSign,
   FileText,
   Shield,
-  Award
+  Award,
+  RefreshCw,
+  Search,
+  Flag,
+  AlertTriangle,
+  Folder,
+  Clock
 } from 'lucide-react';
 
 // Generic View Modal
@@ -541,3 +547,340 @@ export const FormTextarea: React.FC<Omit<FormFieldProps, 'type'>> = ({
     />
   </div>
 );
+
+// Renewal Detail View
+interface RenewalViewProps {
+  renewal: {
+    policyNumber: string;
+    customerName: string;
+    productType: string;
+    currentPremium: number;
+    renewalPremium: number;
+    renewalDate: string;
+    status: string;
+    autoRenewal: boolean;
+    daysUntilRenewal: number;
+    riskProfile: string;
+    paymentMethod: string;
+  } | null;
+}
+
+export const RenewalDetailView: React.FC<RenewalViewProps> = ({ renewal }) => {
+  if (!renewal) return null;
+  
+  const premiumChange = ((renewal.renewalPremium - renewal.currentPremium) / renewal.currentPremium) * 100;
+  
+  return (
+    <div className="space-y-6 py-4">
+      <div className="flex items-center gap-4">
+        <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+          <RefreshCw className="w-8 h-8 text-primary" />
+        </div>
+        <div>
+          <h3 className="text-xl font-semibold">{renewal.policyNumber}</h3>
+          <Badge className="mt-1 capitalize">{renewal.status}</Badge>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="flex items-center gap-3">
+          <User className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Customer</p>
+            <p className="font-medium">{renewal.customerName}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <FileText className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Product Type</p>
+            <p className="font-medium">{renewal.productType}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Calendar className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Renewal Date</p>
+            <p className="font-medium">{new Date(renewal.renewalDate).toLocaleDateString()}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Clock className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Days Until Renewal</p>
+            <p className="font-medium">{renewal.daysUntilRenewal < 0 ? `${Math.abs(renewal.daysUntilRenewal)} days overdue` : `${renewal.daysUntilRenewal} days`}</p>
+          </div>
+        </div>
+      </div>
+      
+      <div className="border-t pt-4">
+        <h4 className="font-medium mb-3">Premium Details</h4>
+        <div className="grid grid-cols-3 gap-4">
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-xl font-bold">${renewal.currentPremium.toLocaleString()}</p>
+            <p className="text-xs text-muted-foreground">Current</p>
+          </div>
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-xl font-bold text-primary">${renewal.renewalPremium.toLocaleString()}</p>
+            <p className="text-xs text-muted-foreground">Renewal</p>
+          </div>
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className={`text-xl font-bold ${premiumChange > 0 ? 'text-destructive' : 'text-success'}`}>
+              {premiumChange > 0 ? '+' : ''}{premiumChange.toFixed(1)}%
+            </p>
+            <p className="text-xs text-muted-foreground">Change</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Document Detail View
+interface DocumentViewProps {
+  document: {
+    name: string;
+    type: string;
+    category: string;
+    policyNumber: string;
+    uploadedBy: string;
+    uploadedDate: string;
+    size: string;
+    status: string;
+  } | null;
+}
+
+export const DocumentDetailView: React.FC<DocumentViewProps> = ({ document }) => {
+  if (!document) return null;
+  
+  return (
+    <div className="space-y-6 py-4">
+      <div className="flex items-center gap-4">
+        <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+          <Folder className="w-8 h-8 text-primary" />
+        </div>
+        <div>
+          <h3 className="text-xl font-semibold">{document.name}</h3>
+          <Badge className="mt-1 capitalize">{document.status}</Badge>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="flex items-center gap-3">
+          <FileText className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Category</p>
+            <p className="font-medium">{document.category}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <FileText className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Policy Number</p>
+            <p className="font-medium">{document.policyNumber}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <User className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Uploaded By</p>
+            <p className="font-medium">{document.uploadedBy}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Calendar className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Upload Date</p>
+            <p className="font-medium">{new Date(document.uploadedDate).toLocaleDateString()}</p>
+          </div>
+        </div>
+      </div>
+      
+      <div className="border-t pt-4">
+        <h4 className="font-medium mb-3">File Information</h4>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-lg font-bold capitalize">{document.type}</p>
+            <p className="text-xs text-muted-foreground">File Type</p>
+          </div>
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-lg font-bold">{document.size}</p>
+            <p className="text-xs text-muted-foreground">File Size</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Investigation Detail View
+interface InvestigationViewProps {
+  investigation: {
+    caseNumber: string;
+    claimNumber: string;
+    claimantName: string;
+    investigator: string;
+    status: string;
+    priority: string;
+    assignedDate: string;
+    dueDate: string;
+    claimAmount: number;
+  } | null;
+}
+
+export const InvestigationDetailView: React.FC<InvestigationViewProps> = ({ investigation }) => {
+  if (!investigation) return null;
+  
+  return (
+    <div className="space-y-6 py-4">
+      <div className="flex items-center gap-4">
+        <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+          <Search className="w-8 h-8 text-primary" />
+        </div>
+        <div>
+          <h3 className="text-xl font-semibold">{investigation.caseNumber}</h3>
+          <Badge className="mt-1 capitalize">{investigation.status.replace('_', ' ')}</Badge>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="flex items-center gap-3">
+          <User className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Claimant</p>
+            <p className="font-medium">{investigation.claimantName}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <FileText className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Claim Number</p>
+            <p className="font-medium">{investigation.claimNumber}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <User className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Investigator</p>
+            <p className="font-medium">{investigation.investigator}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <AlertTriangle className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Priority</p>
+            <Badge className="capitalize">{investigation.priority}</Badge>
+          </div>
+        </div>
+      </div>
+      
+      <div className="border-t pt-4">
+        <h4 className="font-medium mb-3">Case Details</h4>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-lg font-bold text-primary">${investigation.claimAmount.toLocaleString()}</p>
+            <p className="text-xs text-muted-foreground">Claim Amount</p>
+          </div>
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-sm font-bold">{new Date(investigation.assignedDate).toLocaleDateString()}</p>
+            <p className="text-xs text-muted-foreground">Assigned</p>
+          </div>
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-sm font-bold">{new Date(investigation.dueDate).toLocaleDateString()}</p>
+            <p className="text-xs text-muted-foreground">Due Date</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Fraud Case Detail View
+interface FraudCaseViewProps {
+  fraudCase: {
+    claimNumber: string;
+    claimantName: string;
+    riskScore: number;
+    fraudType: string;
+    status: string;
+    detectedDate: string;
+    claimAmount: number;
+    indicators: string[];
+  } | null;
+}
+
+export const FraudCaseDetailView: React.FC<FraudCaseViewProps> = ({ fraudCase }) => {
+  if (!fraudCase) return null;
+  
+  const getRiskColor = (score: number) => {
+    if (score >= 80) return 'text-destructive';
+    if (score >= 60) return 'text-warning';
+    return 'text-success';
+  };
+  
+  return (
+    <div className="space-y-6 py-4">
+      <div className="flex items-center gap-4">
+        <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center">
+          <Flag className="w-8 h-8 text-destructive" />
+        </div>
+        <div>
+          <h3 className="text-xl font-semibold">{fraudCase.claimNumber}</h3>
+          <Badge className="mt-1 capitalize">{fraudCase.status}</Badge>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="flex items-center gap-3">
+          <User className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Claimant</p>
+            <p className="font-medium">{fraudCase.claimantName}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <AlertTriangle className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Fraud Type</p>
+            <p className="font-medium">{fraudCase.fraudType}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Calendar className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Detected Date</p>
+            <p className="font-medium">{new Date(fraudCase.detectedDate).toLocaleDateString()}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <DollarSign className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Claim Amount</p>
+            <p className="font-medium">${fraudCase.claimAmount.toLocaleString()}</p>
+          </div>
+        </div>
+      </div>
+      
+      <div className="border-t pt-4">
+        <h4 className="font-medium mb-3">Risk Assessment</h4>
+        <div className="flex items-center justify-center p-6 bg-muted/50 rounded-lg">
+          <div className="text-center">
+            <p className={`text-4xl font-bold ${getRiskColor(fraudCase.riskScore)}`}>
+              {fraudCase.riskScore}%
+            </p>
+            <p className="text-sm text-muted-foreground mt-1">Risk Score</p>
+          </div>
+        </div>
+      </div>
+      
+      <div className="border-t pt-4">
+        <h4 className="font-medium mb-3">Fraud Indicators</h4>
+        <div className="flex flex-wrap gap-2">
+          {fraudCase.indicators.map((indicator, idx) => (
+            <Badge key={idx} variant="outline">{indicator}</Badge>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
