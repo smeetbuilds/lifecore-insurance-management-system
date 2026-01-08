@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Users, 
   Search, 
@@ -52,6 +52,9 @@ import {
   FormField 
 } from '@/components/common/EntityModals';
 import { useEntityModals } from '@/hooks/useEntityModals';
+import { useFormValidation } from '@/hooks/useFormValidation';
+import { agentSchema, type AgentFormData } from '@/lib/validationSchemas';
+import { toast } from '@/hooks/use-toast';
 
 interface Agent {
   id: string;
@@ -141,6 +144,15 @@ export const AgentPortal: React.FC = () => {
     handleDelete
   } = useEntityModals<Agent>('Agent', initialAgents);
 
+  const { errors, validateField, validateForm, clearErrors } = useFormValidation<AgentFormData>(agentSchema);
+
+  // Clear errors when modal closes
+  useEffect(() => {
+    if (!modalType) {
+      clearErrors();
+    }
+  }, [modalType, clearErrors]);
+
   const getTierBadge = (tier: string) => {
     const variants = {
       platinum: 'bg-primary/10 text-primary border-primary/20',
@@ -169,6 +181,7 @@ export const AgentPortal: React.FC = () => {
 
   const handleOpenAdd = () => {
     setFormData(emptyAgent);
+    clearErrors();
     openAddModal();
   };
 
@@ -185,10 +198,39 @@ export const AgentPortal: React.FC = () => {
       targetProgress: agent.targetProgress,
       status: agent.status
     });
+    clearErrors();
     openEditModal(agent);
   };
 
+  const handleFieldChange = (field: keyof AgentFormData, value: string | number) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    // Real-time validation
+    validateField(field, value);
+  };
+
   const handleSubmit = () => {
+    const validationData: AgentFormData = {
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      region: formData.region,
+      tier: formData.tier,
+      status: formData.status,
+      totalPolicies: formData.totalPolicies,
+      totalPremium: formData.totalPremium,
+      commissionEarned: formData.commissionEarned,
+      targetProgress: formData.targetProgress,
+    };
+
+    if (!validateForm(validationData)) {
+      toast({
+        title: "Validation Error",
+        description: "Please fix the errors in the form before submitting.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (modalType === 'add') {
       handleAdd({ ...formData, id: '' } as Agent);
     } else if (modalType === 'edit' && selectedItem) {
@@ -201,8 +243,8 @@ export const AgentPortal: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-h1 text-foreground">Agent Portal</h1>
-          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
+          <h1 className="text-xl sm:text-2xl lg:text-h1 font-bold text-foreground">Agent Portal</h1>
+          <p className="text-muted-foreground mt-1 text-xs sm:text-sm lg:text-base">
             Manage agent relationships, performance, and commissions
           </p>
         </div>
@@ -216,50 +258,50 @@ export const AgentPortal: React.FC = () => {
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 lg:gap-4">
         <Card>
-          <CardContent className="stat-card">
+          <CardContent className="p-3 sm:p-4 lg:p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Total Agents</p>
-                <p className="stat-card-value">{agents.length}</p>
+                <p className="text-lg sm:text-xl lg:text-2xl font-bold">{agents.length}</p>
               </div>
-              <Users className="stat-card-icon text-primary hidden sm:block" />
+              <Users className="w-6 h-6 sm:w-8 sm:h-8 text-primary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="stat-card">
+          <CardContent className="p-3 sm:p-4 lg:p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Top Performers</p>
-                <p className="stat-card-value text-warning">
+                <p className="text-lg sm:text-xl lg:text-2xl font-bold text-warning">
                   {agents.filter(a => a.targetProgress >= 100).length}
                 </p>
               </div>
-              <Award className="stat-card-icon text-warning hidden sm:block" />
+              <Award className="w-6 h-6 sm:w-8 sm:h-8 text-warning hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="stat-card">
+          <CardContent className="p-3 sm:p-4 lg:p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Total Commission</p>
-                <p className="stat-card-value text-success">$1.2M</p>
+                <p className="text-lg sm:text-xl lg:text-2xl font-bold text-success">$1.2M</p>
               </div>
-              <DollarSign className="stat-card-icon text-success hidden sm:block" />
+              <DollarSign className="w-6 h-6 sm:w-8 sm:h-8 text-success hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="stat-card">
+          <CardContent className="p-3 sm:p-4 lg:p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Avg. Target</p>
-                <p className="stat-card-value">89%</p>
+                <p className="text-lg sm:text-xl lg:text-2xl font-bold">89%</p>
               </div>
-              <Target className="stat-card-icon text-secondary hidden sm:block" />
+              <Target className="w-6 h-6 sm:w-8 sm:h-8 text-secondary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
@@ -302,11 +344,11 @@ export const AgentPortal: React.FC = () => {
             {/* Mobile Card View */}
             <div className="block lg:hidden space-y-3">
               {filteredAgents.map((agent) => (
-                <Card key={agent.id} className="p-4">
+                <Card key={agent.id} className="p-3 sm:p-4">
                   <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center space-x-3">
-                      <Avatar className="w-10 h-10">
-                        <AvatarFallback className="bg-primary/10 text-primary text-sm">
+                    <div className="flex items-center space-x-2 sm:space-x-3">
+                      <Avatar className="w-8 h-8 sm:w-10 sm:h-10">
+                        <AvatarFallback className="bg-primary/10 text-primary text-xs sm:text-sm">
                           {agent.name.split(' ').map(n => n[0]).join('')}
                         </AvatarFallback>
                       </Avatar>
@@ -372,7 +414,7 @@ export const AgentPortal: React.FC = () => {
             </div>
 
             {/* Desktop Table View */}
-            <div className="hidden lg:block table-responsive rounded-md border">
+            <div className="hidden lg:block overflow-x-auto rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -546,49 +588,56 @@ export const AgentPortal: React.FC = () => {
         onSubmit={handleSubmit}
         isEditing={modalType === 'edit'}
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <FormField
             label="Full Name"
             id="name"
             value={formData.name}
-            onChange={(value) => setFormData(prev => ({ ...prev, name: value }))}
+            onChange={(value) => handleFieldChange('name', value)}
             placeholder="Enter full name"
             required
+            error={errors.name}
           />
           <FormField
             label="Email"
             id="email"
             type="email"
             value={formData.email}
-            onChange={(value) => setFormData(prev => ({ ...prev, email: value }))}
+            onChange={(value) => handleFieldChange('email', value)}
             placeholder="Enter email address"
             required
+            error={errors.email}
           />
           <FormField
             label="Phone"
             id="phone"
             value={formData.phone}
-            onChange={(value) => setFormData(prev => ({ ...prev, phone: value }))}
+            onChange={(value) => handleFieldChange('phone', value)}
             placeholder="+1 (555) 000-0000"
             required
+            error={errors.phone}
           />
           <FormField
             label="Region"
             id="region"
             value={formData.region}
-            onChange={(value) => setFormData(prev => ({ ...prev, region: value }))}
+            onChange={(value) => handleFieldChange('region', value)}
             placeholder="e.g., Northeast"
             required
+            error={errors.region}
           />
           <div className="space-y-2">
-            <Label htmlFor="tier">Tier</Label>
+            <Label htmlFor="tier" className={errors.tier ? 'text-destructive' : ''}>
+              Tier <span className="text-destructive">*</span>
+            </Label>
             <Select 
               value={formData.tier} 
-              onValueChange={(value: 'bronze' | 'silver' | 'gold' | 'platinum') => 
-                setFormData(prev => ({ ...prev, tier: value }))
-              }
+              onValueChange={(value: 'bronze' | 'silver' | 'gold' | 'platinum') => {
+                setFormData(prev => ({ ...prev, tier: value }));
+                validateField('tier', value);
+              }}
             >
-              <SelectTrigger>
+              <SelectTrigger className={errors.tier ? 'border-destructive' : ''}>
                 <SelectValue placeholder="Select tier" />
               </SelectTrigger>
               <SelectContent>
@@ -598,16 +647,20 @@ export const AgentPortal: React.FC = () => {
                 <SelectItem value="platinum">Platinum</SelectItem>
               </SelectContent>
             </Select>
+            {errors.tier && <p className="text-sm font-medium text-destructive">{errors.tier}</p>}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="status">Status</Label>
+            <Label htmlFor="status" className={errors.status ? 'text-destructive' : ''}>
+              Status <span className="text-destructive">*</span>
+            </Label>
             <Select 
               value={formData.status} 
-              onValueChange={(value: 'active' | 'inactive' | 'probation') => 
-                setFormData(prev => ({ ...prev, status: value }))
-              }
+              onValueChange={(value: 'active' | 'inactive' | 'probation') => {
+                setFormData(prev => ({ ...prev, status: value }));
+                validateField('status', value);
+              }}
             >
-              <SelectTrigger>
+              <SelectTrigger className={errors.status ? 'border-destructive' : ''}>
                 <SelectValue placeholder="Select status" />
               </SelectTrigger>
               <SelectContent>
@@ -616,6 +669,7 @@ export const AgentPortal: React.FC = () => {
                 <SelectItem value="probation">Probation</SelectItem>
               </SelectContent>
             </Select>
+            {errors.status && <p className="text-sm font-medium text-destructive">{errors.status}</p>}
           </div>
         </div>
       </FormModal>

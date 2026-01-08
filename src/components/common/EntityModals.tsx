@@ -58,16 +58,16 @@ export const ViewModal: React.FC<ViewModalProps> = ({
   children
 }) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="max-w-2xl max-h-[90vh]">
-      <DialogHeader>
-        <DialogTitle>{title}</DialogTitle>
-        {description && <DialogDescription>{description}</DialogDescription>}
+    <DialogContent className="w-[95vw] max-w-2xl max-h-[90vh] p-4 sm:p-6">
+      <DialogHeader className="space-y-1 sm:space-y-2">
+        <DialogTitle className="text-lg sm:text-xl">{title}</DialogTitle>
+        {description && <DialogDescription className="text-sm">{description}</DialogDescription>}
       </DialogHeader>
-      <ScrollArea className="max-h-[60vh]">
+      <ScrollArea className="max-h-[60vh] pr-2 sm:pr-4">
         {children}
       </ScrollArea>
-      <DialogFooter>
-        <Button variant="outline" onClick={() => onOpenChange(false)}>
+      <DialogFooter className="mt-4">
+        <Button variant="outline" onClick={() => onOpenChange(false)} className="w-full sm:w-auto">
           Close
         </Button>
       </DialogFooter>
@@ -100,21 +100,21 @@ export const FormModal: React.FC<FormModalProps> = ({
   isSubmitting = false
 }) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="max-w-2xl max-h-[90vh]">
-      <DialogHeader>
-        <DialogTitle>{title}</DialogTitle>
-        {description && <DialogDescription>{description}</DialogDescription>}
+    <DialogContent className="w-[95vw] max-w-2xl max-h-[90vh] p-4 sm:p-6">
+      <DialogHeader className="space-y-1 sm:space-y-2">
+        <DialogTitle className="text-lg sm:text-xl">{title}</DialogTitle>
+        {description && <DialogDescription className="text-sm">{description}</DialogDescription>}
       </DialogHeader>
-      <ScrollArea className="max-h-[60vh]">
-        <div className="space-y-4 pr-4">
+      <ScrollArea className="max-h-[55vh] sm:max-h-[60vh] pr-2 sm:pr-4">
+        <div className="space-y-3 sm:space-y-4">
           {children}
         </div>
       </ScrollArea>
-      <DialogFooter className="gap-2 sm:gap-0">
-        <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
+      <DialogFooter className="flex-col-reverse sm:flex-row gap-2 mt-4">
+        <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting} className="w-full sm:w-auto">
           Cancel
         </Button>
-        <Button onClick={onSubmit} className="bg-primary hover:bg-primary-hover" disabled={isSubmitting}>
+        <Button onClick={onSubmit} className="bg-primary hover:bg-primary-hover w-full sm:w-auto" disabled={isSubmitting}>
           {isSubmitting ? 'Saving...' : (submitLabel || (isEditing ? 'Save Changes' : 'Add'))}
         </Button>
       </DialogFooter>
@@ -141,10 +141,10 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
   itemName
 }) => (
   <AlertDialog open={open} onOpenChange={onOpenChange}>
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>{title}</AlertDialogTitle>
-        <AlertDialogDescription>
+    <AlertDialogContent className="w-[95vw] max-w-md p-4 sm:p-6">
+      <AlertDialogHeader className="space-y-1 sm:space-y-2">
+        <AlertDialogTitle className="text-lg sm:text-xl">{title}</AlertDialogTitle>
+        <AlertDialogDescription className="text-sm">
           {description}
           {itemName && (
             <span className="block mt-2 font-medium text-foreground">
@@ -153,11 +153,11 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
           )}
         </AlertDialogDescription>
       </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel>Cancel</AlertDialogCancel>
+      <AlertDialogFooter className="flex-col-reverse sm:flex-row gap-2 mt-4">
+        <AlertDialogCancel className="w-full sm:w-auto mt-0">Cancel</AlertDialogCancel>
         <AlertDialogAction
           onClick={onConfirm}
-          className="bg-destructive hover:bg-destructive/90"
+          className="bg-destructive hover:bg-destructive/90 w-full sm:w-auto"
         >
           Delete
         </AlertDialogAction>
