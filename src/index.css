@@ -30,6 +30,9 @@
     --card: 0 0% 100%;
     --card-foreground: 213 68% 15%;
     
+    --popover: 0 0% 100%;             /* Solid white for dropdowns */
+    --popover-foreground: 213 68% 15%;
+    
     --muted: 218 41% 92%;             /* #E6EAF2 equivalent */
     --muted-foreground: 213 20% 45%;
     
