@@ -13,6 +13,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { UserProvider } from "@/contexts/UserContext";
 import Index from "./pages/Index";
 import { PolicyLifecycle } from "@/components/policy/PolicyLifecycle";
 import { PolicyRenewals } from "@/components/policy/PolicyRenewals";
@@ -44,7 +45,8 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
+        <UserProvider>
+          <Routes>
           <Route path="/" element={<DashboardLayout />}>
             <Route index element={<Index />} />
             
@@ -85,7 +87,8 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           </Route>
           <Route path="*" element={<NotFound />} />
-        </Routes>
+          </Routes>
+        </UserProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
