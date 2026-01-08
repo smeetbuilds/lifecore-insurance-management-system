@@ -53,6 +53,8 @@ import {
   FormField 
 } from '@/components/common/EntityModals';
 import { useEntityModals } from '@/hooks/useEntityModals';
+import { fraudCaseSchema, validateFormData } from '@/lib/validationSchemas';
+import { toast } from '@/hooks/use-toast';
 
 interface FraudCase {
   id: string;
@@ -119,6 +121,7 @@ export const FraudDetection: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [formData, setFormData] = useState<Omit<FraudCase, 'id'>>(emptyFraudCase);
   const [indicatorInput, setIndicatorInput] = useState('');
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   const {
     items: fraudCases,
@@ -178,6 +181,7 @@ export const FraudDetection: React.FC = () => {
   const handleOpenAdd = () => {
     setFormData(emptyFraudCase);
     setIndicatorInput('');
+    setFormErrors({});
     openAddModal();
   };
 
@@ -193,11 +197,26 @@ export const FraudDetection: React.FC = () => {
       indicators: fc.indicators
     });
     setIndicatorInput(fc.indicators.join(', '));
+    setFormErrors({});
     openEditModal(fc);
   };
 
   const handleSubmit = () => {
     const indicators = indicatorInput.split(',').map(i => i.trim()).filter(i => i);
+    const dataToValidate = { ...formData, indicators };
+    const validation = validateFormData(fraudCaseSchema, dataToValidate);
+    
+    if (!validation.success && 'errors' in validation) {
+      setFormErrors(validation.errors);
+      toast({
+        title: "Validation Error",
+        description: "Please fix the errors in the form.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    setFormErrors({});
     if (modalType === 'add') {
       handleAdd({ ...formData, indicators, id: '', name: formData.claimNumber } as FraudCase);
     } else if (modalType === 'edit' && selectedItem) {

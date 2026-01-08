@@ -23,6 +23,8 @@ import {
   FormField 
 } from '@/components/common/EntityModals';
 import { useEntityModals } from '@/hooks/useEntityModals';
+import { renewalSchema, validateFormData } from '@/lib/validationSchemas';
+import { toast } from '@/hooks/use-toast';
 
 interface RenewalPolicy {
   id: string;
@@ -102,6 +104,7 @@ const emptyRenewal: Omit<RenewalPolicy, 'id'> = {
 export const PolicyRenewals: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [formData, setFormData] = useState<Omit<RenewalPolicy, 'id'>>(emptyRenewal);
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   const {
     items: renewals,
@@ -192,6 +195,7 @@ export const PolicyRenewals: React.FC = () => {
 
   const handleOpenAdd = () => {
     setFormData(emptyRenewal);
+    setFormErrors({});
     openAddModal();
   };
 
@@ -209,10 +213,24 @@ export const PolicyRenewals: React.FC = () => {
       riskProfile: renewal.riskProfile,
       paymentMethod: renewal.paymentMethod
     });
+    setFormErrors({});
     openEditModal(renewal);
   };
 
   const handleSubmit = () => {
+    const validation = validateFormData(renewalSchema, formData);
+    
+    if (!validation.success && 'errors' in validation) {
+      setFormErrors(validation.errors);
+      toast({
+        title: "Validation Error",
+        description: "Please fix the errors in the form.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    setFormErrors({});
     if (modalType === 'add') {
       handleAdd({ ...formData, id: '', name: formData.policyNumber } as RenewalPolicy);
     } else if (modalType === 'edit' && selectedItem) {
@@ -523,6 +541,7 @@ export const PolicyRenewals: React.FC = () => {
             onChange={(value) => setFormData(prev => ({ ...prev, policyNumber: value }))}
             placeholder="TL-2024-0000"
             required
+            error={formErrors.policyNumber}
           />
           <FormField
             label="Customer Name"
@@ -531,6 +550,7 @@ export const PolicyRenewals: React.FC = () => {
             onChange={(value) => setFormData(prev => ({ ...prev, customerName: value }))}
             placeholder="Enter customer name"
             required
+            error={formErrors.customerName}
           />
           <FormField
             label="Current Premium"
@@ -540,6 +560,7 @@ export const PolicyRenewals: React.FC = () => {
             onChange={(value) => setFormData(prev => ({ ...prev, currentPremium: parseFloat(value) || 0 }))}
             placeholder="Enter amount"
             required
+            error={formErrors.currentPremium}
           />
           <FormField
             label="Renewal Premium"
@@ -549,6 +570,7 @@ export const PolicyRenewals: React.FC = () => {
             onChange={(value) => setFormData(prev => ({ ...prev, renewalPremium: parseFloat(value) || 0 }))}
             placeholder="Enter amount"
             required
+            error={formErrors.renewalPremium}
           />
           <FormField
             label="Renewal Date"

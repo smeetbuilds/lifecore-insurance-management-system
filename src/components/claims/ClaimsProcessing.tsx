@@ -53,6 +53,8 @@ import {
   FormField 
 } from '@/components/common/EntityModals';
 import { useEntityModals } from '@/hooks/useEntityModals';
+import { claimSchema, validateFormData } from '@/lib/validationSchemas';
+import { toast } from '@/hooks/use-toast';
 
 interface Claim {
   id: string;
@@ -127,6 +129,7 @@ export const ClaimsProcessing: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [formData, setFormData] = useState<Omit<Claim, 'id'>>(emptyClaim);
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   const {
     items: claims,
@@ -194,6 +197,7 @@ export const ClaimsProcessing: React.FC = () => {
   const handleOpenAdd = () => {
     const newClaimNumber = `CLM-2024-${String(claims.length + 159).padStart(4, '0')}`;
     setFormData({ ...emptyClaim, claimNumber: newClaimNumber });
+    setFormErrors({});
     openAddModal();
   };
 
@@ -210,10 +214,24 @@ export const ClaimsProcessing: React.FC = () => {
       assignedTo: claim.assignedTo,
       priority: claim.priority
     });
+    setFormErrors({});
     openEditModal(claim);
   };
 
   const handleSubmit = () => {
+    const validation = validateFormData(claimSchema, formData);
+    
+    if (!validation.success && 'errors' in validation) {
+      setFormErrors(validation.errors);
+      toast({
+        title: "Validation Error",
+        description: "Please fix the errors in the form.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    setFormErrors({});
     if (modalType === 'add') {
       handleAdd({ ...formData, id: '', name: formData.claimNumber } as Claim & { name: string });
     } else if (modalType === 'edit' && selectedItem) {
@@ -549,6 +567,7 @@ export const ClaimsProcessing: React.FC = () => {
             onChange={(value) => setFormData(prev => ({ ...prev, claimNumber: value }))}
             placeholder="CLM-2024-0000"
             required
+            error={formErrors.claimNumber}
           />
           <FormField
             label="Policy Number"
@@ -557,6 +576,7 @@ export const ClaimsProcessing: React.FC = () => {
             onChange={(value) => setFormData(prev => ({ ...prev, policyNumber: value }))}
             placeholder="TL-2024-0000"
             required
+            error={formErrors.policyNumber}
           />
           <FormField
             label="Claimant Name"
@@ -565,6 +585,7 @@ export const ClaimsProcessing: React.FC = () => {
             onChange={(value) => setFormData(prev => ({ ...prev, claimantName: value }))}
             placeholder="Enter claimant name"
             required
+            error={formErrors.claimantName}
           />
           <FormField
             label="Claim Type"
@@ -573,6 +594,7 @@ export const ClaimsProcessing: React.FC = () => {
             onChange={(value) => setFormData(prev => ({ ...prev, claimType: value }))}
             placeholder="e.g., Death Benefit"
             required
+            error={formErrors.claimType}
           />
           <FormField
             label="Claim Amount"
@@ -582,6 +604,7 @@ export const ClaimsProcessing: React.FC = () => {
             onChange={(value) => setFormData(prev => ({ ...prev, claimAmount: parseFloat(value) || 0 }))}
             placeholder="Enter amount"
             required
+            error={formErrors.claimAmount}
           />
           <FormField
             label="Estimated Settlement"
@@ -590,6 +613,7 @@ export const ClaimsProcessing: React.FC = () => {
             value={formData.estimatedSettlement.toString()}
             onChange={(value) => setFormData(prev => ({ ...prev, estimatedSettlement: parseFloat(value) || 0 }))}
             placeholder="Enter amount"
+            error={formErrors.estimatedSettlement}
           />
           <FormField
             label="Assigned To"
@@ -597,6 +621,8 @@ export const ClaimsProcessing: React.FC = () => {
             value={formData.assignedTo}
             onChange={(value) => setFormData(prev => ({ ...prev, assignedTo: value }))}
             placeholder="Investigator name"
+            required
+            error={formErrors.assignedTo}
           />
           <FormField
             label="Date Submitted"
@@ -605,6 +631,7 @@ export const ClaimsProcessing: React.FC = () => {
             value={formData.dateSubmitted}
             onChange={(value) => setFormData(prev => ({ ...prev, dateSubmitted: value }))}
             required
+            error={formErrors.dateSubmitted}
           />
           <div className="space-y-2">
             <Label htmlFor="status">Status</Label>
