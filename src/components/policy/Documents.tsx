@@ -53,6 +53,8 @@ import {
   FormField 
 } from '@/components/common/EntityModals';
 import { useEntityModals } from '@/hooks/useEntityModals';
+import { documentSchema, validateFormData } from '@/lib/validationSchemas';
+import { toast } from '@/hooks/use-toast';
 
 interface Document {
   id: string;
@@ -128,6 +130,7 @@ export const Documents: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [formData, setFormData] = useState<Omit<Document, 'id'>>(emptyDocument);
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   const {
     items: documents,
@@ -185,6 +188,7 @@ export const Documents: React.FC = () => {
 
   const handleOpenAdd = () => {
     setFormData(emptyDocument);
+    setFormErrors({});
     openAddModal();
   };
 
@@ -199,10 +203,24 @@ export const Documents: React.FC = () => {
       size: doc.size,
       status: doc.status
     });
+    setFormErrors({});
     openEditModal(doc);
   };
 
   const handleSubmit = () => {
+    const validation = validateFormData(documentSchema, formData);
+    
+    if (!validation.success && 'errors' in validation) {
+      setFormErrors(validation.errors);
+      toast({
+        title: "Validation Error",
+        description: "Please fix the errors in the form.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    setFormErrors({});
     if (modalType === 'add') {
       handleAdd({ ...formData, id: '' } as Document);
     } else if (modalType === 'edit' && selectedItem) {

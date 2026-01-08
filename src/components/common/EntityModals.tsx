@@ -85,6 +85,7 @@ interface FormModalProps {
   submitLabel?: string;
   isEditing?: boolean;
   children: React.ReactNode;
+  isSubmitting?: boolean;
 }
 
 export const FormModal: React.FC<FormModalProps> = ({
@@ -95,7 +96,8 @@ export const FormModal: React.FC<FormModalProps> = ({
   onSubmit,
   submitLabel,
   isEditing = false,
-  children
+  children,
+  isSubmitting = false
 }) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="max-w-2xl max-h-[90vh]">
@@ -109,11 +111,11 @@ export const FormModal: React.FC<FormModalProps> = ({
         </div>
       </ScrollArea>
       <DialogFooter className="gap-2 sm:gap-0">
-        <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
           Cancel
         </Button>
-        <Button onClick={onSubmit} className="bg-primary hover:bg-primary-hover">
-          {submitLabel || (isEditing ? 'Save Changes' : 'Add')}
+        <Button onClick={onSubmit} className="bg-primary hover:bg-primary-hover" disabled={isSubmitting}>
+          {isSubmitting ? 'Saving...' : (submitLabel || (isEditing ? 'Save Changes' : 'Add'))}
         </Button>
       </DialogFooter>
     </DialogContent>
@@ -498,6 +500,8 @@ interface FormFieldProps {
   type?: string;
   placeholder?: string;
   required?: boolean;
+  error?: string;
+  disabled?: boolean;
 }
 
 export const FormField: React.FC<FormFieldProps> = ({
@@ -507,10 +511,12 @@ export const FormField: React.FC<FormFieldProps> = ({
   onChange,
   type = 'text',
   placeholder,
-  required = false
+  required = false,
+  error,
+  disabled = false
 }) => (
   <div className="space-y-2">
-    <Label htmlFor={id}>
+    <Label htmlFor={id} className={error ? 'text-destructive' : ''}>
       {label}
       {required && <span className="text-destructive ml-1">*</span>}
     </Label>
@@ -521,20 +527,38 @@ export const FormField: React.FC<FormFieldProps> = ({
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       required={required}
+      disabled={disabled}
+      className={error ? 'border-destructive focus-visible:ring-destructive' : ''}
     />
+    {error && (
+      <p className="text-sm font-medium text-destructive">{error}</p>
+    )}
   </div>
 );
 
-export const FormTextarea: React.FC<Omit<FormFieldProps, 'type'>> = ({
+interface FormTextareaProps {
+  label: string;
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  required?: boolean;
+  error?: string;
+  disabled?: boolean;
+}
+
+export const FormTextarea: React.FC<FormTextareaProps> = ({
   label,
   id,
   value,
   onChange,
   placeholder,
-  required = false
+  required = false,
+  error,
+  disabled = false
 }) => (
   <div className="space-y-2">
-    <Label htmlFor={id}>
+    <Label htmlFor={id} className={error ? 'text-destructive' : ''}>
       {label}
       {required && <span className="text-destructive ml-1">*</span>}
     </Label>
@@ -544,9 +568,70 @@ export const FormTextarea: React.FC<Omit<FormFieldProps, 'type'>> = ({
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       required={required}
+      disabled={disabled}
+      className={error ? 'border-destructive focus-visible:ring-destructive' : ''}
     />
+    {error && (
+      <p className="text-sm font-medium text-destructive">{error}</p>
+    )}
   </div>
 );
+
+// Form Select Component with validation
+interface FormSelectProps {
+  label: string;
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string }[];
+  placeholder?: string;
+  required?: boolean;
+  error?: string;
+  disabled?: boolean;
+}
+
+export const FormSelect: React.FC<FormSelectProps> = ({
+  label,
+  id,
+  value,
+  onChange,
+  options,
+  placeholder = "Select...",
+  required = false,
+  error,
+  disabled = false
+}) => {
+  // Import Select components dynamically to avoid circular deps
+  const SelectWrapper = React.lazy(() => import('@/components/ui/select').then(m => ({ 
+    default: ({ children }: { children: React.ReactNode }) => <>{children}</> 
+  })));
+  
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id} className={error ? 'text-destructive' : ''}>
+        {label}
+        {required && <span className="text-destructive ml-1">*</span>}
+      </Label>
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+        className={`flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+          error ? 'border-destructive focus-visible:ring-destructive' : 'border-input'
+        }`}
+      >
+        <option value="" disabled>{placeholder}</option>
+        {options.map((opt) => (
+          <option key={opt.value} value={opt.value}>{opt.label}</option>
+        ))}
+      </select>
+      {error && (
+        <p className="text-sm font-medium text-destructive">{error}</p>
+      )}
+    </div>
+  );
+};
 
 // Renewal Detail View
 interface RenewalViewProps {

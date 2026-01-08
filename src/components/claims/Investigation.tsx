@@ -53,6 +53,8 @@ import {
   FormField 
 } from '@/components/common/EntityModals';
 import { useEntityModals } from '@/hooks/useEntityModals';
+import { investigationSchema, validateFormData } from '@/lib/validationSchemas';
+import { toast } from '@/hooks/use-toast';
 
 interface InvestigationType {
   id: string;
@@ -123,6 +125,7 @@ export const Investigation: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [formData, setFormData] = useState<Omit<InvestigationType, 'id'>>(emptyInvestigation);
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   const {
     items: investigations,
@@ -186,6 +189,7 @@ export const Investigation: React.FC = () => {
   const handleOpenAdd = () => {
     const newCaseNumber = `INV-2024-${String(investigations.length + 92).padStart(4, '0')}`;
     setFormData({ ...emptyInvestigation, caseNumber: newCaseNumber });
+    setFormErrors({});
     openAddModal();
   };
 
@@ -201,10 +205,24 @@ export const Investigation: React.FC = () => {
       dueDate: inv.dueDate,
       claimAmount: inv.claimAmount
     });
+    setFormErrors({});
     openEditModal(inv);
   };
 
   const handleSubmit = () => {
+    const validation = validateFormData(investigationSchema, formData);
+    
+    if (!validation.success && 'errors' in validation) {
+      setFormErrors(validation.errors);
+      toast({
+        title: "Validation Error",
+        description: "Please fix the errors in the form.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    setFormErrors({});
     if (modalType === 'add') {
       handleAdd({ ...formData, id: '', name: formData.caseNumber } as InvestigationType);
     } else if (modalType === 'edit' && selectedItem) {

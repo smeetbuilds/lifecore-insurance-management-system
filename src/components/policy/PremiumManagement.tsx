@@ -53,6 +53,8 @@ import {
   FormField 
 } from '@/components/common/EntityModals';
 import { useEntityModals } from '@/hooks/useEntityModals';
+import { premiumSchema, validateFormData } from '@/lib/validationSchemas';
+import { toast } from '@/hooks/use-toast';
 
 interface Premium {
   id: string;
@@ -122,6 +124,7 @@ export const PremiumManagement: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [formData, setFormData] = useState<Omit<Premium, 'id'>>(emptyPremium);
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   const {
     items: premiums,
@@ -171,6 +174,7 @@ export const PremiumManagement: React.FC = () => {
 
   const handleOpenAdd = () => {
     setFormData(emptyPremium);
+    setFormErrors({});
     openAddModal();
   };
 
@@ -184,10 +188,24 @@ export const PremiumManagement: React.FC = () => {
       paymentMethod: premium.paymentMethod,
       lastPayment: premium.lastPayment
     });
+    setFormErrors({});
     openEditModal(premium);
   };
 
   const handleSubmit = () => {
+    const validation = validateFormData(premiumSchema, formData);
+    
+    if (!validation.success && 'errors' in validation) {
+      setFormErrors(validation.errors);
+      toast({
+        title: "Validation Error",
+        description: "Please fix the errors in the form.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    setFormErrors({});
     if (modalType === 'add') {
       handleAdd({ ...formData, id: '', name: formData.policyNumber } as Premium & { name: string });
     } else if (modalType === 'edit' && selectedItem) {
