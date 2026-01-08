@@ -180,9 +180,7 @@ export function AppSidebar() {
       
       {/* Footer */}
       <div className="p-4 border-t border-sidebar-border/20 mt-auto">
-        {!collapsed && <div className="text-xs text-sidebar-foreground/50 text-center">
-            v2.1.0 • Indian Edition
-          </div>}
+        {!collapsed && <div className="text-xs text-sidebar-foreground/50 text-center">v2.1.0 • Global Edition</div>}
       </div>
     </Sidebar>;
 }
