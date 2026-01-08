@@ -1,8 +1,18 @@
+/**
+ * InsureVisor CRM - Life Insurance Software System
+ * Created and Designed by Aahav Labs
+ * Website: https://aahavlabs.in
+ * Indian Version: https://insurevisor-crm.aahavlabs.in/
+ * 
+ * © 2024 Aahav Labs. All rights reserved.
+ */
+
 import React from 'react';
 import { Outlet } from 'react-router-dom';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from './AppSidebar';
 import { DashboardHeader } from './DashboardHeader';
+import { Footer } from './Footer';
 
 export const DashboardLayout: React.FC = () => {
   return (
@@ -16,6 +26,7 @@ export const DashboardLayout: React.FC = () => {
               <Outlet />
             </div>
           </main>
+          <Footer />
         </div>
       </div>
     </SidebarProvider>
