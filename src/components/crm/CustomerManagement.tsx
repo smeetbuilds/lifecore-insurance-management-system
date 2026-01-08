@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Users, 
   Plus, 
@@ -9,7 +9,6 @@ import {
   Edit,
   Phone,
   Mail,
-  Calendar,
   MapPin,
   TrendingUp,
   FileText,
@@ -19,7 +18,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Label } from '@/components/ui/label';
 import {
   Table,
@@ -52,6 +51,9 @@ import {
   FormField 
 } from '@/components/common/EntityModals';
 import { useEntityModals } from '@/hooks/useEntityModals';
+import { useFormValidation } from '@/hooks/useFormValidation';
+import { customerSchema, type CustomerFormData } from '@/lib/validationSchemas';
+import { toast } from '@/hooks/use-toast';
 
 interface Customer {
   id: string;
@@ -146,6 +148,15 @@ export const CustomerManagement: React.FC = () => {
     handleDelete
   } = useEntityModals<Customer>('Customer', initialCustomers);
 
+  const { errors, validateField, validateForm, clearErrors } = useFormValidation<CustomerFormData>(customerSchema);
+
+  // Clear errors when modal closes
+  useEffect(() => {
+    if (!modalType) {
+      clearErrors();
+    }
+  }, [modalType, clearErrors]);
+
   const getSegmentBadge = (segment: string) => {
     const variants = {
       premium: 'bg-primary/10 text-primary border-primary/20',
@@ -173,6 +184,7 @@ export const CustomerManagement: React.FC = () => {
 
   const handleOpenAdd = () => {
     setFormData(emptyCustomer);
+    clearErrors();
     openAddModal();
   };
 
@@ -190,10 +202,38 @@ export const CustomerManagement: React.FC = () => {
       lastContact: customer.lastContact,
       status: customer.status
     });
+    clearErrors();
     openEditModal(customer);
   };
 
+  const handleFieldChange = (field: keyof CustomerFormData, value: string | number) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    // Real-time validation
+    validateField(field, value);
+  };
+
   const handleSubmit = () => {
+    const validationData: CustomerFormData = {
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      location: formData.location,
+      segment: formData.segment,
+      status: formData.status,
+      totalPolicies: formData.totalPolicies,
+      totalPremium: formData.totalPremium,
+      lifetimeValue: formData.lifetimeValue,
+    };
+
+    if (!validateForm(validationData)) {
+      toast({
+        title: "Validation Error",
+        description: "Please fix the errors in the form before submitting.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (modalType === 'add') {
       handleAdd({ ...formData, id: '' } as Customer);
     } else if (modalType === 'edit' && selectedItem) {
@@ -206,8 +246,8 @@ export const CustomerManagement: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-h1 text-foreground">Customer Management</h1>
-          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
+          <h1 className="text-xl sm:text-2xl lg:text-h1 font-bold text-foreground">Customer Management</h1>
+          <p className="text-muted-foreground mt-1 text-xs sm:text-sm lg:text-base">
             Manage customer relationships, segments, and engagement analytics
           </p>
         </div>
@@ -221,52 +261,52 @@ export const CustomerManagement: React.FC = () => {
       </div>
 
       {/* Customer Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 lg:gap-4">
         <Card>
-          <CardContent className="stat-card">
+          <CardContent className="p-3 sm:p-4 lg:p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Total Customers</p>
-                <p className="stat-card-value">{customers.length.toLocaleString()}</p>
+                <p className="text-lg sm:text-xl lg:text-2xl font-bold">{customers.length.toLocaleString()}</p>
               </div>
-              <Users className="stat-card-icon text-primary hidden sm:block" />
+              <Users className="w-6 h-6 sm:w-8 sm:h-8 text-primary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="stat-card">
+          <CardContent className="p-3 sm:p-4 lg:p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Premium Segment</p>
-                <p className="stat-card-value text-primary">
+                <p className="text-lg sm:text-xl lg:text-2xl font-bold text-primary">
                   {customers.filter(c => c.segment === 'premium').length}
                 </p>
               </div>
-              <TrendingUp className="stat-card-icon text-primary hidden sm:block" />
+              <TrendingUp className="w-6 h-6 sm:w-8 sm:h-8 text-primary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="stat-card">
+          <CardContent className="p-3 sm:p-4 lg:p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Avg Lifetime</p>
-                <p className="stat-card-value text-success">$125K</p>
+                <p className="text-lg sm:text-xl lg:text-2xl font-bold text-success">$125K</p>
               </div>
-              <TrendingUp className="stat-card-icon text-success hidden sm:block" />
+              <TrendingUp className="w-6 h-6 sm:w-8 sm:h-8 text-success hidden sm:block" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="stat-card">
+          <CardContent className="p-3 sm:p-4 lg:p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Prospects</p>
-                <p className="stat-card-value text-secondary">
+                <p className="text-lg sm:text-xl lg:text-2xl font-bold text-secondary">
                   {customers.filter(c => c.status === 'prospect').length}
                 </p>
               </div>
-              <Users className="stat-card-icon text-secondary hidden sm:block" />
+              <Users className="w-6 h-6 sm:w-8 sm:h-8 text-secondary hidden sm:block" />
             </div>
           </CardContent>
         </Card>
@@ -313,11 +353,11 @@ export const CustomerManagement: React.FC = () => {
           {/* Mobile Card View */}
           <div className="block lg:hidden space-y-3">
             {filteredCustomers.map((customer) => (
-              <Card key={customer.id} className="p-4">
+              <Card key={customer.id} className="p-3 sm:p-4">
                 <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center space-x-3">
-                    <Avatar className="w-10 h-10">
-                      <AvatarFallback className="bg-primary/10 text-primary text-sm">
+                  <div className="flex items-center space-x-2 sm:space-x-3">
+                    <Avatar className="w-8 h-8 sm:w-10 sm:h-10">
+                      <AvatarFallback className="bg-primary/10 text-primary text-xs sm:text-sm">
                         {customer.name.split(' ').map(n => n[0]).join('')}
                       </AvatarFallback>
                     </Avatar>
@@ -380,7 +420,7 @@ export const CustomerManagement: React.FC = () => {
           </div>
 
           {/* Desktop Table View */}
-          <div className="hidden lg:block table-responsive rounded-md border">
+          <div className="hidden lg:block overflow-x-auto rounded-md border">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -494,31 +534,34 @@ export const CustomerManagement: React.FC = () => {
         onSubmit={handleSubmit}
         isEditing={modalType === 'edit'}
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <FormField
             label="Full Name"
             id="name"
             value={formData.name}
-            onChange={(value) => setFormData(prev => ({ ...prev, name: value }))}
+            onChange={(value) => handleFieldChange('name', value)}
             placeholder="Enter full name"
             required
+            error={errors.name}
           />
           <FormField
             label="Email"
             id="email"
             type="email"
             value={formData.email}
-            onChange={(value) => setFormData(prev => ({ ...prev, email: value }))}
+            onChange={(value) => handleFieldChange('email', value)}
             placeholder="Enter email address"
             required
+            error={errors.email}
           />
           <FormField
             label="Phone"
             id="phone"
             value={formData.phone}
-            onChange={(value) => setFormData(prev => ({ ...prev, phone: value }))}
+            onChange={(value) => handleFieldChange('phone', value)}
             placeholder="+1 (555) 000-0000"
             required
+            error={errors.phone}
           />
           <FormField
             label="Date of Birth"
@@ -532,19 +575,23 @@ export const CustomerManagement: React.FC = () => {
             label="Location"
             id="location"
             value={formData.location}
-            onChange={(value) => setFormData(prev => ({ ...prev, location: value }))}
+            onChange={(value) => handleFieldChange('location', value)}
             placeholder="City, State"
             required
+            error={errors.location}
           />
           <div className="space-y-2">
-            <Label htmlFor="segment">Segment</Label>
+            <Label htmlFor="segment" className={errors.segment ? 'text-destructive' : ''}>
+              Segment <span className="text-destructive">*</span>
+            </Label>
             <Select 
               value={formData.segment} 
-              onValueChange={(value: 'premium' | 'standard' | 'basic') => 
-                setFormData(prev => ({ ...prev, segment: value }))
-              }
+              onValueChange={(value: 'premium' | 'standard' | 'basic') => {
+                setFormData(prev => ({ ...prev, segment: value }));
+                validateField('segment', value);
+              }}
             >
-              <SelectTrigger>
+              <SelectTrigger className={errors.segment ? 'border-destructive' : ''}>
                 <SelectValue placeholder="Select segment" />
               </SelectTrigger>
               <SelectContent>
@@ -553,16 +600,20 @@ export const CustomerManagement: React.FC = () => {
                 <SelectItem value="basic">Basic</SelectItem>
               </SelectContent>
             </Select>
+            {errors.segment && <p className="text-sm font-medium text-destructive">{errors.segment}</p>}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="status">Status</Label>
+            <Label htmlFor="status" className={errors.status ? 'text-destructive' : ''}>
+              Status <span className="text-destructive">*</span>
+            </Label>
             <Select 
               value={formData.status} 
-              onValueChange={(value: 'active' | 'inactive' | 'prospect') => 
-                setFormData(prev => ({ ...prev, status: value }))
-              }
+              onValueChange={(value: 'active' | 'inactive' | 'prospect') => {
+                setFormData(prev => ({ ...prev, status: value }));
+                validateField('status', value);
+              }}
             >
-              <SelectTrigger>
+              <SelectTrigger className={errors.status ? 'border-destructive' : ''}>
                 <SelectValue placeholder="Select status" />
               </SelectTrigger>
               <SelectContent>
@@ -571,6 +622,7 @@ export const CustomerManagement: React.FC = () => {
                 <SelectItem value="prospect">Prospect</SelectItem>
               </SelectContent>
             </Select>
+            {errors.status && <p className="text-sm font-medium text-destructive">{errors.status}</p>}
           </div>
         </div>
       </FormModal>
