@@ -13,6 +13,7 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from './AppSidebar';
 import { DashboardHeader } from './DashboardHeader';
 import { Footer } from './Footer';
+import { QuickActions } from '@/components/crm/QuickActions';
 
 export const DashboardLayout: React.FC = () => {
   return (
@@ -28,6 +29,7 @@ export const DashboardLayout: React.FC = () => {
           </main>
           <Footer />
         </div>
+        <QuickActions />
       </div>
     </SidebarProvider>
   );
