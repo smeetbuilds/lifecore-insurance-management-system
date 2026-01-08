@@ -1,3 +1,12 @@
+/**
+ * InsureVisor CRM - Life Insurance Software System
+ * Created and Designed by Aahav Labs
+ * Website: https://aahavlabs.in
+ * Indian Version: https://insurevisor-crm.aahavlabs.in/
+ * 
+ * © 2024 Aahav Labs. All rights reserved.
+ */
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
