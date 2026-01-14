@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   Settings as SettingsIcon, 
   User,
@@ -11,7 +11,8 @@ import {
   Mail,
   Smartphone,
   Building,
-  Users
+  Users,
+  ChevronLeft
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -19,17 +20,48 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
+import { ProfileSettings } from './ProfileSettings';
 
 const settingsCategories = [
-  { icon: User, title: 'Profile Settings', description: 'Manage your personal information', color: 'text-primary' },
-  { icon: Bell, title: 'Notifications', description: 'Configure email and push notifications', color: 'text-warning' },
-  { icon: Shield, title: 'Security', description: 'Password, 2FA, and security preferences', color: 'text-success' },
-  { icon: Palette, title: 'Appearance', description: 'Theme, colors, and display settings', color: 'text-secondary' },
-  { icon: Database, title: 'Integrations', description: 'Third-party services and APIs', color: 'text-primary' },
-  { icon: Building, title: 'Organization', description: 'Company settings and branding', color: 'text-warning' },
+  { id: 'profile', icon: User, title: 'Profile Settings', description: 'Manage your personal information', color: 'text-primary' },
+  { id: 'notifications', icon: Bell, title: 'Notifications', description: 'Configure email and push notifications', color: 'text-warning' },
+  { id: 'security', icon: Shield, title: 'Security', description: 'Password, 2FA, and security preferences', color: 'text-success' },
+  { id: 'appearance', icon: Palette, title: 'Appearance', description: 'Theme, colors, and display settings', color: 'text-secondary' },
+  { id: 'integrations', icon: Database, title: 'Integrations', description: 'Third-party services and APIs', color: 'text-primary' },
+  { id: 'organization', icon: Building, title: 'Organization', description: 'Company settings and branding', color: 'text-warning' },
 ];
 
 export const Settings: React.FC = () => {
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+
+  const renderSection = () => {
+    switch (activeSection) {
+      case 'profile':
+        return <ProfileSettings onClose={() => setActiveSection(null)} />;
+      default:
+        return null;
+    }
+  };
+
+  if (activeSection) {
+    return (
+      <div className="space-y-4 sm:space-y-6">
+        <div className="flex items-center gap-2">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            onClick={() => setActiveSection(null)}
+            className="gap-1"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Back to Settings
+          </Button>
+        </div>
+        {renderSection()}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
@@ -53,7 +85,7 @@ export const Settings: React.FC = () => {
           </CardHeader>
           <CardContent className="space-y-4 sm:space-y-6">
             {settingsCategories.map((category, index) => (
-              <div key={category.title} className="space-y-3 sm:space-y-4">
+              <div key={category.id} className="space-y-3 sm:space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div className="flex items-center space-x-3">
                     <div className="w-9 h-9 sm:w-10 sm:h-10 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
@@ -64,7 +96,14 @@ export const Settings: React.FC = () => {
                       <p className="text-xs sm:text-sm text-muted-foreground truncate">{category.description}</p>
                     </div>
                   </div>
-                  <Button variant="outline" size="sm" className="w-full sm:w-auto">Configure</Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="w-full sm:w-auto"
+                    onClick={() => setActiveSection(category.id)}
+                  >
+                    Configure
+                  </Button>
                 </div>
                 {index < settingsCategories.length - 1 && <Separator />}
               </div>
