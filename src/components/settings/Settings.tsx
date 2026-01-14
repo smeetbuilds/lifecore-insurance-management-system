@@ -21,6 +21,8 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { ProfileSettings } from './ProfileSettings';
+import { SecuritySettings } from './SecuritySettings';
+import { NotificationSettings } from './NotificationSettings';
 
 const settingsCategories = [
   { id: 'profile', icon: User, title: 'Profile Settings', description: 'Manage your personal information', color: 'text-primary' },
@@ -38,6 +40,10 @@ export const Settings: React.FC = () => {
     switch (activeSection) {
       case 'profile':
         return <ProfileSettings onClose={() => setActiveSection(null)} />;
+      case 'security':
+        return <SecuritySettings onClose={() => setActiveSection(null)} />;
+      case 'notifications':
+        return <NotificationSettings onClose={() => setActiveSection(null)} />;
       default:
         return null;
     }
