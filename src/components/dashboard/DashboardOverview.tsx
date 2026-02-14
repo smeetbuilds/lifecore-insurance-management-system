@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   DollarSign, 
   FileText, 
@@ -7,15 +7,82 @@ import {
   TrendingUp, 
   AlertTriangle,
   CheckCircle,
-  Clock
+  Clock,
+  ArrowUpRight,
+  ArrowDownRight,
+  Activity,
+  Target,
+  Briefcase,
+  Calendar,
+  BarChart3,
+  PieChart
 } from 'lucide-react';
 import { MetricCard } from './MetricCard';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
+import {
+  AreaChart,
+  Area,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart as RePieChart,
+  Pie,
+  Cell
+} from 'recharts';
+
+const revenueData = [
+  { month: 'Jan', premium: 1800000, claims: 620000 },
+  { month: 'Feb', premium: 1950000, claims: 580000 },
+  { month: 'Mar', premium: 2100000, claims: 710000 },
+  { month: 'Apr', premium: 2050000, claims: 650000 },
+  { month: 'May', premium: 2200000, claims: 690000 },
+  { month: 'Jun', premium: 2300000, claims: 720000 },
+  { month: 'Jul', premium: 2450000, claims: 680000 },
+];
+
+const policyDistribution = [
+  { name: 'Term Life', value: 4850, color: 'hsl(213, 68%, 29%)' },
+  { name: 'Whole Life', value: 3200, color: 'hsl(34, 100%, 55%)' },
+  { name: 'Universal', value: 2100, color: 'hsl(142, 71%, 45%)' },
+  { name: 'Endowment', value: 1500, color: 'hsl(0, 84%, 60%)' },
+  { name: 'Other', value: 1197, color: 'hsl(218, 41%, 70%)' },
+];
+
+const claimsPipeline = [
+  { stage: 'Filed', count: 89, color: 'bg-primary/20 text-primary' },
+  { stage: 'Under Review', count: 67, color: 'bg-warning/20 text-warning' },
+  { stage: 'Investigation', count: 34, color: 'bg-secondary/20 text-secondary' },
+  { stage: 'Approved', count: 45, color: 'bg-success/20 text-success' },
+  { stage: 'Settled', count: 12, color: 'bg-muted text-muted-foreground' },
+];
+
+const upcomingTasks = [
+  { id: 1, title: 'Policy Renewal - Maria Garcia', due: 'Today', priority: 'urgent', type: 'renewal' },
+  { id: 2, title: 'Claim Review - CLM-2024-089', due: 'Tomorrow', priority: 'high', type: 'claim' },
+  { id: 3, title: 'Underwriting Assessment - App #4521', due: 'Jul 18', priority: 'medium', type: 'underwriting' },
+  { id: 4, title: 'Customer Follow-up - Robert Wilson', due: 'Jul 19', priority: 'low', type: 'follow-up' },
+  { id: 5, title: 'Premium Collection - Batch 47', due: 'Jul 20', priority: 'medium', type: 'payment' },
+];
+
+const topAgents = [
+  { name: 'Sarah Johnson', policies: 187, premium: '$412K', avatar: 'SJ' },
+  { name: 'Mike Chen', policies: 156, premium: '$378K', avatar: 'MC' },
+  { name: 'Lisa Rodriguez', policies: 143, premium: '$345K', avatar: 'LR' },
+  { name: 'David Park', policies: 128, premium: '$298K', avatar: 'DP' },
+];
 
 export const DashboardOverview: React.FC = () => {
+  const [chartPeriod, setChartPeriod] = useState('7d');
+
   const metrics = [
     {
       title: 'Total Policies Active',
@@ -52,50 +119,20 @@ export const DashboardOverview: React.FC = () => {
   ];
 
   const recentActivities = [
-    {
-      id: 1,
-      type: 'policy',
-      title: 'New Policy Issued',
-      description: 'Term Life - John Smith - $500K',
-      time: '2 hours ago',
-      status: 'success'
-    },
-    {
-      id: 2,
-      type: 'claim',
-      title: 'Claim Investigation',
-      description: 'Auto Accident - Policy #TL-2024-0156',
-      time: '4 hours ago',
-      status: 'warning'
-    },
-    {
-      id: 3,
-      type: 'payment',
-      title: 'Premium Payment Received',
-      description: 'Monthly premium - $2,847.50',
-      time: '6 hours ago',
-      status: 'success'
-    },
-    {
-      id: 4,
-      type: 'underwriting',
-      title: 'Medical Review Required',
-      description: 'Whole Life Application - Sarah Johnson',
-      time: '8 hours ago',
-      status: 'pending'
-    }
+    { id: 1, type: 'policy', title: 'New Policy Issued', description: 'Term Life - John Smith - $500K', time: '2 hours ago', status: 'success' },
+    { id: 2, type: 'claim', title: 'Claim Investigation', description: 'Auto Accident - Policy #TL-2024-0156', time: '4 hours ago', status: 'warning' },
+    { id: 3, type: 'payment', title: 'Premium Payment Received', description: 'Monthly premium - $2,847.50', time: '6 hours ago', status: 'success' },
+    { id: 4, type: 'underwriting', title: 'Medical Review Required', description: 'Whole Life Application - Sarah Johnson', time: '8 hours ago', status: 'pending' },
+    { id: 5, type: 'renewal', title: 'Policy Renewed', description: 'UL-2023-0234 - Robert Wilson', time: '10 hours ago', status: 'success' },
+    { id: 6, type: 'customer', title: 'New Customer Registered', description: 'Emily Rodriguez - Premium Segment', time: '12 hours ago', status: 'success' },
   ];
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'success':
-        return <CheckCircle className="w-4 h-4 text-success" />;
-      case 'warning':
-        return <AlertTriangle className="w-4 h-4 text-warning" />;
-      case 'pending':
-        return <Clock className="w-4 h-4 text-muted-foreground" />;
-      default:
-        return <CheckCircle className="w-4 h-4 text-muted-foreground" />;
+      case 'success': return <CheckCircle className="w-4 h-4 text-success" />;
+      case 'warning': return <AlertTriangle className="w-4 h-4 text-warning" />;
+      case 'pending': return <Clock className="w-4 h-4 text-muted-foreground" />;
+      default: return <CheckCircle className="w-4 h-4 text-muted-foreground" />;
     }
   };
 
@@ -105,8 +142,16 @@ export const DashboardOverview: React.FC = () => {
       warning: 'bg-warning/10 text-warning border-warning/20',
       pending: 'bg-muted text-muted-foreground border-border'
     };
-    
     return variants[status as keyof typeof variants] || variants.pending;
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'urgent': return 'bg-destructive/10 text-destructive border-destructive/20';
+      case 'high': return 'bg-warning/10 text-warning border-warning/20';
+      case 'medium': return 'bg-primary/10 text-primary border-primary/20';
+      default: return 'bg-muted text-muted-foreground border-border';
+    }
   };
 
   return (
@@ -122,9 +167,10 @@ export const DashboardOverview: React.FC = () => {
         <div className="flex items-center gap-2 flex-wrap">
           <Badge 
             variant="outline" 
-            className="bg-card/50 backdrop-blur-sm border-primary/20 text-primary"
+            className="bg-success/10 text-success border-success/20 animate-pulse"
           >
-            Live Data
+            <Activity className="w-3 h-3 mr-1" />
+            Live
           </Badge>
           <Badge variant="secondary" className="text-xs">
             Updated: {new Date().toLocaleTimeString()}
@@ -143,6 +189,248 @@ export const DashboardOverview: React.FC = () => {
         ))}
       </div>
 
+      {/* Revenue Chart + Claims Pipeline */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-responsive">
+        <Card className="xl:col-span-2 card-enhanced">
+          <CardHeader className="pb-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-3">
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <BarChart3 className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <span className="text-responsive-lg">Revenue vs Claims</span>
+                  <p className="text-sm text-muted-foreground font-normal mt-0.5">Premium income & claim payouts</p>
+                </div>
+              </CardTitle>
+              <div className="flex gap-1">
+                {['7d', '30d', '90d', '1y'].map(period => (
+                  <Button
+                    key={period}
+                    variant={chartPeriod === period ? 'default' : 'ghost'}
+                    size="sm"
+                    className="text-xs h-7 px-2"
+                    onClick={() => setChartPeriod(period)}
+                  >
+                    {period}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="chart-container">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={revenueData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="premiumGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="hsl(213, 68%, 29%)" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="hsl(213, 68%, 29%)" stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="claimsGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="hsl(0, 84%, 60%)" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="hsl(0, 84%, 60%)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                  <XAxis dataKey="month" className="text-xs" tick={{ fill: 'hsl(213, 20%, 45%)' }} />
+                  <YAxis className="text-xs" tick={{ fill: 'hsl(213, 20%, 45%)' }} tickFormatter={(v) => `$${(v / 1000000).toFixed(1)}M`} />
+                  <Tooltip 
+                    contentStyle={{ 
+                      backgroundColor: 'hsl(var(--card))', 
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px',
+                      fontSize: '12px'
+                    }}
+                    formatter={(value: number) => [`$${(value / 1000).toFixed(0)}K`]}
+                  />
+                  <Area type="monotone" dataKey="premium" stroke="hsl(213, 68%, 29%)" fill="url(#premiumGrad)" strokeWidth={2} name="Premium" />
+                  <Area type="monotone" dataKey="claims" stroke="hsl(0, 84%, 60%)" fill="url(#claimsGrad)" strokeWidth={2} name="Claims" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="flex items-center justify-center gap-6 mt-2 text-xs text-muted-foreground">
+              <div className="flex items-center gap-1.5">
+                <div className="w-3 h-1 rounded-full bg-primary" />
+                Premium Income
+              </div>
+              <div className="flex items-center gap-1.5">
+                <div className="w-3 h-1 rounded-full bg-destructive" />
+                Claims Paid
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Policy Distribution Pie */}
+        <Card className="card-enhanced">
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-3">
+              <div className="p-2 bg-secondary/10 rounded-lg">
+                <PieChart className="w-5 h-5 text-secondary" />
+              </div>
+              <div>
+                <span className="text-responsive-lg">Policy Mix</span>
+                <p className="text-sm text-muted-foreground font-normal mt-0.5">By product type</p>
+              </div>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[180px] sm:h-[200px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <RePieChart>
+                  <Pie
+                    data={policyDistribution}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={50}
+                    outerRadius={80}
+                    paddingAngle={3}
+                    dataKey="value"
+                  >
+                    {policyDistribution.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip 
+                    contentStyle={{ 
+                      backgroundColor: 'hsl(var(--card))', 
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px',
+                      fontSize: '12px'
+                    }}
+                  />
+                </RePieChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="grid grid-cols-2 gap-2 mt-2">
+              {policyDistribution.map((item) => (
+                <div key={item.name} className="flex items-center gap-2 text-xs">
+                  <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }} />
+                  <span className="text-muted-foreground truncate">{item.name}</span>
+                  <span className="font-semibold ml-auto">{item.value.toLocaleString()}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Claims Pipeline + Upcoming Tasks + Top Agents */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-responsive">
+        {/* Claims Pipeline */}
+        <Card className="card-enhanced">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-3">
+              <div className="p-2 bg-warning/10 rounded-lg">
+                <Shield className="w-5 h-5 text-warning" />
+              </div>
+              <div>
+                <span className="text-base sm:text-lg">Claims Pipeline</span>
+                <p className="text-xs text-muted-foreground font-normal mt-0.5">Current status breakdown</p>
+              </div>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {claimsPipeline.map((stage, index) => (
+              <div key={stage.stage} className="flex items-center gap-3 group animate-fade-in" style={{ animationDelay: `${index * 80}ms` }}>
+                <div className={cn('w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-transform group-hover:scale-110', stage.color)}>
+                  {stage.count}
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-sm font-medium">{stage.stage}</span>
+                    <span className="text-xs text-muted-foreground">{Math.round((stage.count / 247) * 100)}%</span>
+                  </div>
+                  <Progress value={(stage.count / 247) * 100} className="h-1.5" />
+                </div>
+              </div>
+            ))}
+            <div className="pt-2 border-t">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">Total Claims</span>
+                <span className="font-bold">247</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Upcoming Tasks */}
+        <Card className="card-enhanced">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-3">
+              <div className="p-2 bg-primary/10 rounded-lg">
+                <Calendar className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <span className="text-base sm:text-lg">Upcoming Tasks</span>
+                <p className="text-xs text-muted-foreground font-normal mt-0.5">Action items for your team</p>
+              </div>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {upcomingTasks.map((task, index) => (
+              <div 
+                key={task.id}
+                className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-all cursor-pointer group animate-fade-in"
+                style={{ animationDelay: `${index * 60}ms` }}
+              >
+                <div className="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0 group-hover:scale-150 transition-transform" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate group-hover:text-primary transition-colors">{task.title}</p>
+                  <p className="text-xs text-muted-foreground">Due: {task.due}</p>
+                </div>
+                <Badge variant="outline" className={cn('text-[10px] flex-shrink-0', getPriorityColor(task.priority))}>
+                  {task.priority}
+                </Badge>
+              </div>
+            ))}
+            <Button variant="ghost" size="sm" className="w-full mt-2 text-xs text-primary">
+              View All Tasks
+              <ArrowUpRight className="w-3 h-3 ml-1" />
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Top Performing Agents */}
+        <Card className="card-enhanced">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-3">
+              <div className="p-2 bg-success/10 rounded-lg">
+                <Target className="w-5 h-5 text-success" />
+              </div>
+              <div>
+                <span className="text-base sm:text-lg">Top Agents</span>
+                <p className="text-xs text-muted-foreground font-normal mt-0.5">This month's leaders</p>
+              </div>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {topAgents.map((agent, index) => (
+              <div key={agent.name} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/30 transition-colors animate-fade-in" style={{ animationDelay: `${index * 80}ms` }}>
+                <div className="relative">
+                  <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
+                    {agent.avatar}
+                  </div>
+                  <div className={cn(
+                    'absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold',
+                    index === 0 ? 'bg-secondary text-secondary-foreground' : 'bg-muted text-muted-foreground'
+                  )}>
+                    {index + 1}
+                  </div>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">{agent.name}</p>
+                  <p className="text-xs text-muted-foreground">{agent.policies} policies</p>
+                </div>
+                <span className="text-sm font-bold text-success">{agent.premium}</span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Performance Indicators + Recent Activities */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-responsive">
         {/* Performance Indicators */}
         <Card className="xl:col-span-2 card-enhanced">
@@ -164,20 +452,26 @@ export const DashboardOverview: React.FC = () => {
               { label: 'Claims Processing Efficiency', value: 87, target: 85, color: 'success' },
               { label: 'Policy Renewal Rate', value: 92, target: 90, color: 'success' },
               { label: 'Customer Satisfaction', value: 94, target: 88, color: 'success' },
-              { label: 'Underwriting Turnaround', value: 76, target: 80, color: 'warning' }
+              { label: 'Underwriting Turnaround', value: 76, target: 80, color: 'warning' },
+              { label: 'First Contact Resolution', value: 88, target: 85, color: 'success' },
             ].map((metric, index) => (
               <div key={index} className="space-y-3 group">
                 <div className="flex justify-between items-center">
                   <span className="font-medium text-responsive-md">{metric.label}</span>
-                  <div className="text-right">
+                  <div className="text-right flex items-center gap-2">
                     <span className={cn(
-                      'font-bold',
+                      'font-bold text-sm',
                       metric.value >= metric.target ? 'text-success' : 'text-warning'
                     )}>
                       {metric.value}%
                     </span>
-                    <span className="text-muted-foreground text-sm ml-2">
-                      (Target: {metric.target}%)
+                    {metric.value >= metric.target ? (
+                      <ArrowUpRight className="w-3.5 h-3.5 text-success" />
+                    ) : (
+                      <ArrowDownRight className="w-3.5 h-3.5 text-warning" />
+                    )}
+                    <span className="text-muted-foreground text-xs">
+                      Target: {metric.target}%
                     </span>
                   </div>
                 </div>
@@ -211,30 +505,30 @@ export const DashboardOverview: React.FC = () => {
               </div>
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3">
             {recentActivities.map((activity, index) => (
               <div 
                 key={activity.id} 
-                className="flex items-start gap-3 p-3 rounded-xl hover:bg-muted/30 transition-all duration-200 cursor-pointer group animate-fade-in"
-                style={{ animationDelay: `${index * 100}ms` }}
+                className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-muted/30 transition-all duration-200 cursor-pointer group animate-fade-in"
+                style={{ animationDelay: `${index * 80}ms` }}
               >
-                <div className="mt-1 p-2 rounded-lg bg-card border group-hover:scale-110 transition-transform">
+                <div className="mt-0.5 p-1.5 rounded-lg bg-card border group-hover:scale-110 transition-transform">
                   {getStatusIcon(activity.status)}
                 </div>
-                <div className="flex-1 min-w-0 space-y-1">
+                <div className="flex-1 min-w-0 space-y-0.5">
                   <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
                     {activity.title}
                   </p>
-                  <p className="text-sm text-muted-foreground line-clamp-2">
+                  <p className="text-xs text-muted-foreground line-clamp-1">
                     {activity.description}
                   </p>
                   <div className="flex items-center justify-between">
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-[10px] text-muted-foreground">
                       {activity.time}
                     </p>
                     <Badge 
                       variant="outline" 
-                      className={cn('text-xs', getStatusBadge(activity.status))}
+                      className={cn('text-[10px] py-0', getStatusBadge(activity.status))}
                     >
                       {activity.status}
                     </Badge>
@@ -242,6 +536,10 @@ export const DashboardOverview: React.FC = () => {
                 </div>
               </div>
             ))}
+            <Button variant="ghost" size="sm" className="w-full mt-1 text-xs text-primary">
+              View All Activity
+              <ArrowUpRight className="w-3 h-3 ml-1" />
+            </Button>
           </CardContent>
         </Card>
       </div>

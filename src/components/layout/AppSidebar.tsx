@@ -7,10 +7,12 @@
  * © 2024 Aahav Labs. All rights reserved.
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { FileText, Users, Shield, DollarSign, BarChart3, Settings, Home, ClipboardList, Calculator, UserCheck, TrendingUp, ExternalLink } from 'lucide-react';
+import { FileText, Users, Shield, BarChart3, Settings, Home, Calculator, ChevronDown, ExternalLink } from 'lucide-react';
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
+import { cn } from '@/lib/utils';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 const navigationItems = [{
   title: 'Dashboard',
@@ -22,82 +24,53 @@ const navigationItems = [{
   url: '/policy-admin',
   icon: FileText,
   group: 'Core Modules',
-  subItems: [{
-    title: 'Policy Lifecycle',
-    url: '/policy-admin/lifecycle'
-  }, {
-    title: 'Premium Management',
-    url: '/policy-admin/premium'
-  }, {
-    title: 'Underwriting',
-    url: '/policy-admin/underwriting'
-  }, {
-    title: 'Documents',
-    url: '/policy-admin/documents'
-  }]
+  subItems: [
+    { title: 'Policy Lifecycle', url: '/policy-admin/lifecycle' },
+    { title: 'Premium Management', url: '/policy-admin/premium' },
+    { title: 'Underwriting', url: '/policy-admin/underwriting' },
+    { title: 'Documents', url: '/policy-admin/documents' }
+  ]
 }, {
   title: 'Claims',
   url: '/claims',
   icon: Shield,
   group: 'Core Modules',
-  subItems: [{
-    title: 'Claims Processing',
-    url: '/claims/processing'
-  }, {
-    title: 'Investigation',
-    url: '/claims/investigation'
-  }, {
-    title: 'Settlement',
-    url: '/claims/settlement'
-  }, {
-    title: 'Fraud Detection',
-    url: '/claims/fraud'
-  }]
+  subItems: [
+    { title: 'Claims Processing', url: '/claims/processing' },
+    { title: 'Investigation', url: '/claims/investigation' },
+    { title: 'Settlement', url: '/claims/settlement' },
+    { title: 'Fraud Detection', url: '/claims/fraud' }
+  ]
 }, {
   title: 'Financials',
   url: '/financials',
   icon: Calculator,
   group: 'Core Modules',
-  subItems: [{
-    title: 'General Ledger',
-    url: '/financials/ledger'
-  }, {
-    title: 'Insurance Accounting',
-    url: '/financials/insurance'
-  }, {
-    title: 'Regulatory Reports',
-    url: '/financials/regulatory'
-  }]
+  subItems: [
+    { title: 'General Ledger', url: '/financials/ledger' },
+    { title: 'Insurance Accounting', url: '/financials/insurance' },
+    { title: 'Regulatory Reports', url: '/financials/regulatory' }
+  ]
 }, {
   title: 'CRM',
   url: '/crm',
   icon: Users,
   group: 'Core Modules',
-  subItems: [{
-    title: 'Customer Management',
-    url: '/crm/customers'
-  }, {
-    title: 'Agent Portal',
-    url: '/crm/agents'
-  }, {
-    title: 'Customer Portal',
-    url: '/crm/portal'
-  }]
+  subItems: [
+    { title: 'Customer Management', url: '/crm/customers' },
+    { title: 'Agent Portal', url: '/crm/agents' },
+    { title: 'Customer Portal', url: '/crm/portal' }
+  ]
 }, {
   title: 'Analytics',
   url: '/analytics',
   icon: BarChart3,
   group: 'Intelligence',
-  subItems: [{
-    title: 'Executive Dashboard',
-    url: '/analytics/executive'
-  }, {
-    title: 'Business Intelligence',
-    url: '/analytics/bi'
-  }, {
-    title: 'Regulatory Reporting',
-    url: '/analytics/regulatory'
-  }]
+  subItems: [
+    { title: 'Executive Dashboard', url: '/analytics/executive' },
+    { title: 'Business Intelligence', url: '/analytics/bi' },
+    { title: 'Regulatory Reporting', url: '/analytics/regulatory' }
+  ]
 }, {
   title: 'Settings',
   url: '/settings',
@@ -106,9 +79,7 @@ const navigationItems = [{
 }];
 
 export function AppSidebar() {
-  const {
-    state
-  } = useSidebar();
+  const { state } = useSidebar();
   const location = useLocation();
   const collapsed = state === 'collapsed';
   
@@ -117,17 +88,19 @@ export function AppSidebar() {
     return location.pathname.startsWith(path);
   };
   
-  const isParentActive = (item: any) => {
+  const isParentActive = (item: typeof navigationItems[0]) => {
     if (isActive(item.url)) return true;
     if (item.subItems) {
-      return item.subItems.some((subItem: any) => isActive(subItem.url));
+      return item.subItems.some(subItem => isActive(subItem.url));
     }
     return false;
   };
   
   const getNavClassName = (path: string, isSubItem = false) => {
-    const baseClasses = `flex items-center w-full transition-colors ${isSubItem ? 'px-6 py-1.5 text-xs' : 'px-3 py-2 text-sm'} rounded-md`;
-    return isActive(path) ? `${baseClasses} bg-sidebar-accent text-sidebar-accent-foreground font-medium` : `${baseClasses} text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground`;
+    const baseClasses = `flex items-center w-full transition-all duration-200 ${isSubItem ? 'px-3 py-1.5 text-xs' : 'px-3 py-2 text-sm'} rounded-lg`;
+    return isActive(path) 
+      ? `${baseClasses} bg-sidebar-accent text-sidebar-accent-foreground font-medium shadow-sm` 
+      : `${baseClasses} text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground`;
   };
   
   const groupedItems = navigationItems.reduce((acc, item) => {
@@ -137,9 +110,12 @@ export function AppSidebar() {
   }, {} as Record<string, typeof navigationItems>);
   
   return (
-    <Sidebar className={`bg-gradient-primary border-r border-sidebar-border shadow-elevated ${collapsed ? 'w-14' : 'w-64'} transition-all duration-300`}>
+    <Sidebar className={cn(
+      'bg-gradient-primary border-r border-sidebar-border shadow-elevated transition-all duration-300',
+      collapsed ? 'w-14' : 'w-64'
+    )}>
       <div className="flex items-center justify-between p-4 border-b border-sidebar-border/20">
-        <div className={`flex items-center space-x-3 animate-fade-in ${collapsed ? 'justify-center w-full' : ''}`}>
+        <div className={cn('flex items-center space-x-3 animate-fade-in', collapsed && 'justify-center w-full')}>
           <div className="w-10 h-10 bg-gradient-secondary rounded-xl flex items-center justify-center shadow-sm flex-shrink-0">
             <FileText className="w-6 h-6 text-secondary-foreground" />
           </div>
@@ -150,56 +126,45 @@ export function AppSidebar() {
             </div>
           )}
         </div>
-        {/* Desktop collapse trigger - hidden on mobile since header has it */}
         <SidebarTrigger className="hidden md:flex text-sidebar-foreground hover:bg-sidebar-accent/20 btn-mobile focus-enhanced" />
       </div>
 
-      <SidebarContent className="p-4 scrollbar-enhanced">
+      <SidebarContent className="p-3 scrollbar-enhanced">
         {Object.entries(groupedItems).map(([group, items]) => (
-          <SidebarGroup key={group} className="mb-6">
+          <SidebarGroup key={group} className="mb-4">
             {!collapsed && (
-              <SidebarGroupLabel className="text-xs font-semibold text-sidebar-foreground/60 uppercase tracking-wider mb-3 px-2">
+              <SidebarGroupLabel className="text-[10px] font-semibold text-sidebar-foreground/50 uppercase tracking-widest mb-2 px-3">
                 {group}
               </SidebarGroupLabel>
             )}
             <SidebarGroupContent>
-              <SidebarMenu className="space-y-1">
+              <SidebarMenu className="space-y-0.5">
                 {items.map(item => (
                   <div key={item.title}>
-                    <SidebarMenuItem>
-                      {item.subItems ? (
-                        // Parent item with submenus - don't navigate, just show as header
-                        <div className={`${getNavClassName(item.url)} btn-mobile focus-enhanced ${isParentActive(item) ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium' : ''} cursor-default`}>
-                          <item.icon className={`${collapsed ? 'w-5 h-5' : 'w-4 h-4 mr-3'} transition-transform group-hover:scale-110`} />
-                          {!collapsed && <span className="font-medium transition-colors">{item.title}</span>}
-                          {!collapsed && isParentActive(item) && <div className="w-2 h-2 bg-secondary rounded-full ml-auto animate-pulse" />}
-                        </div>
-                      ) : (
-                        // Regular navigation item
+                    {item.subItems ? (
+                      <CollapsibleNavItem 
+                        item={item} 
+                        collapsed={collapsed} 
+                        isParentActive={isParentActive(item)}
+                        isActive={isActive}
+                        getNavClassName={getNavClassName}
+                      />
+                    ) : (
+                      <SidebarMenuItem>
                         <SidebarMenuButton asChild>
-                          <NavLink to={item.url} className={`${getNavClassName(item.url)} btn-mobile focus-enhanced`} title={collapsed ? item.title : undefined}>
-                            <item.icon className={`${collapsed ? 'w-5 h-5' : 'w-4 h-4 mr-3'} transition-transform group-hover:scale-110`} />
-                            {!collapsed && <span className="font-medium transition-colors">{item.title}</span>}
-                            {!collapsed && isActive(item.url) && <div className="w-2 h-2 bg-secondary rounded-full ml-auto animate-pulse" />}
+                          <NavLink 
+                            to={item.url} 
+                            className={cn(getNavClassName(item.url), 'btn-mobile focus-enhanced')} 
+                            title={collapsed ? item.title : undefined}
+                          >
+                            <item.icon className={cn('flex-shrink-0 transition-transform', collapsed ? 'w-5 h-5' : 'w-4 h-4 mr-3')} />
+                            {!collapsed && <span className="font-medium">{item.title}</span>}
+                            {!collapsed && isActive(item.url) && (
+                              <div className="w-1.5 h-1.5 bg-secondary rounded-full ml-auto" />
+                            )}
                           </NavLink>
                         </SidebarMenuButton>
-                      )}
-                    </SidebarMenuItem>
-                    {/* Render subItems if they exist and sidebar is not collapsed */}
-                    {!collapsed && item.subItems && (
-                      <div className="ml-4 mt-1 space-y-1">
-                        {item.subItems.map(subItem => (
-                          <SidebarMenuItem key={subItem.title}>
-                            <SidebarMenuButton asChild>
-                              <NavLink to={subItem.url} className={`${getNavClassName(subItem.url, true)} btn-mobile focus-enhanced`}>
-                                <div className="w-2 h-2 bg-sidebar-foreground/30 rounded-full mr-3" />
-                                <span className="text-xs font-normal">{subItem.title}</span>
-                                {isActive(subItem.url) && <div className="w-1.5 h-1.5 bg-secondary rounded-full ml-auto animate-pulse" />}
-                              </NavLink>
-                            </SidebarMenuButton>
-                          </SidebarMenuItem>
-                        ))}
-                      </div>
+                      </SidebarMenuItem>
                     )}
                   </div>
                 ))}
@@ -209,7 +174,7 @@ export function AppSidebar() {
         ))}
       </SidebarContent>
       
-      {/* Footer with Aahav Labs branding */}
+      {/* Footer */}
       <div className="p-4 border-t border-sidebar-border/20 mt-auto">
         {!collapsed ? (
           <div className="text-center space-y-1">
@@ -237,5 +202,81 @@ export function AppSidebar() {
         )}
       </div>
     </Sidebar>
+  );
+}
+
+// Collapsible navigation item component
+interface CollapsibleNavItemProps {
+  item: typeof navigationItems[0];
+  collapsed: boolean;
+  isParentActive: boolean;
+  isActive: (path: string) => boolean;
+  getNavClassName: (path: string, isSubItem?: boolean) => string;
+}
+
+function CollapsibleNavItem({ item, collapsed, isParentActive, isActive, getNavClassName }: CollapsibleNavItemProps) {
+  const [open, setOpen] = useState(isParentActive);
+  
+  if (collapsed) {
+    return (
+      <SidebarMenuItem>
+        <div 
+          className={cn(
+            'flex items-center justify-center w-full px-3 py-2 rounded-lg btn-mobile focus-enhanced transition-all',
+            isParentActive ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent/70'
+          )} 
+          title={item.title}
+        >
+          <item.icon className="w-5 h-5" />
+        </div>
+      </SidebarMenuItem>
+    );
+  }
+
+  return (
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <SidebarMenuItem>
+        <CollapsibleTrigger asChild>
+          <button 
+            className={cn(
+              'flex items-center w-full px-3 py-2 text-sm rounded-lg btn-mobile focus-enhanced transition-all',
+              isParentActive 
+                ? 'bg-sidebar-accent/50 text-sidebar-accent-foreground font-medium' 
+                : 'text-sidebar-foreground hover:bg-sidebar-accent/70'
+            )}
+          >
+            <item.icon className="w-4 h-4 mr-3 flex-shrink-0" />
+            <span className="font-medium flex-1 text-left">{item.title}</span>
+            <ChevronDown className={cn(
+              'w-3.5 h-3.5 transition-transform duration-200 text-sidebar-foreground/50',
+              open && 'rotate-180'
+            )} />
+          </button>
+        </CollapsibleTrigger>
+      </SidebarMenuItem>
+      <CollapsibleContent className="overflow-hidden data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up">
+        <div className="ml-4 mt-1 space-y-0.5 border-l-2 border-sidebar-border/20 pl-2">
+          {item.subItems?.map(subItem => (
+            <SidebarMenuItem key={subItem.title}>
+              <SidebarMenuButton asChild>
+                <NavLink 
+                  to={subItem.url} 
+                  className={cn(getNavClassName(subItem.url, true), 'btn-mobile focus-enhanced')}
+                >
+                  <div className={cn(
+                    'w-1.5 h-1.5 rounded-full mr-3 flex-shrink-0 transition-colors',
+                    isActive(subItem.url) ? 'bg-secondary' : 'bg-sidebar-foreground/30'
+                  )} />
+                  <span className="text-xs">{subItem.title}</span>
+                  {isActive(subItem.url) && (
+                    <div className="w-1 h-1 bg-secondary rounded-full ml-auto" />
+                  )}
+                </NavLink>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
