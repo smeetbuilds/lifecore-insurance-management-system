@@ -24,6 +24,7 @@ import { ProfileSettings } from './ProfileSettings';
 import { SecuritySettings } from './SecuritySettings';
 import { NotificationSettings } from './NotificationSettings';
 import { AppearanceSettings } from './AppearanceSettings';
+import { OrganizationSettings } from './OrganizationSettings';
 
 const settingsCategories = [
   { id: 'profile', icon: User, title: 'Profile Settings', description: 'Manage your personal information', color: 'text-primary' },
@@ -47,6 +48,8 @@ export const Settings: React.FC = () => {
         return <NotificationSettings onClose={() => setActiveSection(null)} />;
       case 'appearance':
         return <AppearanceSettings onClose={() => setActiveSection(null)} />;
+      case 'organization':
+        return <OrganizationSettings onClose={() => setActiveSection(null)} />;
       default:
         return null;
     }
