@@ -96,7 +96,7 @@ const agents: AgentKPI[] = [
   },
 ];
 
-const formatCurrency = (n: number) => `₹${(n / 100000).toFixed(1)}L`;
+// formatCurrency moved to component body via useCurrency hook
 const tierColors: Record<string, string> = {
   platinum: 'bg-violet-100 text-violet-700 border-violet-200',
   gold: 'bg-amber-100 text-amber-700 border-amber-200',
