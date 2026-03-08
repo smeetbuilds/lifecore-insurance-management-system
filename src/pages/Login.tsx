@@ -261,7 +261,7 @@ const Login: React.FC = () => {
                       <div className="grid grid-cols-2 gap-2">
                         {demoAccounts.map((account) => (
                           <button
-                            key={account.email}
+                            key={account.name}
                             onClick={() => handleDemoLogin(account)}
                             disabled={isLoading}
                             className="flex items-center gap-2 p-2.5 rounded-lg border bg-muted/30 hover:bg-muted/60 transition-all text-left group disabled:opacity-50"
