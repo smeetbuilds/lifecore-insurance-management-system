@@ -298,8 +298,8 @@ export const PolicyLifecycle: React.FC = () => {
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <div><span className="text-muted-foreground">Product:</span><p className="font-medium">{policy.productType}</p></div>
-                        <div><span className="text-muted-foreground">Premium:</span><p className="font-medium">${policy.premiumAmount.toLocaleString()}</p></div>
-                        <div><span className="text-muted-foreground">Coverage:</span><p className="font-medium">${policy.coverageAmount.toLocaleString()}</p></div>
+                        <div><span className="text-muted-foreground">Premium:</span><p className="font-medium">{formatCurrency(policy.premiumAmount)}</p></div>
+                        <div><span className="text-muted-foreground">Coverage:</span><p className="font-medium">{formatCurrency(policy.coverageAmount)}</p></div>
                         <div><span className="text-muted-foreground">Due:</span><p className={cn('font-medium', due.color)}>{due.text}</p></div>
                       </div>
                       <div className="flex justify-end mt-3">
