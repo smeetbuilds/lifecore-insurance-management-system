@@ -107,6 +107,7 @@ const tierColors: Record<string, string> = {
 export const AgentPerformance: React.FC = () => {
   const [selectedAgent, setSelectedAgent] = useState(agents[0]);
   const [period, setPeriod] = useState('quarter');
+  const { formatCurrency } = useCurrency();
 
   const radarData = [
     { metric: 'Production', value: Math.round((selectedAgent.policiesSold / selectedAgent.targetPolicies) * 100), fullMark: 120 },
