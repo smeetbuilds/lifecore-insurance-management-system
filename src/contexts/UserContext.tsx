@@ -142,7 +142,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (updates.name) {
         updated.initials = generateInitials(updates.name);
       }
-      localStorage.setItem('insurevisor_user', JSON.stringify(updated));
+      const serialized = JSON.stringify(updated);
+      localStorage.setItem('insurevisor_user', serialized);
+      localStorage.setItem('insurevisor_integrity', computeIntegrity(serialized));
       return updated;
     });
     toast.success('Profile updated successfully');
