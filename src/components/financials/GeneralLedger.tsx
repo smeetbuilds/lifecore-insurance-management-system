@@ -117,6 +117,7 @@ const accountSummary = [
 export const GeneralLedger: React.FC = () => {
   const [periodFilter, setPeriodFilter] = useState('current-month');
   const [accountFilter, setAccountFilter] = useState('all');
+  const { formatCurrency } = useCurrency();
 
   const getTransactionIcon = (type: string) => {
     switch (type) {
