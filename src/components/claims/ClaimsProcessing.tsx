@@ -251,13 +251,33 @@ export const ClaimsProcessing: React.FC = () => {
             Manage claim submissions, investigations, and settlements
           </p>
         </div>
-        <Button 
-          onClick={handleOpenAdd}
-          className="bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          New Claim
-        </Button>
+        <div className="flex gap-2 w-full sm:w-auto">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm">
+                <Download className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Export</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Export Claims</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => exportToCSV(filteredClaims as any[], claimColumns, 'claims-report')}>
+                <FileText className="w-4 h-4 mr-2" /> Export as CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportToPDF(filteredClaims as any[], claimColumns, 'Claims Report', 'claims-report')}>
+                <FileText className="w-4 h-4 mr-2" /> Export as PDF
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button 
+            onClick={handleOpenAdd}
+            className="bg-primary hover:bg-primary-hover text-primary-foreground flex-1 sm:flex-none"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            New Claim
+          </Button>
+        </div>
       </div>
 
       {/* Quick Stats */}
