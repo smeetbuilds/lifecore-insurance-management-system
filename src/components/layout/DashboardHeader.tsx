@@ -83,9 +83,9 @@ export const DashboardHeader: React.FC = () => {
   return (
     <header className="sticky top-0 z-40 h-12 sm:h-14 md:h-16 bg-header/95 backdrop-blur-sm border-b border-header-border px-2 sm:px-3 md:px-6 lg:px-8 flex items-center justify-between shadow-sm">
       {/* Mobile Menu + Search Section */}
-      <div className="flex items-center gap-1.5 sm:gap-2 flex-1 max-w-[200px] sm:max-w-md lg:max-w-lg">
+      <div className="flex items-center gap-2 sm:gap-3 flex-1 max-w-[200px] sm:max-w-md lg:max-w-lg">
         {/* Sidebar Toggle */}
-        <SidebarTrigger className="h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center flex-shrink-0" />
+        <SidebarTrigger className="h-8 w-8 sm:h-9 sm:w-9 flex-shrink-0" />
         
         {/* Global Search */}
         <div className="relative w-full" ref={searchRef}>
