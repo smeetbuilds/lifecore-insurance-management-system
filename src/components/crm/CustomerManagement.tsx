@@ -15,7 +15,7 @@ import {
   Trash2,
   Download
 } from 'lucide-react';
-import { exportToCSV, exportToPDF } from '@/lib/exportUtils';
+import { exportToCSV, exportToPDF, customerExportColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
