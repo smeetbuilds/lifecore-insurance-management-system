@@ -155,6 +155,28 @@ export const RegulatoryReports: React.FC = () => {
   const previousComplianceScore = complianceScoreHistory[complianceScoreHistory.length - 2].score;
   const scoreTrend = currentComplianceScore - previousComplianceScore;
 
+  // Chart click handlers
+  const handleSubmissionClick = (data: any) => {
+    if (data?.activePayload?.[0]) {
+      const payload = data.activePayload[0].payload;
+      setChartDrilldown({ type: 'submission', label: payload.month, data: payload });
+    }
+  };
+
+  const handleReportTypeClick = (data: any) => {
+    if (data) {
+      setChartDrilldown({ type: 'reportType', label: data.name, data: data });
+    }
+  };
+
+  const handleRegulatorClick = (regulator: typeof reportsByRegulator[0]) => {
+    setChartDrilldown({ type: 'regulator', label: regulator.regulator, data: regulator });
+  };
+
+  const handleTimelineClick = (month: typeof complianceTimeline[0]) => {
+    setChartDrilldown({ type: 'timeline', label: month.month, data: month });
+  };
+
   return (
     <div className="space-y-4 sm:space-y-6 animate-fade-in">
       {/* Header */}
