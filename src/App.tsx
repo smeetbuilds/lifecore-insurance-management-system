@@ -50,6 +50,7 @@ import { ClaimsTimeline } from "@/components/claims/ClaimsTimeline";
 import { CommunicationTemplates } from "@/components/crm/CommunicationTemplates";
 import { AgentPerformance } from "@/components/analytics/AgentPerformance";
 import { BulkCampaigns } from "@/components/crm/BulkCampaigns";
+import { CampaignAnalytics } from "@/components/crm/CampaignAnalytics";
 import { Settings } from "@/components/settings/Settings";
 import NotFound from "./pages/NotFound";
 import type { Permission } from "@/lib/rbac";
