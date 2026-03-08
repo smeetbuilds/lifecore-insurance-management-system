@@ -26,8 +26,11 @@ const navigationItems = [{
   group: 'Core Modules',
   subItems: [
     { title: 'Policy Lifecycle', url: '/policy-admin/lifecycle' },
+    { title: 'New Policy', url: '/policy-admin/new-policy' },
+    { title: 'Endorsements', url: '/policy-admin/endorsements' },
     { title: 'Premium Management', url: '/policy-admin/premium' },
     { title: 'Underwriting', url: '/policy-admin/underwriting' },
+    { title: 'Renewals', url: '/policy-admin/renewals' },
     { title: 'Documents', url: '/policy-admin/documents' }
   ]
 }, {
