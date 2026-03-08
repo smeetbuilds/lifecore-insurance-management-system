@@ -201,6 +201,7 @@ export const CommandPalette: React.FC = () => {
                             isActive={activeIndex === idx}
                             onSelect={handleSelect}
                             index={idx}
+                            query={query}
                           />
                         );
                       })}
