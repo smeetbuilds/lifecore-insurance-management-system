@@ -1,15 +1,20 @@
 import React, { useState } from 'react';
 import { useCurrency } from '@/contexts/CurrencyContext';
-import { Clock, CheckCircle, AlertTriangle, FileText, Search, Phone, Upload, IndianRupee, Shield, Filter, Eye } from 'lucide-react';
+import { Clock, CheckCircle, AlertTriangle, FileText, Search, Phone, Upload, IndianRupee, Shield, Filter, Eye, MessageSquare, Send, ArrowUpRight, AlertCircle, Star, Paperclip, ThumbsUp, ThumbsDown, MoreHorizontal, XCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuLabel } from '@/components/ui/dropdown-menu';
 import { toast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 interface TimelineEvent {
   id: string;
@@ -19,6 +24,14 @@ interface TimelineEvent {
   status: 'completed' | 'current' | 'pending' | 'overdue';
   icon: React.ElementType;
   actor?: string;
+}
+
+interface ClaimNote {
+  id: string;
+  author: string;
+  date: string;
+  content: string;
+  type: 'internal' | 'customer' | 'system';
 }
 
 interface ClaimTimeline {
@@ -31,8 +44,12 @@ interface ClaimTimeline {
   filedDate: string;
   slaDeadline: string;
   progress: number;
+  priority: 'low' | 'medium' | 'high' | 'urgent';
+  assignedTo: string;
+  lastUpdated: string;
   documents: { name: string; uploaded: boolean; required: boolean }[];
   events: TimelineEvent[];
+  notes: ClaimNote[];
 }
 
 const sampleClaims: ClaimTimeline[] = [
@@ -40,6 +57,7 @@ const sampleClaims: ClaimTimeline[] = [
     claimNumber: 'CLM-2024-0041', claimant: 'Rajesh Kumar', policyNumber: 'TL-2024-0001',
     claimType: 'Death Claim', claimAmount: 5000000, status: 'investigation',
     filedDate: '2024-12-01', slaDeadline: '2025-01-15', progress: 55,
+    priority: 'high', assignedTo: 'Inv. Officer Sharma', lastUpdated: '2024-12-12',
     documents: [
       { name: 'Death Certificate', uploaded: true, required: true },
       { name: 'Policy Bond Original', uploaded: true, required: true },
@@ -58,11 +76,17 @@ const sampleClaims: ClaimTimeline[] = [
       { id: '7', date: '', title: 'Approval / Rejection', description: 'Final decision by claims committee', status: 'pending', icon: Shield },
       { id: '8', date: '', title: 'Settlement', description: 'Disbursement to nominee bank account', status: 'pending', icon: IndianRupee },
     ],
+    notes: [
+      { id: '1', author: 'Inv. Officer Sharma', date: '2024-12-12', content: 'Field visit scheduled for Dec 14. Neighbors to be interviewed.', type: 'internal' },
+      { id: '2', author: 'System', date: '2024-12-08', content: 'Document upload notification sent to claimant for pending FIR copy.', type: 'system' },
+      { id: '3', author: 'Claims Dept', date: '2024-12-03', content: 'All mandatory documents list shared via email & SMS.', type: 'internal' },
+    ],
   },
   {
     claimNumber: 'CLM-2024-0055', claimant: 'Sneha Patel', policyNumber: 'EN-2024-0078',
     claimType: 'Maturity Claim', claimAmount: 1500000, status: 'approved',
     filedDate: '2024-11-15', slaDeadline: '2024-12-30', progress: 85,
+    priority: 'medium', assignedTo: 'Claims Committee', lastUpdated: '2024-11-25',
     documents: [
       { name: 'Original Policy Bond', uploaded: true, required: true },
       { name: 'ID Proof', uploaded: true, required: true },
@@ -76,11 +100,15 @@ const sampleClaims: ClaimTimeline[] = [
       { id: '4', date: '2024-11-25', title: 'Approved by Committee', description: 'Approved for full maturity payout', status: 'completed', icon: Shield, actor: 'Claims Committee' },
       { id: '5', date: '', title: 'Settlement Processing', description: 'NEFT transfer to registered bank account', status: 'current', icon: IndianRupee },
     ],
+    notes: [
+      { id: '1', author: 'Actuarial Team', date: '2024-11-20', content: 'Final maturity value: SA ₹10L + Bonus ₹5L = ₹15L. No loans outstanding.', type: 'internal' },
+    ],
   },
   {
     claimNumber: 'CLM-2024-0063', claimant: 'Meera Singh', policyNumber: 'WL-2024-0045',
     claimType: 'Critical Illness', claimAmount: 1000000, status: 'under_review',
     filedDate: '2024-12-20', slaDeadline: '2025-02-03', progress: 25,
+    priority: 'urgent', assignedTo: 'Dr. Panel', lastUpdated: '2024-12-21',
     documents: [
       { name: 'Medical Reports', uploaded: true, required: true },
       { name: 'Doctor Certificate', uploaded: true, required: true },
@@ -95,10 +123,33 @@ const sampleClaims: ClaimTimeline[] = [
       { id: '4', date: '', title: 'Decision', description: 'Approval/rejection by underwriting team', status: 'pending', icon: Shield },
       { id: '5', date: '', title: 'Settlement', description: 'Payout processing', status: 'pending', icon: IndianRupee },
     ],
+    notes: [
+      { id: '1', author: 'Dr. Panel', date: '2024-12-21', content: 'Reviewing oncology reports. May need second opinion from specialist.', type: 'internal' },
+    ],
+  },
+  {
+    claimNumber: 'CLM-2024-0070', claimant: 'Vikram Reddy', policyNumber: 'TL-2024-0102',
+    claimType: 'Accidental Death', claimAmount: 7500000, status: 'filed',
+    filedDate: '2024-12-25', slaDeadline: '2025-02-08', progress: 10,
+    priority: 'urgent', assignedTo: 'Unassigned', lastUpdated: '2024-12-25',
+    documents: [
+      { name: 'Death Certificate', uploaded: true, required: true },
+      { name: 'FIR Copy', uploaded: true, required: true },
+      { name: 'Post-Mortem Report', uploaded: false, required: true },
+      { name: 'Policy Bond', uploaded: false, required: true },
+      { name: 'Nominee ID Proof', uploaded: true, required: true },
+    ],
+    events: [
+      { id: '1', date: '2024-12-25', title: 'Claim Filed', description: 'Accidental death claim intimated by spouse', status: 'completed', icon: FileText, actor: 'Anitha Reddy' },
+      { id: '2', date: '', title: 'Document Collection', description: 'Pending post-mortem report and policy bond', status: 'current', icon: Upload },
+      { id: '3', date: '', title: 'Investigation', description: 'Field investigation required', status: 'pending', icon: Search },
+      { id: '4', date: '', title: 'Decision', description: 'Claims committee review', status: 'pending', icon: Shield },
+      { id: '5', date: '', title: 'Settlement', description: 'Payout processing', status: 'pending', icon: IndianRupee },
+    ],
+    notes: [],
   },
 ];
 
-// formatCurrency moved to component body via useCurrency hook
 const formatDate = (d: string) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
 
 const statusConfig: Record<string, { label: string; color: string }> = {
@@ -110,17 +161,29 @@ const statusConfig: Record<string, { label: string; color: string }> = {
   rejected: { label: 'Rejected', color: 'bg-destructive/10 text-destructive' },
 };
 
+const priorityConfig: Record<string, { label: string; color: string; icon: React.ElementType }> = {
+  low: { label: 'Low', color: 'bg-muted text-muted-foreground', icon: ArrowUpRight },
+  medium: { label: 'Medium', color: 'bg-primary/10 text-primary', icon: ArrowUpRight },
+  high: { label: 'High', color: 'bg-warning/10 text-warning', icon: AlertTriangle },
+  urgent: { label: 'Urgent', color: 'bg-destructive/10 text-destructive', icon: AlertCircle },
+};
+
 export const ClaimsTimeline: React.FC = () => {
   const { formatCurrency } = useCurrency();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [priorityFilter, setPriorityFilter] = useState('all');
   const [selectedClaim, setSelectedClaim] = useState<ClaimTimeline | null>(null);
+  const [newNote, setNewNote] = useState('');
+  const [claimNotes, setClaimNotes] = useState<Record<string, ClaimNote[]>>({});
+  const [activeDetailTab, setActiveDetailTab] = useState('timeline');
 
   const filtered = sampleClaims.filter(c => {
     const matchSearch = c.claimNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
       c.claimant.toLowerCase().includes(searchTerm.toLowerCase());
     const matchStatus = statusFilter === 'all' || c.status === statusFilter;
-    return matchSearch && matchStatus;
+    const matchPriority = priorityFilter === 'all' || c.priority === priorityFilter;
+    return matchSearch && matchStatus && matchPriority;
   });
 
   const getDaysRemaining = (deadline: string) => {
@@ -128,40 +191,103 @@ export const ClaimsTimeline: React.FC = () => {
     return diff;
   };
 
+  const getNotesForClaim = (claimNumber: string, originalNotes: ClaimNote[]) => {
+    return [...originalNotes, ...(claimNotes[claimNumber] || [])];
+  };
+
+  const handleAddNote = (claimNumber: string) => {
+    if (!newNote.trim()) return;
+    const note: ClaimNote = {
+      id: Date.now().toString(),
+      author: 'Current User',
+      date: new Date().toISOString().split('T')[0],
+      content: newNote.trim(),
+      type: 'internal',
+    };
+    setClaimNotes(prev => ({
+      ...prev,
+      [claimNumber]: [...(prev[claimNumber] || []), note],
+    }));
+    setNewNote('');
+    toast({ title: 'Note Added', description: 'Internal note has been added to the claim.' });
+  };
+
+  const handleClaimAction = (claim: ClaimTimeline, action: string) => {
+    const messages: Record<string, { title: string; description: string }> = {
+      approve: { title: 'Claim Approved', description: `${claim.claimNumber} has been approved for settlement.` },
+      reject: { title: 'Claim Rejected', description: `${claim.claimNumber} has been marked as rejected.` },
+      escalate: { title: 'Claim Escalated', description: `${claim.claimNumber} has been escalated to senior management.` },
+      assign: { title: 'Investigator Assigned', description: `An investigator has been assigned to ${claim.claimNumber}.` },
+      request_docs: { title: 'Documents Requested', description: `Document reminder sent to claimant for ${claim.claimNumber}.` },
+      call_claimant: { title: 'Call Scheduled', description: `Follow-up call scheduled with ${claim.claimant}.` },
+    };
+    toast(messages[action] || { title: 'Action Completed', description: 'The action was performed successfully.' });
+  };
+
+  // Aggregate stats
+  const totalClaimValue = sampleClaims.reduce((s, c) => s + c.claimAmount, 0);
+  const urgentCount = sampleClaims.filter(c => c.priority === 'urgent').length;
+  const overdueSLA = sampleClaims.filter(c => getDaysRemaining(c.slaDeadline) <= 0).length;
+  const avgProgress = Math.round(sampleClaims.reduce((s, c) => s + c.progress, 0) / sampleClaims.length);
+
   return (
     <div className="space-y-4 sm:space-y-6 animate-fade-in">
       <div className="page-header">
         <div>
           <h1 className="text-h1 text-foreground">Claims Timeline Tracker</h1>
-          <p className="page-header-description">Track claim progress, SLA deadlines, and document checklists</p>
+          <p className="page-header-description">Track claim progress, SLA deadlines, priorities, and document checklists</p>
+        </div>
+        <div className="page-header-actions">
+          <Button variant="outline" size="sm" onClick={() => toast({ title: 'Report Generated', description: 'Claims timeline report exported.' })}>
+            <FileText className="w-4 h-4 mr-1" /> Export Report
+          </Button>
         </div>
       </div>
 
-      {/* Quick Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* Enhanced Quick Stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3 stagger-children">
         {[
-          { label: 'Active Claims', value: sampleClaims.length, color: 'text-primary' },
-          { label: 'Under Investigation', value: sampleClaims.filter(c => c.status === 'investigation').length, color: 'text-warning' },
-          { label: 'Pending Documents', value: sampleClaims.reduce((s, c) => s + c.documents.filter(d => d.required && !d.uploaded).length, 0), color: 'text-destructive' },
-          { label: 'Avg Progress', value: `${Math.round(sampleClaims.reduce((s, c) => s + c.progress, 0) / sampleClaims.length)}%`, color: 'text-success' },
+          { label: 'Active Claims', value: sampleClaims.length, color: 'text-primary', bg: 'bg-primary/10', icon: FileText },
+          { label: 'Total Value', value: formatCurrency(totalClaimValue, true), color: 'text-foreground', bg: 'bg-muted', icon: IndianRupee },
+          { label: 'Under Investigation', value: sampleClaims.filter(c => c.status === 'investigation').length, color: 'text-warning', bg: 'bg-warning/10', icon: Search },
+          { label: 'Urgent Priority', value: urgentCount, color: 'text-destructive', bg: 'bg-destructive/10', icon: AlertCircle },
+          { label: 'Pending Docs', value: sampleClaims.reduce((s, c) => s + c.documents.filter(d => d.required && !d.uploaded).length, 0), color: 'text-secondary', bg: 'bg-secondary/10', icon: Upload },
+          { label: 'Avg Progress', value: `${avgProgress}%`, color: 'text-success', bg: 'bg-success/10', icon: CheckCircle },
         ].map(stat => (
-          <Card key={stat.label} className="card-enhanced">
-            <CardContent className="p-4 text-center">
-              <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
-              <p className="text-xs text-muted-foreground mt-1">{stat.label}</p>
+          <Card key={stat.label} className="card-enhanced hover-lift">
+            <CardContent className="p-3">
+              <div className="flex items-center gap-1.5 mb-1">
+                <div className={cn('p-1 rounded', stat.bg)}><stat.icon className={cn('w-3 h-3', stat.color)} /></div>
+                <span className="text-[10px] sm:text-xs text-muted-foreground">{stat.label}</span>
+              </div>
+              <p className={cn('text-lg sm:text-xl font-bold', stat.color)}>{stat.value}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      {/* Filters */}
+      {/* SLA Alert Banner */}
+      {overdueSLA > 0 && (
+        <div className="flex items-center gap-3 p-3 rounded-lg border border-destructive/30 bg-destructive/5 animate-fade-in">
+          <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0" />
+          <div className="flex-1">
+            <p className="text-sm font-medium text-destructive">{overdueSLA} claim(s) past SLA deadline</p>
+            <p className="text-xs text-muted-foreground">Immediate action required to prevent regulatory penalties.</p>
+          </div>
+          <Button size="sm" variant="destructive" onClick={() => { setStatusFilter('all'); setPriorityFilter('urgent'); }}>
+            View Urgent
+          </Button>
+        </div>
+      )}
+
+      {/* Enhanced Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input placeholder="Search claims..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="pl-9" />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-full sm:w-48"><Filter className="w-4 h-4 mr-2" /><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-full sm:w-44"><Filter className="w-4 h-4 mr-2" /><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Statuses</SelectItem>
             <SelectItem value="filed">Filed</SelectItem>
@@ -171,32 +297,57 @@ export const ClaimsTimeline: React.FC = () => {
             <SelectItem value="settled">Settled</SelectItem>
           </SelectContent>
         </Select>
+        <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+          <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="Priority" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Priorities</SelectItem>
+            <SelectItem value="low">Low</SelectItem>
+            <SelectItem value="medium">Medium</SelectItem>
+            <SelectItem value="high">High</SelectItem>
+            <SelectItem value="urgent">Urgent</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
+      <div className="text-xs text-muted-foreground">{filtered.length} of {sampleClaims.length} claims</div>
+
       {/* Claims List */}
-      <div className="space-y-4">
+      <div className="space-y-3">
         {filtered.map(claim => {
           const daysLeft = getDaysRemaining(claim.slaDeadline);
           const docsUploaded = claim.documents.filter(d => d.uploaded).length;
           const docsRequired = claim.documents.filter(d => d.required).length;
+          const PriorityIcon = priorityConfig[claim.priority]?.icon || ArrowUpRight;
 
           return (
-            <Card key={claim.claimNumber} className="card-enhanced hover-lift cursor-pointer" onClick={() => setSelectedClaim(claim)}>
-              <CardContent className="p-4 sm:p-6">
+            <Card key={claim.claimNumber} className="card-enhanced hover-lift cursor-pointer group" onClick={() => { setSelectedClaim(claim); setActiveDetailTab('timeline'); }}>
+              <CardContent className="p-4 sm:p-5">
                 <div className="flex flex-col lg:flex-row lg:items-center gap-4">
                   {/* Left: Claim Info */}
                   <div className="flex-1 space-y-2">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-semibold text-foreground">{claim.claimNumber}</h3>
                       <Badge className={statusConfig[claim.status]?.color}>{statusConfig[claim.status]?.label}</Badge>
+                      <Badge className={priorityConfig[claim.priority]?.color} variant="outline">
+                        <PriorityIcon className="w-3 h-3 mr-1" />{priorityConfig[claim.priority]?.label}
+                      </Badge>
                       <Badge variant="outline" className="text-[10px]">{claim.claimType}</Badge>
                     </div>
-                    <p className="text-sm text-muted-foreground">{claim.claimant} • Policy: {claim.policyNumber}</p>
+                    <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
+                      <span>{claim.claimant}</span>
+                      <span>•</span>
+                      <span>Policy: {claim.policyNumber}</span>
+                      <span>•</span>
+                      <span className="flex items-center gap-1">
+                        <Avatar className="w-4 h-4"><AvatarFallback className="text-[8px] bg-primary/10 text-primary">{claim.assignedTo.charAt(0)}</AvatarFallback></Avatar>
+                        {claim.assignedTo}
+                      </span>
+                    </div>
                     <p className="text-lg font-bold text-primary">{formatCurrency(claim.claimAmount)}</p>
                   </div>
 
                   {/* Middle: Progress */}
-                  <div className="lg:w-48 space-y-2">
+                  <div className="lg:w-52 space-y-2">
                     <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Progress</span>
                       <span className="font-medium">{claim.progress}%</span>
@@ -204,10 +355,14 @@ export const ClaimsTimeline: React.FC = () => {
                     <Progress value={claim.progress} className="h-2" />
                     <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Docs: {docsUploaded}/{docsRequired}</span>
-                      <span className={daysLeft <= 5 ? 'text-destructive font-medium' : 'text-muted-foreground'}>
-                        {daysLeft > 0 ? `${daysLeft}d left` : 'Overdue!'}
+                      <span className={cn(
+                        daysLeft <= 0 ? 'text-destructive font-bold' :
+                        daysLeft <= 5 ? 'text-warning font-medium' : 'text-muted-foreground'
+                      )}>
+                        {daysLeft > 0 ? `${daysLeft}d left` : `${Math.abs(daysLeft)}d overdue!`}
                       </span>
                     </div>
+                    <p className="text-[10px] text-muted-foreground">Last updated: {formatDate(claim.lastUpdated)}</p>
                   </div>
 
                   {/* Right: Mini Timeline */}
@@ -217,6 +372,7 @@ export const ClaimsTimeline: React.FC = () => {
                         <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] ${
                           evt.status === 'completed' ? 'bg-success/20 text-success' :
                           evt.status === 'current' ? 'bg-primary/20 text-primary ring-2 ring-primary/30' :
+                          evt.status === 'overdue' ? 'bg-destructive/20 text-destructive' :
                           'bg-muted text-muted-foreground'
                         }`}>
                           {evt.status === 'completed' ? <CheckCircle className="w-3.5 h-3.5" /> : (i + 1)}
@@ -228,110 +384,251 @@ export const ClaimsTimeline: React.FC = () => {
                     ))}
                   </div>
 
-                  <Button size="sm" variant="outline" onClick={e => { e.stopPropagation(); setSelectedClaim(claim); }}>
-                    <Eye className="w-4 h-4 mr-1" /> View
-                  </Button>
+                  {/* Actions */}
+                  <div className="flex items-center gap-2">
+                    <Button size="sm" variant="outline" onClick={e => { e.stopPropagation(); setSelectedClaim(claim); setActiveDetailTab('timeline'); }}>
+                      <Eye className="w-4 h-4 mr-1" /> View
+                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild onClick={e => e.stopPropagation()}>
+                        <Button size="sm" variant="ghost"><MoreHorizontal className="w-4 h-4" /></Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Quick Actions</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => handleClaimAction(claim, 'approve')}>
+                          <ThumbsUp className="w-4 h-4 mr-2 text-success" /> Approve Claim
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleClaimAction(claim, 'reject')}>
+                          <ThumbsDown className="w-4 h-4 mr-2 text-destructive" /> Reject Claim
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => handleClaimAction(claim, 'escalate')}>
+                          <AlertTriangle className="w-4 h-4 mr-2 text-warning" /> Escalate
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleClaimAction(claim, 'assign')}>
+                          <Star className="w-4 h-4 mr-2 text-primary" /> Assign Investigator
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleClaimAction(claim, 'request_docs')}>
+                          <Upload className="w-4 h-4 mr-2 text-secondary" /> Request Documents
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleClaimAction(claim, 'call_claimant')}>
+                          <Phone className="w-4 h-4 mr-2" /> Call Claimant
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
                 </div>
               </CardContent>
             </Card>
           );
         })}
+
+        {filtered.length === 0 && (
+          <Card className="card-enhanced">
+            <CardContent className="p-8 text-center">
+              <Search className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+              <p className="text-sm text-muted-foreground">No claims match your filters.</p>
+              <Button variant="link" onClick={() => { setSearchTerm(''); setStatusFilter('all'); setPriorityFilter('all'); }}>Clear filters</Button>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
-      {/* Detail Dialog */}
+      {/* Enhanced Detail Dialog */}
       <Dialog open={!!selectedClaim} onOpenChange={open => { if (!open) setSelectedClaim(null); }}>
-        <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+            <DialogTitle className="flex items-center gap-2 flex-wrap">
               {selectedClaim?.claimNumber}
               {selectedClaim && <Badge className={statusConfig[selectedClaim.status]?.color}>{statusConfig[selectedClaim.status]?.label}</Badge>}
+              {selectedClaim && <Badge className={priorityConfig[selectedClaim.priority]?.color} variant="outline">
+                {priorityConfig[selectedClaim.priority]?.label} Priority
+              </Badge>}
             </DialogTitle>
           </DialogHeader>
 
           {selectedClaim && (
-            <div className="space-y-6 mt-4">
-              {/* Claim Summary */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-                <div><span className="text-muted-foreground text-xs">Claimant</span><p className="font-medium">{selectedClaim.claimant}</p></div>
-                <div><span className="text-muted-foreground text-xs">Amount</span><p className="font-bold text-primary">{formatCurrency(selectedClaim.claimAmount)}</p></div>
-                <div><span className="text-muted-foreground text-xs">Filed</span><p className="font-medium">{formatDate(selectedClaim.filedDate)}</p></div>
-                <div>
+            <div className="space-y-4 mt-2">
+              {/* Claim Summary Cards */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="p-3 rounded-lg bg-muted/50">
+                  <span className="text-muted-foreground text-xs">Claimant</span>
+                  <p className="font-medium text-sm">{selectedClaim.claimant}</p>
+                </div>
+                <div className="p-3 rounded-lg bg-muted/50">
+                  <span className="text-muted-foreground text-xs">Claim Amount</span>
+                  <p className="font-bold text-primary text-sm">{formatCurrency(selectedClaim.claimAmount)}</p>
+                </div>
+                <div className="p-3 rounded-lg bg-muted/50">
+                  <span className="text-muted-foreground text-xs">Filed Date</span>
+                  <p className="font-medium text-sm">{formatDate(selectedClaim.filedDate)}</p>
+                </div>
+                <div className={cn('p-3 rounded-lg', getDaysRemaining(selectedClaim.slaDeadline) <= 5 ? 'bg-destructive/5 border border-destructive/20' : 'bg-muted/50')}>
                   <span className="text-muted-foreground text-xs">SLA Deadline</span>
-                  <p className={`font-medium ${getDaysRemaining(selectedClaim.slaDeadline) <= 5 ? 'text-destructive' : ''}`}>
+                  <p className={cn('font-medium text-sm', getDaysRemaining(selectedClaim.slaDeadline) <= 5 ? 'text-destructive' : '')}>
                     {formatDate(selectedClaim.slaDeadline)}
+                    <span className="text-[10px] ml-1">
+                      ({getDaysRemaining(selectedClaim.slaDeadline) > 0 ? `${getDaysRemaining(selectedClaim.slaDeadline)}d left` : 'Overdue!'})
+                    </span>
                   </p>
                 </div>
               </div>
 
-              <Separator />
+              {/* Assigned To & Action Buttons */}
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3 rounded-lg border bg-muted/30">
+                <div className="flex items-center gap-2">
+                  <Avatar className="w-8 h-8">
+                    <AvatarFallback className="text-xs bg-primary/10 text-primary">{selectedClaim.assignedTo.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <p className="text-xs text-muted-foreground">Assigned To</p>
+                    <p className="text-sm font-medium">{selectedClaim.assignedTo}</p>
+                  </div>
+                </div>
+                <div className="flex gap-2 flex-wrap">
+                  <Button size="sm" onClick={() => handleClaimAction(selectedClaim, 'approve')} className="bg-success hover:bg-success/90 text-success-foreground">
+                    <ThumbsUp className="w-3.5 h-3.5 mr-1" /> Approve
+                  </Button>
+                  <Button size="sm" variant="destructive" onClick={() => handleClaimAction(selectedClaim, 'reject')}>
+                    <XCircle className="w-3.5 h-3.5 mr-1" /> Reject
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => handleClaimAction(selectedClaim, 'escalate')}>
+                    <AlertTriangle className="w-3.5 h-3.5 mr-1" /> Escalate
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => handleClaimAction(selectedClaim, 'request_docs')}>
+                    <Upload className="w-3.5 h-3.5 mr-1" /> Request Docs
+                  </Button>
+                </div>
+              </div>
 
-              {/* Timeline */}
-              <div>
-                <h3 className="font-semibold text-sm mb-4 text-foreground">Claim Timeline</h3>
-                <div className="space-y-0">
-                  {selectedClaim.events.map((evt, i) => {
-                    const Icon = evt.icon;
-                    return (
-                      <div key={evt.id} className="flex gap-4">
-                        {/* Vertical line + dot */}
-                        <div className="flex flex-col items-center">
-                          <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                            evt.status === 'completed' ? 'bg-success/20 text-success' :
-                            evt.status === 'current' ? 'bg-primary text-primary-foreground ring-4 ring-primary/20' :
-                            evt.status === 'overdue' ? 'bg-destructive/20 text-destructive' :
-                            'bg-muted text-muted-foreground'
-                          }`}>
-                            <Icon className="w-4 h-4" />
-                          </div>
-                          {i < selectedClaim.events.length - 1 && (
-                            <div className={`w-0.5 flex-1 min-h-[24px] ${
-                              evt.status === 'completed' ? 'bg-success/30' : 'bg-border'
-                            }`} />
-                          )}
-                        </div>
+              {/* Tabbed Content */}
+              <Tabs value={activeDetailTab} onValueChange={setActiveDetailTab}>
+                <TabsList className="w-full grid grid-cols-3">
+                  <TabsTrigger value="timeline" className="text-xs sm:text-sm">Timeline</TabsTrigger>
+                  <TabsTrigger value="documents" className="text-xs sm:text-sm">Documents ({selectedClaim.documents.filter(d => d.uploaded).length}/{selectedClaim.documents.length})</TabsTrigger>
+                  <TabsTrigger value="notes" className="text-xs sm:text-sm">
+                    Notes ({getNotesForClaim(selectedClaim.claimNumber, selectedClaim.notes).length})
+                  </TabsTrigger>
+                </TabsList>
 
-                        {/* Content */}
-                        <div className="pb-6 flex-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <p className="font-medium text-sm text-foreground">{evt.title}</p>
-                            {evt.status === 'current' && <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary">Current</Badge>}
+                {/* Timeline Tab */}
+                <TabsContent value="timeline" className="mt-4">
+                  <div className="space-y-0">
+                    {selectedClaim.events.map((evt, i) => {
+                      const Icon = evt.icon;
+                      return (
+                        <div key={evt.id} className="flex gap-4">
+                          <div className="flex flex-col items-center">
+                            <div className={cn('w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0', 
+                              evt.status === 'completed' ? 'bg-success/20 text-success' :
+                              evt.status === 'current' ? 'bg-primary text-primary-foreground ring-4 ring-primary/20' :
+                              evt.status === 'overdue' ? 'bg-destructive/20 text-destructive' :
+                              'bg-muted text-muted-foreground'
+                            )}>
+                              <Icon className="w-4 h-4" />
+                            </div>
+                            {i < selectedClaim.events.length - 1 && (
+                              <div className={cn('w-0.5 flex-1 min-h-[24px]', evt.status === 'completed' ? 'bg-success/30' : 'bg-border')} />
+                            )}
                           </div>
-                          <p className="text-xs text-muted-foreground mt-0.5">{evt.description}</p>
-                          <div className="flex gap-3 mt-1 text-[11px] text-muted-foreground">
-                            {evt.date && <span>{formatDate(evt.date)}</span>}
-                            {evt.actor && <span>by {evt.actor}</span>}
+                          <div className="pb-6 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <p className="font-medium text-sm text-foreground">{evt.title}</p>
+                              {evt.status === 'current' && <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary animate-pulse">Current Step</Badge>}
+                              {evt.status === 'overdue' && <Badge variant="outline" className="text-[10px] bg-destructive/10 text-destructive">Overdue</Badge>}
+                            </div>
+                            <p className="text-xs text-muted-foreground mt-0.5">{evt.description}</p>
+                            <div className="flex gap-3 mt-1 text-[11px] text-muted-foreground">
+                              {evt.date && <span>{formatDate(evt.date)}</span>}
+                              {evt.actor && <span>by {evt.actor}</span>}
+                            </div>
                           </div>
                         </div>
+                      );
+                    })}
+                  </div>
+                </TabsContent>
+
+                {/* Documents Tab */}
+                <TabsContent value="documents" className="mt-4">
+                  <div className="space-y-2">
+                    {selectedClaim.documents.map(doc => (
+                      <div key={doc.name} className={cn(
+                        'flex items-center justify-between p-3 rounded-lg border transition-all',
+                        doc.uploaded ? 'bg-success/5 border-success/20' : 'bg-destructive/5 border-destructive/20'
+                      )}>
+                        <div className="flex items-center gap-2">
+                          {doc.uploaded ? <CheckCircle className="w-4 h-4 text-success" /> : <AlertTriangle className="w-4 h-4 text-destructive" />}
+                          <span className="text-sm">{doc.name}</span>
+                          {doc.required && <Badge variant="outline" className="text-[9px]">Required</Badge>}
+                        </div>
+                        {!doc.uploaded && (
+                          <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => handleClaimAction(selectedClaim, 'request_docs')}>
+                            <Send className="w-3 h-3 mr-1" /> Remind
+                          </Button>
+                        )}
+                        {doc.uploaded && (
+                          <Button size="sm" variant="ghost" className="text-xs h-7">
+                            <Eye className="w-3 h-3 mr-1" /> View
+                          </Button>
+                        )}
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <Separator />
-
-              {/* Document Checklist */}
-              <div>
-                <h3 className="font-semibold text-sm mb-3 text-foreground">Document Checklist</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {selectedClaim.documents.map(doc => (
-                    <div key={doc.name} className={`flex items-center gap-2 p-2.5 rounded-lg border text-sm ${
-                      doc.uploaded ? 'bg-success/5 border-success/20' : 'bg-destructive/5 border-destructive/20'
-                    }`}>
-                      {doc.uploaded
-                        ? <CheckCircle className="w-4 h-4 text-success flex-shrink-0" />
-                        : <AlertTriangle className="w-4 h-4 text-destructive flex-shrink-0" />
-                      }
-                      <span className="flex-1">{doc.name}</span>
-                      {doc.required && !doc.uploaded && (
-                        <Button size="sm" variant="outline" className="h-6 text-[10px]" onClick={() => toast({ title: 'Reminder Sent', description: `Document reminder sent for ${doc.name}` })}>
-                          Remind
-                        </Button>
-                      )}
+                    ))}
+                    <div className="pt-3 flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">
+                        {selectedClaim.documents.filter(d => d.uploaded).length} of {selectedClaim.documents.length} uploaded
+                      </span>
+                      <Progress value={(selectedClaim.documents.filter(d => d.uploaded).length / selectedClaim.documents.length) * 100} className="w-32 h-2" />
                     </div>
-                  ))}
-                </div>
-              </div>
+                  </div>
+                </TabsContent>
+
+                {/* Notes Tab */}
+                <TabsContent value="notes" className="mt-4 space-y-4">
+                  {/* Add Note */}
+                  <div className="flex gap-2">
+                    <Textarea
+                      placeholder="Add an internal note..."
+                      value={newNote}
+                      onChange={e => setNewNote(e.target.value)}
+                      className="min-h-[60px] text-sm flex-1"
+                    />
+                    <Button size="sm" className="self-end" onClick={() => handleAddNote(selectedClaim.claimNumber)} disabled={!newNote.trim()}>
+                      <Send className="w-4 h-4" />
+                    </Button>
+                  </div>
+
+                  {/* Notes List */}
+                  <div className="space-y-3">
+                    {getNotesForClaim(selectedClaim.claimNumber, selectedClaim.notes).length === 0 && (
+                      <p className="text-sm text-muted-foreground text-center py-4">No notes yet. Add the first note above.</p>
+                    )}
+                    {getNotesForClaim(selectedClaim.claimNumber, selectedClaim.notes)
+                      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+                      .map(note => (
+                      <div key={note.id} className={cn(
+                        'p-3 rounded-lg border',
+                        note.type === 'system' ? 'bg-muted/30 border-border' :
+                        note.type === 'customer' ? 'bg-primary/5 border-primary/20' :
+                        'bg-card border-border'
+                      )}>
+                        <div className="flex items-center justify-between mb-1">
+                          <div className="flex items-center gap-2">
+                            <Avatar className="w-5 h-5">
+                              <AvatarFallback className="text-[8px] bg-primary/10 text-primary">{note.author.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <span className="text-xs font-medium">{note.author}</span>
+                            <Badge variant="outline" className="text-[9px]">{note.type}</Badge>
+                          </div>
+                          <span className="text-[10px] text-muted-foreground">{formatDate(note.date)}</span>
+                        </div>
+                        <p className="text-sm text-foreground">{note.content}</p>
+                      </div>
+                    ))}
+                  </div>
+                </TabsContent>
+              </Tabs>
             </div>
           )}
         </DialogContent>
