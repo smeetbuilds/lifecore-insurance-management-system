@@ -121,7 +121,7 @@ export const DashboardOverview: React.FC = () => {
 
   const metrics = [
     { title: 'Total Policies Active', value: '12,847', subtitle: 'Across all product lines', icon: FileText, trend: { value: 3.2, isPositive: true }, variant: 'default' as const, spark: sparklineData.policies, sparkColor: 'hsl(213, 68%, 29%)' },
-    { title: 'Monthly Premium Income', value: '$2.3M', subtitle: 'Current month collection', icon: DollarSign, trend: { value: 8.1, isPositive: true }, variant: 'success' as const, spark: sparklineData.revenue, sparkColor: 'hsl(142, 71%, 45%)' },
+    { title: 'Monthly Premium Income', value: formatCurrency(2300000, true), subtitle: 'Current month collection', icon: DollarSign, trend: { value: 8.1, isPositive: true }, variant: 'success' as const, spark: sparklineData.revenue, sparkColor: 'hsl(142, 71%, 45%)' },
     { title: 'Pending Claims', value: '247', subtitle: 'Requiring attention', icon: Shield, trend: { value: -12.5, isPositive: true }, variant: 'warning' as const, spark: sparklineData.claims, sparkColor: 'hsl(34, 100%, 55%)' },
     { title: 'Active Customers', value: '8,924', subtitle: 'Registered customers', icon: Users, trend: { value: 5.7, isPositive: true }, variant: 'default' as const, spark: sparklineData.customers, sparkColor: 'hsl(213, 68%, 50%)' },
   ];
