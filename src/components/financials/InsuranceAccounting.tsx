@@ -226,9 +226,10 @@ export const InsuranceAccounting: React.FC = () => {
                 <CardDescription className="text-xs">Monthly collection by source with collection rate</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="h-[300px]">
+                <p className="text-[10px] text-muted-foreground mb-2 flex items-center gap-1"><Eye className="w-3 h-3" />Click on chart bars to drill down</p>
+                <div className="h-[280px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <ComposedChart data={premiumCollectionTrend}>
+                    <ComposedChart data={premiumCollectionTrend} onClick={handleCollectionClick} style={{ cursor: 'pointer' }}>
                       <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                       <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
                       <YAxis yAxisId="left" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => `${(v / 1000000).toFixed(1)}M`} />
