@@ -103,6 +103,7 @@ const AppRoutes = () => (
       <Route path="crm/portal" element={<CustomerPortal />} />
       <Route path="crm/analytics" element={<CRMAnalytics />} />
       <Route path="crm/communications" element={<CommunicationCenter />} />
+      <Route path="crm/templates" element={<CommunicationTemplates />} />
       <Route path="crm/tasks" element={<TaskAutomation />} />
       
       {/* Analytics Routes */}
