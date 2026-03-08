@@ -9,12 +9,27 @@
 
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { FileText, Users, Shield, BarChart3, Settings, Home, Calculator, ChevronDown, ExternalLink } from 'lucide-react';
+import { FileText, Users, Shield, BarChart3, Settings, Home, Calculator, ChevronDown, ExternalLink, Lock } from 'lucide-react';
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { useUser } from '@/contexts/UserContext';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
-const navigationItems = [{
+interface NavSubItem {
+  title: string;
+  url: string;
+}
+
+interface NavItem {
+  title: string;
+  url: string;
+  icon: React.ElementType;
+  group: string;
+  subItems?: NavSubItem[];
+}
+
+const navigationItems: NavItem[] = [{
   title: 'Dashboard',
   url: '/',
   icon: Home,
@@ -96,19 +111,36 @@ export function AppSidebar() {
   const { state } = useSidebar();
   const location = useLocation();
   const collapsed = state === 'collapsed';
+  const { canAccess, user } = useUser();
   
   const isActive = (path: string) => {
     if (path === '/') return location.pathname === '/';
     return location.pathname.startsWith(path);
   };
   
-  const isParentActive = (item: typeof navigationItems[0]) => {
+  const isParentActive = (item: NavItem) => {
     if (isActive(item.url)) return true;
     if (item.subItems) {
       return item.subItems.some(subItem => isActive(subItem.url));
     }
     return false;
   };
+
+  // Filter nav items by role permissions
+  const filterNavItems = (items: NavItem[]): NavItem[] => {
+    return items
+      .map(item => {
+        if (item.subItems) {
+          const accessibleSubs = item.subItems.filter(sub => canAccess(sub.url));
+          if (accessibleSubs.length === 0) return null;
+          return { ...item, subItems: accessibleSubs };
+        }
+        return canAccess(item.url) ? item : null;
+      })
+      .filter(Boolean) as NavItem[];
+  };
+
+  const filteredItems = filterNavItems(navigationItems);
   
   const getNavClassName = (path: string, isSubItem = false) => {
     const baseClasses = `flex items-center w-full transition-all duration-200 ${isSubItem ? 'px-3 py-1.5 text-xs' : 'px-3 py-2 text-sm'} rounded-lg`;
@@ -117,11 +149,11 @@ export function AppSidebar() {
       : `${baseClasses} text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground`;
   };
   
-  const groupedItems = navigationItems.reduce((acc, item) => {
+  const groupedItems = filteredItems.reduce((acc, item) => {
     if (!acc[item.group]) acc[item.group] = [];
     acc[item.group].push(item);
     return acc;
-  }, {} as Record<string, typeof navigationItems>);
+  }, {} as Record<string, NavItem[]>);
   
   return (
     <Sidebar className={cn(
@@ -142,6 +174,16 @@ export function AppSidebar() {
         </div>
         <SidebarTrigger className="hidden md:flex text-sidebar-foreground hover:bg-sidebar-accent/20 btn-mobile focus-enhanced" />
       </div>
+
+      {/* Role Badge */}
+      {!collapsed && (
+        <div className="px-4 py-2 border-b border-sidebar-border/20">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-sidebar-accent/30">
+            <Lock className="w-3 h-3 text-sidebar-foreground/60" />
+            <span className="text-[11px] font-medium text-sidebar-foreground/80 truncate">{user.role}</span>
+          </div>
+        </div>
+      )}
 
       <SidebarContent className="p-3 scrollbar-enhanced">
         {Object.entries(groupedItems).map(([group, items]) => (
@@ -221,7 +263,7 @@ export function AppSidebar() {
 
 // Collapsible navigation item component
 interface CollapsibleNavItemProps {
-  item: typeof navigationItems[0];
+  item: NavItem;
   collapsed: boolean;
   isParentActive: boolean;
   isActive: (path: string) => boolean;
