@@ -61,7 +61,7 @@ export function exportToPDF<T extends Record<string, unknown>>(
     .footer { margin-top:24px; font-size:10px; color:#999; text-align:center; border-top:1px solid #ddd; padding-top:12px; }
   </style></head><body>
     <div class="header">
-      <div class="title">${title}</div>
+      <div class="title">${esc(title)}</div>
       <div class="meta">Generated: ${new Date().toLocaleDateString()}<br/>Records: ${data.length}</div>
     </div>
     <table><thead><tr>${headerRow}</tr></thead><tbody>${bodyRows}</tbody></table>
