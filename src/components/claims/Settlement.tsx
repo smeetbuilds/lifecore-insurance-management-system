@@ -141,10 +141,24 @@ export const Settlement: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" className="sm:size-default">
-            <Download className="w-4 h-4 sm:mr-2" />
-            <span className="hidden sm:inline">Export</span>
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm">
+                <Download className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Export</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Export Settlements</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => exportToCSV(filteredSettlements as unknown as Record<string, unknown>[], settlementColumns, 'settlements')}>
+                Export as CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportToPDF(filteredSettlements as unknown as Record<string, unknown>[], settlementColumns, 'Settlement Report', 'settlements')}>
+                Export as PDF
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground">
             <Send className="w-4 h-4 sm:mr-2" />
             <span className="hidden sm:inline">Process Batch</span>

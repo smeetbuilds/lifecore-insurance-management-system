@@ -157,10 +157,30 @@ export const Underwriting: React.FC = () => {
             Risk assessment, application review, and policy approval workflows
           </p>
         </div>
-        <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
-          <ClipboardCheck className="w-4 h-4 mr-2" />
-          Start Review
-        </Button>
+        <div className="flex gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm">
+                <Download className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Export</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Export Applications</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => exportToCSV(filteredApplications as unknown as Record<string, unknown>[], underwritingColumns, 'underwriting')}>
+                Export as CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportToPDF(filteredApplications as unknown as Record<string, unknown>[], underwritingColumns, 'Underwriting Report', 'underwriting')}>
+                Export as PDF
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
+            <ClipboardCheck className="w-4 h-4 mr-2" />
+            Start Review
+          </Button>
+        </div>
       </div>
 
       {/* Quick Stats */}

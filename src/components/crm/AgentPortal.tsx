@@ -248,13 +248,33 @@ export const AgentPortal: React.FC = () => {
             Manage agent relationships, performance, and commissions
           </p>
         </div>
-        <Button 
-          onClick={handleOpenAdd}
-          className="bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Add Agent
-        </Button>
+        <div className="flex gap-2 w-full sm:w-auto">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline">
+                <Download className="w-4 h-4 mr-2" />
+                Export
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuLabel>Export Agents</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => exportToCSV(filteredAgents as unknown as Record<string, unknown>[], agentColumns, 'agents')}>
+                Export as CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportToPDF(filteredAgents as unknown as Record<string, unknown>[], agentColumns, 'Agent Report', 'agents')}>
+                Export as PDF
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button 
+            onClick={handleOpenAdd}
+            className="bg-primary hover:bg-primary-hover text-primary-foreground flex-1 sm:flex-none"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Add Agent
+          </Button>
+        </div>
       </div>
 
       {/* Quick Stats */}

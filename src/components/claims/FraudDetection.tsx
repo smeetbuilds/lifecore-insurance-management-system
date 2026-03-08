@@ -235,6 +235,24 @@ export const FraudDetection: React.FC = () => {
           </p>
         </div>
         <div className="flex gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="sm:size-default w-full sm:w-auto">
+                <Download className="w-4 h-4 mr-2" />
+                <span className="hidden sm:inline">Export</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Export Fraud Cases</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => exportToCSV(filteredCases as unknown as Record<string, unknown>[], fraudColumns, 'fraud-cases')}>
+                Export as CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportToPDF(filteredCases as unknown as Record<string, unknown>[], fraudColumns, 'Fraud Detection Report', 'fraud-cases')}>
+                Export as PDF
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Button variant="outline" size="sm" className="sm:size-default w-full sm:w-auto">
             <ShieldAlert className="w-4 h-4 mr-2" />
             <span className="hidden sm:inline">Run Analysis</span>
