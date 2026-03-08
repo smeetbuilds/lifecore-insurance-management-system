@@ -49,6 +49,7 @@ import { RenewalTracker } from "@/components/policy/RenewalTracker";
 import { ClaimsTimeline } from "@/components/claims/ClaimsTimeline";
 import { CommunicationTemplates } from "@/components/crm/CommunicationTemplates";
 import { AgentPerformance } from "@/components/analytics/AgentPerformance";
+import { BulkCampaigns } from "@/components/crm/BulkCampaigns";
 import { Settings } from "@/components/settings/Settings";
 import NotFound from "./pages/NotFound";
 import type { Permission } from "@/lib/rbac";
@@ -114,6 +115,7 @@ const AppRoutes = () => (
       <Route path="crm/communications" element={<RoleGuard permission="communications:view"><CommunicationCenter /></RoleGuard>} />
       <Route path="crm/templates" element={<RoleGuard permission="communications:view"><CommunicationTemplates /></RoleGuard>} />
       <Route path="crm/tasks" element={<RoleGuard permission="communications:view"><TaskAutomation /></RoleGuard>} />
+      <Route path="crm/campaigns" element={<RoleGuard permission="communications:view"><BulkCampaigns /></RoleGuard>} />
       
       {/* Analytics Routes */}
       <Route path="analytics/executive" element={<RoleGuard permission="analytics:view"><ExecutiveDashboard /></RoleGuard>} />
