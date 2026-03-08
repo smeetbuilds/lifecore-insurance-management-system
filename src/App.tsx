@@ -43,6 +43,7 @@ import { CommissionTracker } from "@/components/crm/CommissionTracker";
 import { BusinessIntelligence } from "@/components/analytics/BusinessIntelligence";
 import { RegulatoryReporting } from "@/components/analytics/RegulatoryReporting";
 import { PremiumCalculator } from "@/components/policy/PremiumCalculator";
+import { PolicyDocumentGenerator } from "@/components/policy/PolicyDocumentGenerator";
 import { Settings } from "@/components/settings/Settings";
 import NotFound from "./pages/NotFound";
 
@@ -75,6 +76,7 @@ const AppRoutes = () => (
       <Route path="policy-admin/new-policy" element={<NewPolicyIssuance />} />
       <Route path="policy-admin/endorsements" element={<PolicyEndorsements />} />
       <Route path="policy-admin/calculator" element={<PremiumCalculator />} />
+      <Route path="policy-admin/doc-generator" element={<PolicyDocumentGenerator />} />
       
       {/* Claims Routes */}
       <Route path="claims/processing" element={<ClaimsProcessing />} />
