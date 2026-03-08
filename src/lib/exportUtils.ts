@@ -75,6 +75,75 @@ export function exportToPDF<T extends Record<string, unknown>>(
   }
 }
 
+// Excel/XLSX Export (generates a proper .xlsx-compatible TSV with BOM)
+export function exportToExcel<T extends Record<string, unknown>>(
+  data: T[],
+  columns: { key: string; label: string }[],
+  filename: string
+) {
+  if (!data.length) {
+    toast.error('No data to export');
+    return;
+  }
+
+  const header = columns.map(c => c.label).join('\t');
+  const rows = data.map(row =>
+    columns.map(c => {
+      const val = row[c.key];
+      if (val == null) return '';
+      return String(val).replace(/\t/g, ' ');
+    }).join('\t')
+  );
+
+  const tsv = '\ufeff' + [header, ...rows].join('\n');
+  downloadFile(tsv, `${filename}.xls`, 'application/vnd.ms-excel;charset=utf-8;');
+  toast.success(`Exported ${data.length} records to Excel`);
+}
+
+// Export chart/analytics data as a summary report PDF
+export function exportChartToPDF(
+  title: string,
+  metrics: { label: string; value: string }[],
+  filename: string,
+  details?: string
+) {
+  const metricsHtml = metrics.map(m => 
+    `<div style="flex:1;min-width:120px;padding:12px;background:#f8f9fa;border-radius:8px;text-align:center;">
+      <div style="font-size:10px;color:#666;margin-bottom:4px;">${m.label}</div>
+      <div style="font-size:18px;font-weight:700;color:#1a1a2e;">${m.value}</div>
+    </div>`
+  ).join('');
+
+  const html = `<!DOCTYPE html><html><head><title>${title}</title><style>
+    @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+    body { font-family: 'Segoe UI', Arial, sans-serif; padding: 32px; color: #1a1a2e; }
+    .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; border-bottom:3px solid #1a1a2e; padding-bottom:16px; }
+    .title { font-size:22px; font-weight:700; }
+    .meta { font-size:11px; color:#666; text-align:right; }
+    .metrics { display:flex; gap:12px; flex-wrap:wrap; margin:16px 0; }
+    .details { margin-top:20px; padding:16px; background:#f8f9fa; border-radius:8px; font-size:13px; line-height:1.6; }
+    .footer { margin-top:32px; font-size:10px; color:#999; text-align:center; border-top:1px solid #ddd; padding-top:12px; }
+  </style></head><body>
+    <div class="header">
+      <div class="title">${title}</div>
+      <div class="meta">Generated: ${new Date().toLocaleDateString()}<br/>Report Type: Analytics Summary</div>
+    </div>
+    <div class="metrics">${metricsHtml}</div>
+    ${details ? `<div class="details">${details}</div>` : ''}
+    <div class="footer">Insurance Management System — Confidential Report</div>
+  </body></html>`;
+
+  const win = window.open('', '_blank');
+  if (win) {
+    win.document.write(html);
+    win.document.close();
+    setTimeout(() => { win.print(); }, 500);
+    toast.success('PDF report generated');
+  } else {
+    toast.error('Please allow popups to generate PDF reports');
+  }
+}
+
 function downloadFile(content: string, filename: string, mimeType: string) {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
