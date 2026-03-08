@@ -43,6 +43,7 @@ import { CommissionTracker } from "@/components/crm/CommissionTracker";
 import { BusinessIntelligence } from "@/components/analytics/BusinessIntelligence";
 import { RegulatoryReporting } from "@/components/analytics/RegulatoryReporting";
 import { PremiumCalculator } from "@/components/policy/PremiumCalculator";
+import { PolicyDocumentGenerator } from "@/components/policy/PolicyDocumentGenerator";
 import { Settings } from "@/components/settings/Settings";
 import NotFound from "./pages/NotFound";
 
