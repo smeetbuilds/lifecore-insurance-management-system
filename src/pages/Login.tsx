@@ -54,12 +54,7 @@ const Login: React.FC = () => {
     // Simulate API call
     await new Promise(r => setTimeout(r, 1200));
 
-    const demo = demoAccounts.find(a => a.email === email && a.password === password);
-    if (demo) {
-      login({ name: demo.name, email: demo.email, role: demo.role });
-      toast.success(`Welcome back, ${demo.name}!`, { description: `Logged in as ${demo.role}` });
-      navigate('/');
-    } else if (email.includes('@') && password.length >= 4) {
+    if (email.includes('@') && password.length >= 4) {
       // Accept any valid-looking credentials for demo
       const name = email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
       login({ name, email, role: 'Insurance Agent' });
