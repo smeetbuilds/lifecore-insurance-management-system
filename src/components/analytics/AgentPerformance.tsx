@@ -307,6 +307,21 @@ export const AgentPerformance: React.FC = () => {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Cross-module Navigation */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm flex items-center gap-2"><ExternalLink className="w-4 h-4" />Quick Navigation</CardTitle>
+          <CardDescription className="text-xs">Jump to related modules</CardDescription>
+        </CardHeader>
+        <CardContent className="flex gap-2 flex-wrap">
+          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate('/crm/agents')}><ExternalLink className="w-3 h-3 mr-1" />Agent Portal</Button>
+          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate('/crm/commissions')}><ExternalLink className="w-3 h-3 mr-1" />Commission Tracker</Button>
+          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate('/crm/customers')}><ExternalLink className="w-3 h-3 mr-1" />Customer Management</Button>
+          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate('/policy-admin/lifecycle')}><ExternalLink className="w-3 h-3 mr-1" />Policy Lifecycle</Button>
+          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate('/analytics/executive')}><ExternalLink className="w-3 h-3 mr-1" />Executive Dashboard</Button>
+        </CardContent>
+      </Card>
     </div>
   );
 };
