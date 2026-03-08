@@ -436,8 +436,8 @@ export const PolicyRenewals: React.FC = () => {
                       </div>
                     </TableCell>
                     <TableCell>{renewal.customerName}</TableCell>
-                    <TableCell>${renewal.currentPremium.toLocaleString()}</TableCell>
-                    <TableCell>${renewal.renewalPremium.toLocaleString()}</TableCell>
+                    <TableCell>{formatCurrency(renewal.currentPremium)}</TableCell>
+                    <TableCell>{formatCurrency(renewal.renewalPremium)}</TableCell>
                     <TableCell>
                       <span className={getPremiumChangeColor(renewal.currentPremium, renewal.renewalPremium)}>
                         {calculatePremiumChange(renewal.currentPremium, renewal.renewalPremium)}
