@@ -71,6 +71,7 @@ const navigationItems = [{
     { title: 'Customer Portal', url: '/crm/portal' },
     { title: 'CRM Analytics', url: '/crm/analytics' },
     { title: 'Communications', url: '/crm/communications' },
+    { title: 'Templates', url: '/crm/templates' },
     { title: 'Tasks & Automation', url: '/crm/tasks' }
   ]
 }, {
