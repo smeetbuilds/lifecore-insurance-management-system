@@ -142,7 +142,7 @@ export const PolicyLifecycle: React.FC = () => {
           { label: 'Pending UW', value: '234', icon: Clock, color: 'text-warning', bg: 'bg-warning/10', change: '-12%' },
           { label: 'Due Renewal', value: '567', icon: Bell, color: 'text-secondary', bg: 'bg-secondary/10', change: '+8%' },
           { label: 'Grace Period', value: '89', icon: AlertCircle, color: 'text-destructive', bg: 'bg-destructive/10', change: '-3%' },
-          { label: 'Premium/Mo', value: `$${(totalPremium / 1000).toFixed(0)}K`, icon: DollarSign, color: 'text-primary', bg: 'bg-primary/10', change: '+7.4%' },
+          { label: 'Premium/Mo', value: formatCurrency(totalPremium, true), icon: DollarSign, color: 'text-primary', bg: 'bg-primary/10', change: '+7.4%' },
         ].map((stat) => (
           <Card key={stat.label} className="card-enhanced group hover:shadow-floating transition-all">
             <CardContent className="p-3">
