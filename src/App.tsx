@@ -11,9 +11,10 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { UserProvider } from "@/contexts/UserContext";
+import { UserProvider, useUser } from "@/contexts/UserContext";
+import Login from "./pages/Login";
 import Index from "./pages/Index";
 import { PolicyLifecycle } from "@/components/policy/PolicyLifecycle";
 import { PolicyRenewals } from "@/components/policy/PolicyRenewals";
@@ -44,6 +45,67 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
+const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { isAuthenticated } = useUser();
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+};
+
+const PublicRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { isAuthenticated } = useUser();
+  if (isAuthenticated) return <Navigate to="/" replace />;
+  return <>{children}</>;
+};
+
+const AppRoutes = () => (
+  <Routes>
+    <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+    <Route path="/" element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
+      <Route index element={<Index />} />
+      
+      {/* Policy Admin Routes */}
+      <Route path="policy-admin/lifecycle" element={<PolicyLifecycle />} />
+      <Route path="policy-admin/premium" element={<PremiumManagement />} />
+      <Route path="policy-admin/underwriting" element={<Underwriting />} />
+      <Route path="policy-admin/documents" element={<Documents />} />
+      <Route path="policy-admin/renewals" element={<PolicyRenewals />} />
+      <Route path="policy-admin/new-policy" element={<NewPolicyIssuance />} />
+      <Route path="policy-admin/endorsements" element={<PolicyEndorsements />} />
+      
+      {/* Claims Routes */}
+      <Route path="claims/processing" element={<ClaimsProcessing />} />
+      <Route path="claims/investigation" element={<Investigation />} />
+      <Route path="claims/settlement" element={<Settlement />} />
+      <Route path="claims/fraud" element={<FraudDetection />} />
+      
+      {/* Financials Routes */}
+      <Route path="financials/ledger" element={<GeneralLedger />} />
+      <Route path="financials/insurance" element={<InsuranceAccounting />} />
+      <Route path="financials/regulatory" element={<RegulatoryReports />} />
+      
+      {/* CRM Routes */}
+      <Route path="crm/customers" element={<CustomerManagement />} />
+      <Route path="crm/agents" element={<AgentPortal />} />
+      <Route path="crm/portal" element={<CustomerPortal />} />
+      <Route path="crm/analytics" element={<CRMAnalytics />} />
+      <Route path="crm/communications" element={<CommunicationCenter />} />
+      <Route path="crm/tasks" element={<TaskAutomation />} />
+      
+      {/* Analytics Routes */}
+      <Route path="analytics/executive" element={<ExecutiveDashboard />} />
+      <Route path="analytics/bi" element={<BusinessIntelligence />} />
+      <Route path="analytics/regulatory" element={<RegulatoryReporting />} />
+      
+      {/* Settings Route */}
+      <Route path="settings" element={<Settings />} />
+      
+      {/* System Documentation Route */}
+      <Route path="system/documentation" element={<SystemDocumentation />} />
+    </Route>
+    <Route path="*" element={<NotFound />} />
+  </Routes>
+);
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -51,53 +113,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <UserProvider>
-          <Routes>
-          <Route path="/" element={<DashboardLayout />}>
-            <Route index element={<Index />} />
-            
-            {/* Policy Admin Routes */}
-            <Route path="policy-admin/lifecycle" element={<PolicyLifecycle />} />
-            <Route path="policy-admin/premium" element={<PremiumManagement />} />
-            <Route path="policy-admin/underwriting" element={<Underwriting />} />
-            <Route path="policy-admin/documents" element={<Documents />} />
-            <Route path="policy-admin/renewals" element={<PolicyRenewals />} />
-            <Route path="policy-admin/new-policy" element={<NewPolicyIssuance />} />
-            <Route path="policy-admin/endorsements" element={<PolicyEndorsements />} />
-            
-            {/* Claims Routes */}
-            <Route path="claims/processing" element={<ClaimsProcessing />} />
-            <Route path="claims/investigation" element={<Investigation />} />
-            <Route path="claims/settlement" element={<Settlement />} />
-            <Route path="claims/fraud" element={<FraudDetection />} />
-            
-            {/* Financials Routes */}
-            <Route path="financials/ledger" element={<GeneralLedger />} />
-            <Route path="financials/insurance" element={<InsuranceAccounting />} />
-            <Route path="financials/regulatory" element={<RegulatoryReports />} />
-            
-            {/* CRM Routes */}
-            <Route path="crm/customers" element={<CustomerManagement />} />
-            <Route path="crm/agents" element={<AgentPortal />} />
-            <Route path="crm/portal" element={<CustomerPortal />} />
-            <Route path="crm/analytics" element={<CRMAnalytics />} />
-            <Route path="crm/communications" element={<CommunicationCenter />} />
-            <Route path="crm/tasks" element={<TaskAutomation />} />
-            
-            {/* Analytics Routes */}
-            <Route path="analytics/executive" element={<ExecutiveDashboard />} />
-            <Route path="analytics/bi" element={<BusinessIntelligence />} />
-            <Route path="analytics/regulatory" element={<RegulatoryReporting />} />
-            
-            {/* Settings Route */}
-            <Route path="settings" element={<Settings />} />
-            
-            {/* System Documentation Route */}
-            <Route path="system/documentation" element={<SystemDocumentation />} />
-            
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          </Route>
-          <Route path="*" element={<NotFound />} />
-          </Routes>
+          <AppRoutes />
         </UserProvider>
       </BrowserRouter>
     </TooltipProvider>
