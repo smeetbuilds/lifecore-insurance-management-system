@@ -253,7 +253,7 @@ export const Underwriting: React.FC = () => {
                         <div className="flex items-center space-x-2"><User className="w-4 h-4 text-muted-foreground" /><span>{app.applicantName}</span></div>
                       </TableCell>
                       <TableCell className="hidden xl:table-cell">{app.productType}</TableCell>
-                      <TableCell>${app.sumAssured.toLocaleString()}</TableCell>
+                      <TableCell>{formatCurrency(app.sumAssured)}</TableCell>
                       <TableCell><span className={`font-bold ${getRiskColor(app.riskScore)}`}>{app.riskScore}</span></TableCell>
                       <TableCell>
                         <Badge className={getStatusBadge(app.status)}>
