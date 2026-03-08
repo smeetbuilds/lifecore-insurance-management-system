@@ -212,7 +212,7 @@ export const Underwriting: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div><span className="text-muted-foreground">Product:</span><p className="font-medium">{app.productType}</p></div>
-                    <div><span className="text-muted-foreground">Sum Assured:</span><p className="font-medium">${app.sumAssured.toLocaleString()}</p></div>
+                    <div><span className="text-muted-foreground">Sum Assured:</span><p className="font-medium">{formatCurrency(app.sumAssured)}</p></div>
                     <div><span className="text-muted-foreground">Risk Score:</span><p className={`font-bold ${getRiskColor(app.riskScore)}`}>{app.riskScore}</p></div>
                     <div><span className="text-muted-foreground">Underwriter:</span><p className="font-medium">{app.underwriter}</p></div>
                   </div>
