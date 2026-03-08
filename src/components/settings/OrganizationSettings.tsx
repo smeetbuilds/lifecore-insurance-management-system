@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Building, Upload, Users, Plus, Trash2, Mail, Shield } from 'lucide-react';
+import { Building, Upload, Users, Plus, Trash2, Mail, Shield, DollarSign, Check } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +9,8 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
+import { useCurrency, currencies } from '@/contexts/CurrencyContext';
+import { useUser } from '@/contexts/UserContext';
 
 interface AppearanceSettingsProps {
   onClose: () => void;
@@ -30,6 +32,9 @@ const initialMembers: TeamMember[] = [
 ];
 
 export const OrganizationSettings: React.FC<AppearanceSettingsProps> = ({ onClose }) => {
+  const { currency, setCurrency } = useCurrency();
+  const { user } = useUser();
+  const isAdmin = user.role === 'Administrator';
   const [companyName, setCompanyName] = useState('InsureVisor Inc.');
   const [companyEmail, setCompanyEmail] = useState('contact@insurevisor.com');
   const [companyPhone, setCompanyPhone] = useState('+1 (555) 123-4567');
@@ -168,6 +173,65 @@ export const OrganizationSettings: React.FC<AppearanceSettingsProps> = ({ onClos
           </div>
         </CardContent>
       </Card>
+
+      {/* Currency Settings - Admin Only */}
+      {isAdmin && (
+        <Card>
+          <CardHeader className="pb-3 sm:pb-4">
+            <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+              <DollarSign className="w-4 h-4 text-success" />
+              Currency Settings
+            </CardTitle>
+            <CardDescription className="text-sm">
+              Set the default currency for all financial displays across the system
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center gap-3 p-3 rounded-lg bg-primary/5 border border-primary/20">
+              <Badge className="bg-primary/10 text-primary border-primary/20 text-xs">
+                <Shield className="w-3 h-3 mr-1" /> Super Admin
+              </Badge>
+              <span className="text-xs text-muted-foreground">Only administrators can change the system currency</span>
+            </div>
+            
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+              {currencies.map((c) => (
+                <button
+                  key={c.code}
+                  onClick={() => {
+                    setCurrency(c.code);
+                    toast.success(`Currency changed to ${c.name} (${c.symbol})`);
+                  }}
+                  className={`relative flex flex-col items-center gap-1.5 p-3 rounded-lg border-2 transition-all hover:scale-[1.02] ${
+                    currency.code === c.code
+                      ? 'border-primary bg-primary/5 shadow-sm'
+                      : 'border-border hover:border-muted-foreground/30'
+                  }`}
+                >
+                  {currency.code === c.code && (
+                    <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
+                      <Check className="w-2.5 h-2.5 text-primary-foreground" />
+                    </div>
+                  )}
+                  <span className="text-lg font-bold text-foreground">{c.symbol}</span>
+                  <span className="text-xs font-medium text-foreground">{c.code}</span>
+                  <span className="text-[10px] text-muted-foreground text-center leading-tight">{c.name}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between p-3 rounded-lg border bg-muted/30">
+              <div>
+                <p className="text-sm font-medium">Current Currency</p>
+                <p className="text-xs text-muted-foreground">Applied system-wide to all financial data</p>
+              </div>
+              <Badge variant="outline" className="text-sm font-bold gap-1">
+                {currency.symbol} {currency.code}
+              </Badge>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Team Management */}
       <Card>
