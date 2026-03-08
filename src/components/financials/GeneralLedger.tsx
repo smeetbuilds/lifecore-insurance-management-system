@@ -1,12 +1,14 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { 
   Calculator, TrendingUp, TrendingDown, DollarSign, FileText, Calendar,
   Download, Eye, Search, ArrowUpRight, ArrowDownRight, MoreHorizontal,
   Wallet, PieChart, BarChart3, RefreshCw, AlertCircle, CheckCircle, Filter,
-  Clock, CheckCheck, XCircle, Layers, Target, Users, CreditCard, ChevronRight
+  Clock, CheckCheck, XCircle, Layers, Target, Users, CreditCard, ChevronRight,
+  ExternalLink, Sheet
 } from 'lucide-react';
-import { exportToCSV, exportToPDF, ledgerColumns } from '@/lib/exportUtils';
+import { exportToCSV, exportToPDF, exportToExcel, exportChartToPDF, ledgerColumns, premiumCollectionColumns, cashFlowColumns, reconciliationColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';

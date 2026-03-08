@@ -1,10 +1,12 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   FileText, Search, MoreHorizontal, Eye, Download, Upload, CheckCircle,
   Clock, AlertTriangle, Calendar, Send, Shield, Activity, BarChart3,
   Bell, ChevronRight, RefreshCw, Target, Zap, TrendingUp, TrendingDown,
-  PieChart, Users, Filter
+  PieChart, Users, Filter, ExternalLink, Sheet
 } from 'lucide-react';
+import { exportToCSV, exportToPDF, exportToExcel, exportChartToPDF, regulatoryReportColumns, submissionTrendColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
