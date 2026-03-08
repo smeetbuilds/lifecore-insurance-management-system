@@ -361,11 +361,11 @@ export const PolicyRenewals: React.FC = () => {
                 <div className="grid grid-cols-2 gap-2 text-xs mb-3">
                   <div>
                     <span className="text-muted-foreground">Current:</span>
-                    <p className="font-medium">${renewal.currentPremium.toLocaleString()}</p>
+                    <p className="font-medium">{formatCurrency(renewal.currentPremium)}</p>
                   </div>
                   <div>
                     <span className="text-muted-foreground">Renewal:</span>
-                    <p className="font-medium">${renewal.renewalPremium.toLocaleString()}</p>
+                    <p className="font-medium">{formatCurrency(renewal.renewalPremium)}</p>
                   </div>
                   <div>
                     <span className="text-muted-foreground">Days Left:</span>
