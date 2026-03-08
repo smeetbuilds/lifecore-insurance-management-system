@@ -36,7 +36,7 @@ const DynamicIcon = ({ name, className }: { name: string; className?: string }) 
 export const DashboardHeader: React.FC = () => {
   const navigate = useNavigate();
   const { user, logout } = useUser();
-  const { formatCurrency } = useCurrency();
+  const { currency, formatCurrency } = useCurrency();
   const { 
     query, 
     setQuery, 
@@ -151,6 +151,15 @@ export const DashboardHeader: React.FC = () => {
 
       {/* Right Section */}
       <div className="flex items-center gap-0.5 sm:gap-1.5 lg:gap-3">
+        {/* Currency Indicator */}
+        <Badge
+          variant="outline"
+          className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-muted/50 border-border cursor-default"
+          title={currency.name}
+        >
+          <span>{currency.symbol}</span>
+          <span className="text-muted-foreground">{currency.code}</span>
+        </Badge>
         {/* Notifications */}
         <NotificationCenter />
 
