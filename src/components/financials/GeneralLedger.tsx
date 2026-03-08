@@ -3,7 +3,8 @@ import { useCurrency } from '@/contexts/CurrencyContext';
 import { 
   Calculator, TrendingUp, TrendingDown, DollarSign, FileText, Calendar,
   Download, Eye, Search, ArrowUpRight, ArrowDownRight, MoreHorizontal,
-  Wallet, PieChart, BarChart3, RefreshCw, AlertCircle, CheckCircle, Filter
+  Wallet, PieChart, BarChart3, RefreshCw, AlertCircle, CheckCircle, Filter,
+  Clock, CheckCheck, XCircle, Layers, Target, Users, CreditCard
 } from 'lucide-react';
 import { exportToCSV, exportToPDF, ledgerColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,7 +21,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, BarChart, Bar, PieChart as RPieChart, Pie, Cell } from 'recharts';
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, BarChart, Bar, PieChart as RPieChart, Pie, Cell, LineChart, Line, ComposedChart, Legend } from 'recharts';
 
 interface Transaction {
   id: string;
@@ -35,6 +36,17 @@ interface Transaction {
   status: 'posted' | 'pending' | 'reconciled';
 }
 
+interface ReconciliationItem {
+  id: string;
+  account: string;
+  bankBalance: number;
+  bookBalance: number;
+  difference: number;
+  status: 'matched' | 'pending' | 'discrepancy';
+  lastReconciled: string;
+  items: number;
+}
+
 const mockTransactions: Transaction[] = [
   { id: '1', date: '2024-07-15', reference: 'TXN-2024-0001', description: 'Premium Collection - Policy TL-2024-0001', account: 'Premium Income', debit: 0, credit: 2847.50, balance: 2847.50, type: 'premium', status: 'reconciled' },
   { id: '2', date: '2024-07-15', reference: 'TXN-2024-0002', description: 'Claim Payment - CLM-2024-0156', account: 'Claims Expense', debit: 125000, credit: 0, balance: -122152.50, type: 'claim', status: 'posted' },
@@ -44,6 +56,14 @@ const mockTransactions: Transaction[] = [
   { id: '6', date: '2024-07-13', reference: 'TXN-2024-0006', description: 'Bulk Premium Collection - Corporate Plan', account: 'Premium Income', debit: 0, credit: 156000, balance: 66662.75, type: 'premium', status: 'pending' },
   { id: '7', date: '2024-07-12', reference: 'TXN-2024-0007', description: 'Reinsurance Premium - Treaty XL', account: 'Reinsurance Expense', debit: 34500, credit: 0, balance: 32162.75, type: 'expense', status: 'posted' },
   { id: '8', date: '2024-07-12', reference: 'TXN-2024-0008', description: 'Maturity Payout - Policy EN-2020-0089', account: 'Maturity Payout', debit: 250000, credit: 0, balance: -217837.25, type: 'claim', status: 'reconciled' },
+];
+
+const reconciliationItems: ReconciliationItem[] = [
+  { id: '1', account: 'Premium Collection Account', bankBalance: 4567890, bookBalance: 4567890, difference: 0, status: 'matched', lastReconciled: '2024-07-15', items: 156 },
+  { id: '2', account: 'Claims Payment Account', bankBalance: 2345678, bookBalance: 2345890, difference: -212, status: 'discrepancy', lastReconciled: '2024-07-14', items: 89 },
+  { id: '3', account: 'Operating Expenses', bankBalance: 890456, bookBalance: 890456, difference: 0, status: 'matched', lastReconciled: '2024-07-15', items: 234 },
+  { id: '4', account: 'Investment Portfolio', bankBalance: 12456789, bookBalance: 12456789, difference: 0, status: 'matched', lastReconciled: '2024-07-13', items: 45 },
+  { id: '5', account: 'Commission Payable', bankBalance: 567890, bookBalance: 568123, difference: -233, status: 'pending', lastReconciled: '2024-07-10', items: 67 },
 ];
 
 const accountSummary = [
@@ -60,6 +80,30 @@ const cashFlowData = [
   { month: 'Apr', inflow: 4600000, outflow: 4200000, net: 400000 },
   { month: 'May', inflow: 5400000, outflow: 3600000, net: 1800000 },
   { month: 'Jun', inflow: 6100000, outflow: 4100000, net: 2000000 },
+];
+
+const premiumCollectionData = [
+  { month: 'Jan', collected: 3800000, due: 4200000, rate: 90.5 },
+  { month: 'Feb', collected: 3650000, due: 3900000, rate: 93.6 },
+  { month: 'Mar', collected: 4900000, due: 5200000, rate: 94.2 },
+  { month: 'Apr', collected: 4400000, due: 4800000, rate: 91.7 },
+  { month: 'May', collected: 5200000, due: 5500000, rate: 94.5 },
+  { month: 'Jun', collected: 5800000, due: 6100000, rate: 95.1 },
+];
+
+const premiumByChannel = [
+  { name: 'Direct', value: 42, color: 'hsl(213, 68%, 29%)' },
+  { name: 'Agents', value: 35, color: 'hsl(142, 71%, 45%)' },
+  { name: 'Brokers', value: 15, color: 'hsl(34, 100%, 55%)' },
+  { name: 'Online', value: 8, color: 'hsl(280, 65%, 60%)' },
+];
+
+const premiumByProduct = [
+  { product: 'Term Life', collected: 2450000, target: 2500000, pct: 98 },
+  { product: 'Whole Life', collected: 1890000, target: 2000000, pct: 94.5 },
+  { product: 'Health', collected: 1650000, target: 1800000, pct: 91.7 },
+  { product: 'Auto', collected: 980000, target: 1000000, pct: 98 },
+  { product: 'Property', collected: 830000, target: 900000, pct: 92.2 },
 ];
 
 const expenseBreakdown = [
@@ -79,11 +123,19 @@ const monthlyPL = [
   { month: 'Jun', revenue: 6100, expenses: 4100, profit: 2000 },
 ];
 
+const reconciliationTrend = [
+  { week: 'W1', matched: 89, pending: 8, discrepancy: 3 },
+  { week: 'W2', matched: 92, pending: 5, discrepancy: 3 },
+  { week: 'W3', matched: 88, pending: 9, discrepancy: 3 },
+  { week: 'W4', matched: 94, pending: 4, discrepancy: 2 },
+];
+
 export const GeneralLedger: React.FC = () => {
   const [periodFilter, setPeriodFilter] = useState('current-month');
   const [accountFilter, setAccountFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTxn, setSelectedTxn] = useState<Transaction | null>(null);
+  const [selectedRecon, setSelectedRecon] = useState<ReconciliationItem | null>(null);
   const { formatCurrency } = useCurrency();
 
   const getTransactionIcon = (type: string) => {
@@ -113,6 +165,8 @@ export const GeneralLedger: React.FC = () => {
       posted: 'bg-primary/10 text-primary border-primary/20',
       pending: 'bg-warning/10 text-warning border-warning/20',
       reconciled: 'bg-success/10 text-success border-success/20',
+      matched: 'bg-success/10 text-success border-success/20',
+      discrepancy: 'bg-destructive/10 text-destructive border-destructive/20',
     };
     return variants[status] || '';
   };
@@ -127,6 +181,15 @@ export const GeneralLedger: React.FC = () => {
   const totalDebit = mockTransactions.reduce((s, t) => s + t.debit, 0);
   const totalCredit = mockTransactions.reduce((s, t) => s + t.credit, 0);
   const pendingCount = mockTransactions.filter(t => t.status === 'pending').length;
+  const totalPremiumCollected = premiumCollectionData.reduce((s, p) => s + p.collected, 0);
+  const avgCollectionRate = premiumCollectionData.reduce((s, p) => s + p.rate, 0) / premiumCollectionData.length;
+
+  const reconStats = {
+    matched: reconciliationItems.filter(r => r.status === 'matched').length,
+    pending: reconciliationItems.filter(r => r.status === 'pending').length,
+    discrepancy: reconciliationItems.filter(r => r.status === 'discrepancy').length,
+    totalDiff: reconciliationItems.reduce((s, r) => s + Math.abs(r.difference), 0),
+  };
 
   return (
     <div className="space-y-4 sm:space-y-6 animate-fade-in">
@@ -219,6 +282,8 @@ export const GeneralLedger: React.FC = () => {
       <Tabs defaultValue="transactions" className="space-y-4">
         <TabsList className="inline-flex w-auto">
           <TabsTrigger value="transactions" className="text-xs sm:text-sm gap-1"><FileText className="w-3.5 h-3.5" />Transactions</TabsTrigger>
+          <TabsTrigger value="premiums" className="text-xs sm:text-sm gap-1"><CreditCard className="w-3.5 h-3.5" />Premium Collection</TabsTrigger>
+          <TabsTrigger value="reconciliation" className="text-xs sm:text-sm gap-1"><CheckCheck className="w-3.5 h-3.5" />Reconciliation</TabsTrigger>
           <TabsTrigger value="cashflow" className="text-xs sm:text-sm gap-1"><BarChart3 className="w-3.5 h-3.5" />Cash Flow</TabsTrigger>
           <TabsTrigger value="analytics" className="text-xs sm:text-sm gap-1"><PieChart className="w-3.5 h-3.5" />Analytics</TabsTrigger>
         </TabsList>
@@ -400,6 +465,234 @@ export const GeneralLedger: React.FC = () => {
           </div>
         </TabsContent>
 
+        {/* Premium Collection Tab */}
+        <TabsContent value="premiums" className="space-y-4">
+          {/* Premium Stats */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {[
+              { label: 'Total Collected', value: formatCurrency(totalPremiumCollected, true), icon: CreditCard, color: 'text-success', bg: 'bg-success/10', trend: '+12.4%' },
+              { label: 'Collection Rate', value: `${avgCollectionRate.toFixed(1)}%`, icon: Target, color: 'text-primary', bg: 'bg-primary/10', trend: '+2.1%' },
+              { label: 'Outstanding', value: formatCurrency(1850000, true), icon: Clock, color: 'text-warning', bg: 'bg-warning/10', trend: '-5.3%' },
+              { label: 'Overdue', value: formatCurrency(420000, true), icon: AlertCircle, color: 'text-destructive', bg: 'bg-destructive/10', trend: '-8.2%' },
+            ].map(stat => (
+              <Card key={stat.label} className="card-enhanced">
+                <CardContent className="p-3 sm:p-4">
+                  <div className="flex items-center justify-between mb-1">
+                    <p className="text-xs text-muted-foreground">{stat.label}</p>
+                    <div className={cn('p-1.5 rounded-lg', stat.bg)}><stat.icon className={cn('w-4 h-4', stat.color)} /></div>
+                  </div>
+                  <p className="text-lg sm:text-xl font-bold">{stat.value}</p>
+                  <span className={cn('text-xs font-medium', stat.trend.startsWith('+') ? 'text-success' : 'text-destructive')}>{stat.trend}</span>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {/* Collection Trend */}
+            <Card className="lg:col-span-2 card-enhanced">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base flex items-center gap-2"><TrendingUp className="w-4 h-4 text-primary" />Premium Collection Trend</CardTitle>
+                <CardDescription className="text-xs">Monthly collection vs due amounts</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="h-[280px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <ComposedChart data={premiumCollectionData}>
+                      <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                      <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                      <YAxis yAxisId="left" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => `${(v / 1000000).toFixed(1)}M`} />
+                      <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} domain={[85, 100]} tickFormatter={(v) => `${v}%`} />
+                      <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
+                      <Bar yAxisId="left" dataKey="due" name="Due" fill="hsl(var(--muted))" radius={[4, 4, 0, 0]} />
+                      <Bar yAxisId="left" dataKey="collected" name="Collected" fill="hsl(142, 71%, 45%)" radius={[4, 4, 0, 0]} />
+                      <Line yAxisId="right" type="monotone" dataKey="rate" name="Collection Rate" stroke="hsl(213, 68%, 29%)" strokeWidth={2.5} dot={{ r: 4, fill: 'hsl(213, 68%, 29%)' }} />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Premium by Channel */}
+            <Card className="card-enhanced">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base">Collection by Channel</CardTitle>
+                <CardDescription className="text-xs">Premium distribution</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="h-[160px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <RPieChart>
+                      <Pie data={premiumByChannel} cx="50%" cy="50%" innerRadius={40} outerRadius={70} paddingAngle={3} dataKey="value">
+                        {premiumByChannel.map((e, i) => <Cell key={i} fill={e.color} />)}
+                      </Pie>
+                      <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
+                    </RPieChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="space-y-1.5 mt-2">
+                  {premiumByChannel.map(c => (
+                    <div key={c.name} className="flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: c.color }} /><span className="text-muted-foreground">{c.name}</span></div>
+                      <span className="font-medium">{c.value}%</span>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Premium by Product */}
+          <Card className="card-enhanced">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base flex items-center gap-2"><Layers className="w-4 h-4 text-primary" />Collection by Product Line</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {premiumByProduct.map(p => (
+                  <div key={p.product} className="flex items-center gap-4">
+                    <div className="w-24 text-sm font-medium">{p.product}</div>
+                    <div className="flex-1">
+                      <div className="flex justify-between text-xs mb-1">
+                        <span>{formatCurrency(p.collected, true)} / {formatCurrency(p.target, true)}</span>
+                        <span className={cn('font-medium', p.pct >= 95 ? 'text-success' : p.pct >= 90 ? 'text-warning' : 'text-destructive')}>{p.pct}%</span>
+                      </div>
+                      <Progress value={p.pct} className="h-2" />
+                    </div>
+                    <Badge className={cn('text-[10px]', p.pct >= 95 ? 'bg-success/10 text-success' : p.pct >= 90 ? 'bg-warning/10 text-warning' : 'bg-destructive/10 text-destructive')}>
+                      {p.pct >= 95 ? 'On Track' : p.pct >= 90 ? 'At Risk' : 'Behind'}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Reconciliation Tab */}
+        <TabsContent value="reconciliation" className="space-y-4">
+          {/* Recon Stats */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {[
+              { label: 'Matched Accounts', value: reconStats.matched, icon: CheckCheck, color: 'text-success', bg: 'bg-success/10' },
+              { label: 'Pending Review', value: reconStats.pending, icon: Clock, color: 'text-warning', bg: 'bg-warning/10' },
+              { label: 'Discrepancies', value: reconStats.discrepancy, icon: XCircle, color: 'text-destructive', bg: 'bg-destructive/10' },
+              { label: 'Total Variance', value: formatCurrency(reconStats.totalDiff), icon: AlertCircle, color: 'text-destructive', bg: 'bg-destructive/10' },
+            ].map(stat => (
+              <Card key={stat.label} className="card-enhanced">
+                <CardContent className="p-3 sm:p-4">
+                  <div className="flex items-center justify-between mb-1">
+                    <p className="text-xs text-muted-foreground">{stat.label}</p>
+                    <div className={cn('p-1.5 rounded-lg', stat.bg)}><stat.icon className={cn('w-4 h-4', stat.color)} /></div>
+                  </div>
+                  <p className="text-lg sm:text-xl font-bold">{stat.value}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {/* Reconciliation Table */}
+            <Card className="lg:col-span-2 card-enhanced">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-base">Account Reconciliation</CardTitle>
+                    <CardDescription className="text-xs">Bank vs book balance comparison</CardDescription>
+                  </div>
+                  <Button size="sm" onClick={() => toast({ title: 'Auto-Reconcile', description: 'Automatic reconciliation started for all accounts.' })}>
+                    <RefreshCw className="w-3.5 h-3.5 mr-1" />Auto-Reconcile
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="rounded-md border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Account</TableHead>
+                        <TableHead className="text-right">Bank Balance</TableHead>
+                        <TableHead className="text-right">Book Balance</TableHead>
+                        <TableHead className="text-right">Difference</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="w-[40px]"></TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {reconciliationItems.map(r => (
+                        <TableRow key={r.id} className="cursor-pointer hover:bg-muted/30" onClick={() => setSelectedRecon(r)}>
+                          <TableCell>
+                            <div>
+                              <p className="font-medium text-sm">{r.account}</p>
+                              <p className="text-xs text-muted-foreground">{r.items} items • Last: {new Date(r.lastReconciled).toLocaleDateString()}</p>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-right font-medium">{formatCurrency(r.bankBalance, true)}</TableCell>
+                          <TableCell className="text-right">{formatCurrency(r.bookBalance, true)}</TableCell>
+                          <TableCell className="text-right">
+                            <span className={cn('font-medium', r.difference === 0 ? 'text-success' : 'text-destructive')}>
+                              {r.difference === 0 ? '—' : formatCurrency(r.difference)}
+                            </span>
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={cn(getStatusBadge(r.status), 'text-xs capitalize')}>
+                              {r.status === 'matched' ? <CheckCheck className="w-3 h-3 mr-1" /> : r.status === 'discrepancy' ? <XCircle className="w-3 h-3 mr-1" /> : <Clock className="w-3 h-3 mr-1" />}
+                              {r.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell onClick={e => e.stopPropagation()}>
+                            <Button variant="ghost" size="sm" onClick={() => toast({ title: 'Reconcile', description: `${r.account} reconciliation started.` })}>
+                              <RefreshCw className="w-4 h-4" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Reconciliation Trend */}
+            <Card className="card-enhanced">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base">Reconciliation Trend</CardTitle>
+                <CardDescription className="text-xs">Weekly status breakdown</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="h-[200px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={reconciliationTrend}>
+                      <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                      <XAxis dataKey="week" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                      <YAxis tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                      <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
+                      <Bar dataKey="matched" name="Matched" fill="hsl(142, 71%, 45%)" stackId="a" />
+                      <Bar dataKey="pending" name="Pending" fill="hsl(34, 100%, 55%)" stackId="a" />
+                      <Bar dataKey="discrepancy" name="Discrepancy" fill="hsl(0, 84%, 60%)" stackId="a" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+
+                <Separator className="my-4" />
+
+                <div className="space-y-2">
+                  <h4 className="font-medium text-sm">Quick Actions</h4>
+                  <Button variant="outline" size="sm" className="w-full justify-start text-xs" onClick={() => toast({ title: 'Bank Statement', description: 'Importing bank statement...' })}>
+                    <Download className="w-3.5 h-3.5 mr-2" />Import Bank Statement
+                  </Button>
+                  <Button variant="outline" size="sm" className="w-full justify-start text-xs" onClick={() => toast({ title: 'Discrepancy Report', description: 'Generating discrepancy report...' })}>
+                    <FileText className="w-3.5 h-3.5 mr-2" />Discrepancy Report
+                  </Button>
+                  <Button variant="outline" size="sm" className="w-full justify-start text-xs" onClick={() => toast({ title: 'Audit Trail', description: 'Opening reconciliation audit trail...' })}>
+                    <Eye className="w-3.5 h-3.5 mr-2" />Audit Trail
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
         {/* Cash Flow Tab */}
         <TabsContent value="cashflow" className="space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -471,7 +764,7 @@ export const GeneralLedger: React.FC = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {cashFlowData.map((m, i) => (
+                    {cashFlowData.map((m) => (
                       <TableRow key={m.month}>
                         <TableCell className="font-medium">{m.month}</TableCell>
                         <TableCell className="text-right text-success">{formatCurrency(m.inflow, true)}</TableCell>
@@ -582,6 +875,68 @@ export const GeneralLedger: React.FC = () => {
                     <RefreshCw className="w-3.5 h-3.5 mr-1" />Reverse
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => toast({ title: 'Exported', description: 'Transaction details exported.' })}>
+                    <Download className="w-3.5 h-3.5 mr-1" />Export
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Reconciliation Detail Dialog */}
+      <Dialog open={!!selectedRecon} onOpenChange={open => { if (!open) setSelectedRecon(null); }}>
+        <DialogContent className="max-w-lg">
+          {selectedRecon && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2 flex-wrap">
+                  {selectedRecon.account}
+                  <Badge className={cn(getStatusBadge(selectedRecon.status), 'text-xs capitalize')}>{selectedRecon.status}</Badge>
+                </DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 mt-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-3 rounded-lg bg-muted/30">
+                    <p className="text-[10px] text-muted-foreground">Bank Balance</p>
+                    <p className="text-lg font-bold">{formatCurrency(selectedRecon.bankBalance, true)}</p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-muted/30">
+                    <p className="text-[10px] text-muted-foreground">Book Balance</p>
+                    <p className="text-lg font-bold">{formatCurrency(selectedRecon.bookBalance, true)}</p>
+                  </div>
+                </div>
+                <div className="p-3 rounded-lg border">
+                  <p className="text-xs text-muted-foreground mb-1">Difference</p>
+                  <div className="flex items-center gap-2">
+                    {selectedRecon.difference === 0 ? (
+                      <CheckCheck className="w-5 h-5 text-success" />
+                    ) : (
+                      <XCircle className="w-5 h-5 text-destructive" />
+                    )}
+                    <span className={cn('text-xl font-bold', selectedRecon.difference === 0 ? 'text-success' : 'text-destructive')}>
+                      {selectedRecon.difference === 0 ? 'Balanced' : formatCurrency(selectedRecon.difference)}
+                    </span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="p-2 rounded-lg bg-muted/30">
+                    <p className="text-[10px] text-muted-foreground">Items</p>
+                    <p className="font-medium">{selectedRecon.items} transactions</p>
+                  </div>
+                  <div className="p-2 rounded-lg bg-muted/30">
+                    <p className="text-[10px] text-muted-foreground">Last Reconciled</p>
+                    <p className="font-medium">{new Date(selectedRecon.lastReconciled).toLocaleDateString()}</p>
+                  </div>
+                </div>
+                <div className="flex gap-2 flex-wrap">
+                  <Button size="sm" onClick={() => { toast({ title: 'Reconciled', description: `${selectedRecon.account} reconciled.` }); setSelectedRecon(null); }}>
+                    <CheckCheck className="w-3.5 h-3.5 mr-1" />Mark Reconciled
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => toast({ title: 'View Items', description: 'Opening transaction list...' })}>
+                    <Eye className="w-3.5 h-3.5 mr-1" />View Items
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => toast({ title: 'Export', description: 'Exporting reconciliation details...' })}>
                     <Download className="w-3.5 h-3.5 mr-1" />Export
                   </Button>
                 </div>

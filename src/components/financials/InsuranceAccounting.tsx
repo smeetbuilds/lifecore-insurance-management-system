@@ -3,7 +3,8 @@ import { useCurrency } from '@/contexts/CurrencyContext';
 import { 
   Calculator, TrendingUp, TrendingDown, DollarSign, FileText, PieChart,
   BarChart3, Download, Calendar, Shield, AlertTriangle, CheckCircle,
-  Eye, ArrowUpRight, Activity, Target, Layers
+  Eye, ArrowUpRight, Activity, Target, Layers, CreditCard, Users, Clock,
+  Wallet, RefreshCw, Zap
 } from 'lucide-react';
 import { exportToCSV, exportToPDF, accountingColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,7 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, BarChart, Bar, PieChart as RPieChart, Pie, Cell, LineChart, Line } from 'recharts';
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, BarChart, Bar, PieChart as RPieChart, Pie, Cell, LineChart, Line, ComposedChart, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from 'recharts';
 
 interface AccountEntry {
   id: string;
@@ -65,6 +66,31 @@ const reserveComposition = [
   { name: 'Cat', value: 9, color: 'hsl(142, 71%, 45%)' },
 ];
 
+const premiumCollectionTrend = [
+  { month: 'Jan', newBusiness: 2800000, renewal: 1400000, endorsement: 200000, total: 4400000, rate: 92.5 },
+  { month: 'Feb', newBusiness: 2500000, renewal: 1300000, endorsement: 180000, total: 3980000, rate: 94.1 },
+  { month: 'Mar', newBusiness: 3200000, renewal: 1600000, endorsement: 250000, total: 5050000, rate: 93.8 },
+  { month: 'Apr', newBusiness: 2900000, renewal: 1500000, endorsement: 220000, total: 4620000, rate: 91.2 },
+  { month: 'May', newBusiness: 3400000, renewal: 1700000, endorsement: 280000, total: 5380000, rate: 95.4 },
+  { month: 'Jun', newBusiness: 3800000, renewal: 1900000, endorsement: 320000, total: 6020000, rate: 96.1 },
+];
+
+const collectionByAgent = [
+  { agent: 'Sarah Johnson', collected: 1245000, target: 1300000, pct: 95.8, policies: 156 },
+  { agent: 'Michael Chen', collected: 1120000, target: 1200000, pct: 93.3, policies: 142 },
+  { agent: 'Emily Davis', collected: 980000, target: 1000000, pct: 98.0, policies: 128 },
+  { agent: 'James Wilson', collected: 890000, target: 950000, pct: 93.7, policies: 115 },
+  { agent: 'Lisa Anderson', collected: 756000, target: 800000, pct: 94.5, policies: 98 },
+];
+
+const agingAnalysis = [
+  { bucket: 'Current', amount: 4250000, pct: 68, color: 'hsl(142, 71%, 45%)' },
+  { bucket: '1-30 Days', amount: 1200000, pct: 19, color: 'hsl(34, 100%, 55%)' },
+  { bucket: '31-60 Days', amount: 520000, pct: 8, color: 'hsl(25, 95%, 53%)' },
+  { bucket: '61-90 Days', amount: 210000, pct: 3, color: 'hsl(0, 84%, 60%)' },
+  { bucket: '90+ Days', amount: 120000, pct: 2, color: 'hsl(0, 72%, 51%)' },
+];
+
 const actuarialMetrics = [
   { metric: 'Ultimate Loss Ratio', current: '65.6%', target: '< 70%', status: 'good' },
   { metric: 'IBNR Adequacy', current: '112%', target: '> 100%', status: 'good' },
@@ -74,12 +100,23 @@ const actuarialMetrics = [
   { metric: 'Severity Index', current: '1.12', target: '< 1.25', status: 'watch' },
 ];
 
+const reserveAdequacyRadar = [
+  { metric: 'Loss Reserve', current: 95, required: 100, fullMark: 120 },
+  { metric: 'IBNR', current: 112, required: 100, fullMark: 120 },
+  { metric: 'UPR', current: 102, required: 100, fullMark: 120 },
+  { metric: 'Cat Reserve', current: 108, required: 100, fullMark: 120 },
+  { metric: 'Commission', current: 98, required: 100, fullMark: 120 },
+];
+
 export const InsuranceAccounting: React.FC = () => {
   const [periodFilter, setPeriodFilter] = useState('current-quarter');
   const [selectedAccount, setSelectedAccount] = useState<AccountEntry | null>(null);
   const { formatCurrency } = useCurrency();
 
   const totalReserves = mockAccounts.reduce((s, a) => s + a.currentBalance, 0);
+  const totalPremiumCollected = premiumCollectionTrend.reduce((s, p) => s + p.total, 0);
+  const avgCollectionRate = premiumCollectionTrend.reduce((s, p) => s + p.rate, 0) / premiumCollectionTrend.length;
+  const totalOutstanding = agingAnalysis.reduce((s, a) => s + a.amount, 0) - agingAnalysis[0].amount;
 
   return (
     <div className="space-y-4 sm:space-y-6 animate-fade-in">
@@ -112,9 +149,9 @@ export const InsuranceAccounting: React.FC = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 stagger-children">
         {[
           { label: 'Total Reserves', value: formatCurrency(totalReserves, true), icon: Calculator, color: 'text-primary', bg: 'bg-primary/10', trend: '+4.8%', up: true },
-          { label: 'Premium Income', value: formatCurrency(12800000, true), icon: TrendingUp, color: 'text-success', bg: 'bg-success/10', trend: '+12.3%', up: true },
-          { label: 'Claims Paid', value: formatCurrency(8400000, true), icon: TrendingDown, color: 'text-destructive', bg: 'bg-destructive/10', trend: '-3.2%', up: false },
-          { label: 'Combined Ratio', value: '94.0%', icon: Target, color: 'text-primary', bg: 'bg-primary/10', trend: '-1.5%', up: false },
+          { label: 'Premium Collected', value: formatCurrency(totalPremiumCollected, true), icon: CreditCard, color: 'text-success', bg: 'bg-success/10', trend: '+12.3%', up: true },
+          { label: 'Collection Rate', value: `${avgCollectionRate.toFixed(1)}%`, icon: Target, color: 'text-primary', bg: 'bg-primary/10', trend: '+2.1%', up: true },
+          { label: 'Outstanding', value: formatCurrency(totalOutstanding, true), icon: Clock, color: 'text-warning', bg: 'bg-warning/10', trend: '-5.2%', up: false },
         ].map(stat => (
           <Card key={stat.label} className="card-enhanced hover-lift">
             <CardContent className="p-3 sm:p-4">
@@ -132,12 +169,142 @@ export const InsuranceAccounting: React.FC = () => {
         ))}
       </div>
 
-      <Tabs defaultValue="reserves" className="space-y-4">
+      <Tabs defaultValue="premiums" className="space-y-4">
         <TabsList className="inline-flex w-auto">
+          <TabsTrigger value="premiums" className="text-xs sm:text-sm gap-1"><CreditCard className="w-3.5 h-3.5" />Premium Collection</TabsTrigger>
           <TabsTrigger value="reserves" className="text-xs sm:text-sm gap-1"><Layers className="w-3.5 h-3.5" />Reserves</TabsTrigger>
           <TabsTrigger value="ratios" className="text-xs sm:text-sm gap-1"><BarChart3 className="w-3.5 h-3.5" />Ratios & Trends</TabsTrigger>
           <TabsTrigger value="actuarial" className="text-xs sm:text-sm gap-1"><Shield className="w-3.5 h-3.5" />Actuarial</TabsTrigger>
         </TabsList>
+
+        {/* Premium Collection Tab */}
+        <TabsContent value="premiums" className="space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {/* Collection Trend Chart */}
+            <Card className="lg:col-span-2 card-enhanced">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base flex items-center gap-2"><TrendingUp className="w-4 h-4 text-primary" />Premium Collection Trend</CardTitle>
+                <CardDescription className="text-xs">Monthly collection by source with collection rate</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="h-[300px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <ComposedChart data={premiumCollectionTrend}>
+                      <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                      <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                      <YAxis yAxisId="left" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => `${(v / 1000000).toFixed(1)}M`} />
+                      <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} domain={[88, 100]} tickFormatter={(v) => `${v}%`} />
+                      <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
+                      <Bar yAxisId="left" dataKey="newBusiness" name="New Business" fill="hsl(213, 68%, 29%)" stackId="a" />
+                      <Bar yAxisId="left" dataKey="renewal" name="Renewal" fill="hsl(142, 71%, 45%)" stackId="a" />
+                      <Bar yAxisId="left" dataKey="endorsement" name="Endorsement" fill="hsl(34, 100%, 55%)" stackId="a" />
+                      <Line yAxisId="right" type="monotone" dataKey="rate" name="Collection Rate" stroke="hsl(280, 65%, 60%)" strokeWidth={2.5} dot={{ r: 4, fill: 'hsl(280, 65%, 60%)' }} />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Aging Analysis */}
+            <Card className="card-enhanced">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base flex items-center gap-2"><Clock className="w-4 h-4 text-primary" />Aging Analysis</CardTitle>
+                <CardDescription className="text-xs">Outstanding premium by age bucket</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="h-[140px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <RPieChart>
+                      <Pie data={agingAnalysis} cx="50%" cy="50%" innerRadius={35} outerRadius={60} paddingAngle={2} dataKey="pct">
+                        {agingAnalysis.map((e, i) => <Cell key={i} fill={e.color} />)}
+                      </Pie>
+                      <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
+                    </RPieChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="space-y-2 mt-2">
+                  {agingAnalysis.map(a => (
+                    <div key={a.bucket} className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: a.color }} />
+                        <span className="text-xs">{a.bucket}</span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-xs font-medium">{formatCurrency(a.amount, true)}</span>
+                        <span className="text-[10px] text-muted-foreground ml-1">({a.pct}%)</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <Separator className="my-3" />
+
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="outline" size="sm" className="text-xs" onClick={() => toast({ title: 'Reminders', description: 'Sending payment reminders...' })}>
+                    <RefreshCw className="w-3.5 h-3.5 mr-1" />Send Reminders
+                  </Button>
+                  <Button variant="outline" size="sm" className="text-xs" onClick={() => toast({ title: 'Report', description: 'Generating aging report...' })}>
+                    <FileText className="w-3.5 h-3.5 mr-1" />Aging Report
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Agent Performance */}
+          <Card className="card-enhanced">
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-base flex items-center gap-2"><Users className="w-4 h-4 text-primary" />Agent Collection Performance</CardTitle>
+                  <CardDescription className="text-xs">Premium collection by agent with targets</CardDescription>
+                </div>
+                <Button size="sm" variant="outline" onClick={() => toast({ title: 'Export', description: 'Exporting agent performance report...' })}>
+                  <Download className="w-3.5 h-3.5 mr-1" />Export
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Agent</TableHead>
+                      <TableHead className="text-right">Collected</TableHead>
+                      <TableHead className="text-right">Target</TableHead>
+                      <TableHead>Progress</TableHead>
+                      <TableHead className="text-right">Policies</TableHead>
+                      <TableHead>Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {collectionByAgent.map(agent => (
+                      <TableRow key={agent.agent}>
+                        <TableCell className="font-medium">{agent.agent}</TableCell>
+                        <TableCell className="text-right">{formatCurrency(agent.collected, true)}</TableCell>
+                        <TableCell className="text-right text-muted-foreground">{formatCurrency(agent.target, true)}</TableCell>
+                        <TableCell>
+                          <div className="w-24">
+                            <div className="flex justify-between text-[10px] mb-0.5">
+                              <span>{agent.pct}%</span>
+                            </div>
+                            <Progress value={agent.pct} className="h-1.5" />
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right">{agent.policies}</TableCell>
+                        <TableCell>
+                          <Badge className={cn('text-[10px]', agent.pct >= 95 ? 'bg-success/10 text-success' : agent.pct >= 90 ? 'bg-warning/10 text-warning' : 'bg-destructive/10 text-destructive')}>
+                            {agent.pct >= 95 ? 'Excellent' : agent.pct >= 90 ? 'On Track' : 'Behind'}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
         {/* Reserves Tab */}
         <TabsContent value="reserves" className="space-y-4">
@@ -426,62 +593,89 @@ export const InsuranceAccounting: React.FC = () => {
               </CardContent>
             </Card>
 
+            {/* Reserve Adequacy Radar */}
             <Card className="card-enhanced">
               <CardHeader className="pb-2">
-                <CardTitle className="text-base flex items-center gap-2"><Activity className="w-4 h-4 text-primary" />Reserve Development Triangle</CardTitle>
-                <CardDescription className="text-xs">Loss development factors by accident year</CardDescription>
+                <CardTitle className="text-base flex items-center gap-2"><Target className="w-4 h-4 text-primary" />Reserve Adequacy Analysis</CardTitle>
+                <CardDescription className="text-xs">Current vs required reserve levels</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="rounded-md border overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="text-xs">Year</TableHead>
-                        <TableHead className="text-xs text-right">12m</TableHead>
-                        <TableHead className="text-xs text-right">24m</TableHead>
-                        <TableHead className="text-xs text-right">36m</TableHead>
-                        <TableHead className="text-xs text-right">Ultimate</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {[
-                        { year: '2021', m12: '1.45', m24: '1.12', m36: '1.03', ult: '1.01' },
-                        { year: '2022', m12: '1.48', m24: '1.15', m36: '1.05', ult: '—' },
-                        { year: '2023', m12: '1.42', m24: '1.10', m36: '—', ult: '—' },
-                        { year: '2024', m12: '1.50', m24: '—', m36: '—', ult: '—' },
-                      ].map(row => (
-                        <TableRow key={row.year}>
-                          <TableCell className="font-medium text-xs">{row.year}</TableCell>
-                          <TableCell className="text-right text-xs">{row.m12}</TableCell>
-                          <TableCell className="text-right text-xs">{row.m24}</TableCell>
-                          <TableCell className="text-right text-xs">{row.m36}</TableCell>
-                          <TableCell className="text-right text-xs font-bold">{row.ult}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                <div className="h-[280px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <RadarChart data={reserveAdequacyRadar}>
+                      <PolarGrid className="stroke-border" />
+                      <PolarAngleAxis dataKey="metric" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} />
+                      <PolarRadiusAxis angle={30} domain={[0, 120]} tick={{ fontSize: 9 }} />
+                      <Radar name="Current" dataKey="current" stroke="hsl(213, 68%, 29%)" fill="hsl(213, 68%, 29%)" fillOpacity={0.4} strokeWidth={2} />
+                      <Radar name="Required" dataKey="required" stroke="hsl(0, 84%, 60%)" fill="hsl(0, 84%, 60%)" fillOpacity={0.1} strokeWidth={1.5} strokeDasharray="5 5" />
+                      <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
+                    </RadarChart>
+                  </ResponsiveContainer>
                 </div>
-
-                <Separator className="my-4" />
-
-                <h4 className="font-medium text-sm mb-2">Quick Actions</h4>
-                <div className="grid grid-cols-2 gap-2">
-                  <Button variant="outline" size="sm" className="text-xs" onClick={() => toast({ title: 'Triangle Analysis', description: 'Loss development triangle analysis started.' })}>
-                    <Calculator className="w-3.5 h-3.5 mr-1" />Run Triangle
-                  </Button>
-                  <Button variant="outline" size="sm" className="text-xs" onClick={() => toast({ title: 'IBNR Report', description: 'IBNR estimation report generated.' })}>
-                    <FileText className="w-3.5 h-3.5 mr-1" />IBNR Report
-                  </Button>
-                  <Button variant="outline" size="sm" className="text-xs" onClick={() => toast({ title: 'Stress Test', description: 'Reserve stress testing initiated.' })}>
-                    <AlertTriangle className="w-3.5 h-3.5 mr-1" />Stress Test
-                  </Button>
-                  <Button variant="outline" size="sm" className="text-xs" onClick={() => toast({ title: 'Peer Review', description: 'Actuarial peer review requested.' })}>
-                    <Shield className="w-3.5 h-3.5 mr-1" />Peer Review
-                  </Button>
+                <div className="flex items-center justify-center gap-4 mt-2 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-1"><div className="w-3 h-3 rounded-sm bg-primary/40 border border-primary" />Current</div>
+                  <div className="flex items-center gap-1"><div className="w-3 h-3 rounded-sm bg-destructive/10 border border-destructive border-dashed" />Required</div>
                 </div>
               </CardContent>
             </Card>
           </div>
+
+          {/* Development Triangle */}
+          <Card className="card-enhanced">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base flex items-center gap-2"><Activity className="w-4 h-4 text-primary" />Reserve Development Triangle</CardTitle>
+              <CardDescription className="text-xs">Loss development factors by accident year</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="rounded-md border overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="text-xs">Year</TableHead>
+                      <TableHead className="text-xs text-right">12m</TableHead>
+                      <TableHead className="text-xs text-right">24m</TableHead>
+                      <TableHead className="text-xs text-right">36m</TableHead>
+                      <TableHead className="text-xs text-right">Ultimate</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {[
+                      { year: '2021', m12: '1.45', m24: '1.12', m36: '1.03', ult: '1.01' },
+                      { year: '2022', m12: '1.48', m24: '1.15', m36: '1.05', ult: '—' },
+                      { year: '2023', m12: '1.42', m24: '1.10', m36: '—', ult: '—' },
+                      { year: '2024', m12: '1.50', m24: '—', m36: '—', ult: '—' },
+                    ].map(row => (
+                      <TableRow key={row.year}>
+                        <TableCell className="font-medium text-xs">{row.year}</TableCell>
+                        <TableCell className="text-right text-xs">{row.m12}</TableCell>
+                        <TableCell className="text-right text-xs">{row.m24}</TableCell>
+                        <TableCell className="text-right text-xs">{row.m36}</TableCell>
+                        <TableCell className="text-right text-xs font-bold">{row.ult}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+
+              <Separator className="my-4" />
+
+              <h4 className="font-medium text-sm mb-2">Quick Actions</h4>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <Button variant="outline" size="sm" className="text-xs" onClick={() => toast({ title: 'Triangle Analysis', description: 'Loss development triangle analysis started.' })}>
+                  <Calculator className="w-3.5 h-3.5 mr-1" />Run Triangle
+                </Button>
+                <Button variant="outline" size="sm" className="text-xs" onClick={() => toast({ title: 'IBNR Report', description: 'IBNR estimation report generated.' })}>
+                  <FileText className="w-3.5 h-3.5 mr-1" />IBNR Report
+                </Button>
+                <Button variant="outline" size="sm" className="text-xs" onClick={() => toast({ title: 'Stress Test', description: 'Reserve stress testing initiated.' })}>
+                  <AlertTriangle className="w-3.5 h-3.5 mr-1" />Stress Test
+                </Button>
+                <Button variant="outline" size="sm" className="text-xs" onClick={() => toast({ title: 'Peer Review', description: 'Actuarial peer review requested.' })}>
+                  <Shield className="w-3.5 h-3.5 mr-1" />Peer Review
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
 
