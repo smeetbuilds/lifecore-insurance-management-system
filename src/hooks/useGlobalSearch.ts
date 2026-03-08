@@ -44,7 +44,6 @@ function fuzzyScore(query: string, target: string): number {
 
   return -1; // no match
 }
-import { useNavigate } from 'react-router-dom';
 
 export interface SearchResult {
   id: string;
