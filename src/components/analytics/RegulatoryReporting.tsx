@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   FileText, 
   Search, 
@@ -12,7 +13,8 @@ import {
   Send,
   Shield,
   BarChart3,
-  TrendingUp
+  TrendingUp,
+  ExternalLink
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -129,6 +131,7 @@ const submissionTrend = [
 
 export const RegulatoryReporting: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState<string>('all');
 
   const getStatusBadge = (status: string) => {
@@ -503,6 +506,21 @@ export const RegulatoryReporting: React.FC = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Cross-module Navigation */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm flex items-center gap-2"><ExternalLink className="w-4 h-4" />Quick Navigation</CardTitle>
+          <CardDescription className="text-xs">Jump to related modules</CardDescription>
+        </CardHeader>
+        <CardContent className="flex gap-2 flex-wrap">
+          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate('/financials/regulatory')}><ExternalLink className="w-3 h-3 mr-1" />Regulatory Reports</Button>
+          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate('/financials/ledger')}><ExternalLink className="w-3 h-3 mr-1" />General Ledger</Button>
+          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate('/financials/insurance')}><ExternalLink className="w-3 h-3 mr-1" />Insurance Accounting</Button>
+          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate('/analytics/executive')}><ExternalLink className="w-3 h-3 mr-1" />Executive Dashboard</Button>
+          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate('/policy-admin/lifecycle')}><ExternalLink className="w-3 h-3 mr-1" />Policy Lifecycle</Button>
+        </CardContent>
+      </Card>
     </div>
   );
 };

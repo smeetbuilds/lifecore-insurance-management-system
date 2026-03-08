@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { 
   BarChart3, TrendingUp, DollarSign, Users, Shield, FileText, Calendar, Target,
   ArrowUpRight, ArrowDownRight, Activity, Zap, Globe, AlertTriangle, CheckCircle,
-  Clock, PieChart as PieIcon, Layers
+  Clock, PieChart as PieIcon, Layers, ExternalLink
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -98,6 +99,7 @@ const riskAlerts = [
 
 export const ExecutiveDashboard: React.FC = () => {
   const { formatCurrency } = useCurrency();
+  const navigate = useNavigate();
   const [chartPeriod, setChartPeriod] = useState('ytd');
 
   return (
@@ -531,6 +533,22 @@ export const ExecutiveDashboard: React.FC = () => {
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Cross-module Navigation */}
+      <Card className="card-enhanced">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm flex items-center gap-2"><ExternalLink className="w-4 h-4" />Quick Navigation</CardTitle>
+          <CardDescription className="text-xs">Jump to related modules</CardDescription>
+        </CardHeader>
+        <CardContent className="flex gap-2 flex-wrap">
+          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate('/policy-admin/lifecycle')}><ExternalLink className="w-3 h-3 mr-1" />Policy Lifecycle</Button>
+          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate('/claims/processing')}><ExternalLink className="w-3 h-3 mr-1" />Claims Processing</Button>
+          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate('/financials/ledger')}><ExternalLink className="w-3 h-3 mr-1" />General Ledger</Button>
+          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate('/crm/customers')}><ExternalLink className="w-3 h-3 mr-1" />Customer Management</Button>
+          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate('/analytics/agents')}><ExternalLink className="w-3 h-3 mr-1" />Agent Performance</Button>
+          <Button size="sm" variant="outline" className="text-xs" onClick={() => navigate('/analytics/regulatory')}><ExternalLink className="w-3 h-3 mr-1" />Regulatory Reporting</Button>
+        </CardContent>
+      </Card>
     </div>
   );
 };
