@@ -269,3 +269,53 @@ export const agentColumns = [
   { key: 'commissionEarned', label: 'Commission' },
   { key: 'status', label: 'Status' },
 ];
+
+export const premiumCollectionColumns = [
+  { key: 'month', label: 'Month' },
+  { key: 'collected', label: 'Collected' },
+  { key: 'due', label: 'Due' },
+  { key: 'rate', label: 'Collection Rate (%)' },
+];
+
+export const cashFlowColumns = [
+  { key: 'month', label: 'Month' },
+  { key: 'inflow', label: 'Inflow' },
+  { key: 'outflow', label: 'Outflow' },
+  { key: 'net', label: 'Net Cash Flow' },
+];
+
+export const reconciliationColumns = [
+  { key: 'account', label: 'Account' },
+  { key: 'bankBalance', label: 'Bank Balance' },
+  { key: 'bookBalance', label: 'Book Balance' },
+  { key: 'difference', label: 'Difference' },
+  { key: 'status', label: 'Status' },
+  { key: 'lastReconciled', label: 'Last Reconciled' },
+];
+
+export const regulatoryReportColumns = [
+  { key: 'reportName', label: 'Report Name' },
+  { key: 'reportType', label: 'Type' },
+  { key: 'regulator', label: 'Regulator' },
+  { key: 'frequency', label: 'Frequency' },
+  { key: 'dueDate', label: 'Due Date' },
+  { key: 'status', label: 'Status' },
+  { key: 'completionPct', label: 'Completion (%)' },
+  { key: 'priority', label: 'Priority' },
+];
+
+export const agentCollectionColumns = [
+  { key: 'agent', label: 'Agent' },
+  { key: 'collected', label: 'Collected' },
+  { key: 'target', label: 'Target' },
+  { key: 'pct', label: 'Achievement (%)' },
+  { key: 'policies', label: 'Policies' },
+];
+
+export const submissionTrendColumns = [
+  { key: 'month', label: 'Month' },
+  { key: 'onTime', label: 'On Time' },
+  { key: 'late', label: 'Late' },
+  { key: 'missed', label: 'Missed' },
+  { key: 'rate', label: 'On-Time Rate (%)' },
+];
