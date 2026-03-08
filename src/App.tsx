@@ -15,6 +15,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { UserProvider, useUser } from "@/contexts/UserContext";
 import Login from "./pages/Login";
+import Unauthorized from "./pages/Unauthorized";
 import Index from "./pages/Index";
 import { PolicyLifecycle } from "@/components/policy/PolicyLifecycle";
 import { PolicyRenewals } from "@/components/policy/PolicyRenewals";
@@ -50,6 +51,7 @@ import { CommunicationTemplates } from "@/components/crm/CommunicationTemplates"
 import { AgentPerformance } from "@/components/analytics/AgentPerformance";
 import { Settings } from "@/components/settings/Settings";
 import NotFound from "./pages/NotFound";
+import type { Permission } from "@/lib/rbac";
 
 const queryClient = new QueryClient();
 
@@ -65,6 +67,13 @@ const PublicRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return <>{children}</>;
 };
 
+/** Role-based guard: checks permission before rendering */
+const RoleGuard: React.FC<{ permission: Permission; children: React.ReactNode }> = ({ permission, children }) => {
+  const { can } = useUser();
+  if (!can(permission)) return <Unauthorized />;
+  return <>{children}</>;
+};
+
 const AppRoutes = () => (
   <Routes>
     <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
@@ -72,51 +81,54 @@ const AppRoutes = () => (
       <Route index element={<Index />} />
       
       {/* Policy Admin Routes */}
-      <Route path="policy-admin/lifecycle" element={<PolicyLifecycle />} />
-      <Route path="policy-admin/premium" element={<PremiumManagement />} />
-      <Route path="policy-admin/underwriting" element={<Underwriting />} />
-      <Route path="policy-admin/documents" element={<Documents />} />
-      <Route path="policy-admin/renewals" element={<PolicyRenewals />} />
-      <Route path="policy-admin/new-policy" element={<NewPolicyIssuance />} />
-      <Route path="policy-admin/endorsements" element={<PolicyEndorsements />} />
-      <Route path="policy-admin/calculator" element={<PremiumCalculator />} />
-      <Route path="policy-admin/doc-generator" element={<PolicyDocumentGenerator />} />
-      <Route path="policy-admin/renewal-tracker" element={<RenewalTracker />} />
+      <Route path="policy-admin/lifecycle" element={<RoleGuard permission="policy:view"><PolicyLifecycle /></RoleGuard>} />
+      <Route path="policy-admin/premium" element={<RoleGuard permission="premium:view"><PremiumManagement /></RoleGuard>} />
+      <Route path="policy-admin/underwriting" element={<RoleGuard permission="underwriting:view"><Underwriting /></RoleGuard>} />
+      <Route path="policy-admin/documents" element={<RoleGuard permission="documents:view"><Documents /></RoleGuard>} />
+      <Route path="policy-admin/renewals" element={<RoleGuard permission="renewal:view"><PolicyRenewals /></RoleGuard>} />
+      <Route path="policy-admin/new-policy" element={<RoleGuard permission="policy:create"><NewPolicyIssuance /></RoleGuard>} />
+      <Route path="policy-admin/endorsements" element={<RoleGuard permission="policy:edit"><PolicyEndorsements /></RoleGuard>} />
+      <Route path="policy-admin/calculator" element={<RoleGuard permission="premium:view"><PremiumCalculator /></RoleGuard>} />
+      <Route path="policy-admin/doc-generator" element={<RoleGuard permission="documents:view"><PolicyDocumentGenerator /></RoleGuard>} />
+      <Route path="policy-admin/renewal-tracker" element={<RoleGuard permission="renewal:view"><RenewalTracker /></RoleGuard>} />
       
       {/* Claims Routes */}
-      <Route path="claims/processing" element={<ClaimsProcessing />} />
-      <Route path="claims/investigation" element={<Investigation />} />
-      <Route path="claims/settlement" element={<Settlement />} />
-      <Route path="claims/fraud" element={<FraudDetection />} />
-      <Route path="claims/timeline" element={<ClaimsTimeline />} />
+      <Route path="claims/processing" element={<RoleGuard permission="claims:view"><ClaimsProcessing /></RoleGuard>} />
+      <Route path="claims/investigation" element={<RoleGuard permission="investigation:view"><Investigation /></RoleGuard>} />
+      <Route path="claims/settlement" element={<RoleGuard permission="settlement:view"><Settlement /></RoleGuard>} />
+      <Route path="claims/fraud" element={<RoleGuard permission="fraud:view"><FraudDetection /></RoleGuard>} />
+      <Route path="claims/timeline" element={<RoleGuard permission="claims:view"><ClaimsTimeline /></RoleGuard>} />
       
       {/* Financials Routes */}
-      <Route path="financials/ledger" element={<GeneralLedger />} />
-      <Route path="financials/insurance" element={<InsuranceAccounting />} />
-      <Route path="financials/regulatory" element={<RegulatoryReports />} />
+      <Route path="financials/ledger" element={<RoleGuard permission="financials:view"><GeneralLedger /></RoleGuard>} />
+      <Route path="financials/insurance" element={<RoleGuard permission="financials:view"><InsuranceAccounting /></RoleGuard>} />
+      <Route path="financials/regulatory" element={<RoleGuard permission="financials:view"><RegulatoryReports /></RoleGuard>} />
       
       {/* CRM Routes */}
-      <Route path="crm/customers" element={<CustomerManagement />} />
-      <Route path="crm/customer-360" element={<Customer360 />} />
-      <Route path="crm/agents" element={<AgentPortal />} />
-      <Route path="crm/commissions" element={<CommissionTracker />} />
-      <Route path="crm/portal" element={<CustomerPortal />} />
-      <Route path="crm/analytics" element={<CRMAnalytics />} />
-      <Route path="crm/communications" element={<CommunicationCenter />} />
-      <Route path="crm/templates" element={<CommunicationTemplates />} />
-      <Route path="crm/tasks" element={<TaskAutomation />} />
+      <Route path="crm/customers" element={<RoleGuard permission="customers:view"><CustomerManagement /></RoleGuard>} />
+      <Route path="crm/customer-360" element={<RoleGuard permission="customers:view"><Customer360 /></RoleGuard>} />
+      <Route path="crm/agents" element={<RoleGuard permission="agents:view"><AgentPortal /></RoleGuard>} />
+      <Route path="crm/commissions" element={<RoleGuard permission="commissions:view"><CommissionTracker /></RoleGuard>} />
+      <Route path="crm/portal" element={<RoleGuard permission="customers:view"><CustomerPortal /></RoleGuard>} />
+      <Route path="crm/analytics" element={<RoleGuard permission="crm_analytics:view"><CRMAnalytics /></RoleGuard>} />
+      <Route path="crm/communications" element={<RoleGuard permission="communications:view"><CommunicationCenter /></RoleGuard>} />
+      <Route path="crm/templates" element={<RoleGuard permission="communications:view"><CommunicationTemplates /></RoleGuard>} />
+      <Route path="crm/tasks" element={<RoleGuard permission="communications:view"><TaskAutomation /></RoleGuard>} />
       
       {/* Analytics Routes */}
-      <Route path="analytics/executive" element={<ExecutiveDashboard />} />
-      <Route path="analytics/bi" element={<BusinessIntelligence />} />
-      <Route path="analytics/regulatory" element={<RegulatoryReporting />} />
-      <Route path="analytics/agent-performance" element={<AgentPerformance />} />
+      <Route path="analytics/executive" element={<RoleGuard permission="analytics:view"><ExecutiveDashboard /></RoleGuard>} />
+      <Route path="analytics/bi" element={<RoleGuard permission="analytics:view"><BusinessIntelligence /></RoleGuard>} />
+      <Route path="analytics/regulatory" element={<RoleGuard permission="analytics:view"><RegulatoryReporting /></RoleGuard>} />
+      <Route path="analytics/agent-performance" element={<RoleGuard permission="agent_performance:view"><AgentPerformance /></RoleGuard>} />
       
       {/* Settings Route */}
-      <Route path="settings" element={<Settings />} />
+      <Route path="settings" element={<RoleGuard permission="settings:view"><Settings /></RoleGuard>} />
       
       {/* System Documentation Route */}
       <Route path="system/documentation" element={<SystemDocumentation />} />
+
+      {/* Unauthorized */}
+      <Route path="unauthorized" element={<Unauthorized />} />
     </Route>
     <Route path="*" element={<NotFound />} />
   </Routes>
