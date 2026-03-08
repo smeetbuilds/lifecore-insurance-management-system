@@ -113,12 +113,12 @@ export function exportChartToPDF(
 ) {
   const metricsHtml = metrics.map(m => 
     `<div style="flex:1;min-width:120px;padding:12px;background:#f8f9fa;border-radius:8px;text-align:center;">
-      <div style="font-size:10px;color:#666;margin-bottom:4px;">${m.label}</div>
-      <div style="font-size:18px;font-weight:700;color:#1a1a2e;">${m.value}</div>
+      <div style="font-size:10px;color:#666;margin-bottom:4px;">${esc(m.label)}</div>
+      <div style="font-size:18px;font-weight:700;color:#1a1a2e;">${esc(m.value)}</div>
     </div>`
   ).join('');
 
-  const html = `<!DOCTYPE html><html><head><title>${title}</title><style>
+  const html = `<!DOCTYPE html><html><head><title>${esc(title)}</title><style>
     @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
     body { font-family: 'Segoe UI', Arial, sans-serif; padding: 32px; color: #1a1a2e; }
     .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; border-bottom:3px solid #1a1a2e; padding-bottom:16px; }
@@ -129,11 +129,11 @@ export function exportChartToPDF(
     .footer { margin-top:32px; font-size:10px; color:#999; text-align:center; border-top:1px solid #ddd; padding-top:12px; }
   </style></head><body>
     <div class="header">
-      <div class="title">${title}</div>
+      <div class="title">${esc(title)}</div>
       <div class="meta">Generated: ${new Date().toLocaleDateString()}<br/>Report Type: Analytics Summary</div>
     </div>
     <div class="metrics">${metricsHtml}</div>
-    ${details ? `<div class="details">${details}</div>` : ''}
+    ${details ? `<div class="details">${esc(details)}</div>` : ''}
     <div class="footer">Insurance Management System — Confidential Report</div>
   </body></html>`;
 

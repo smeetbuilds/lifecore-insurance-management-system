@@ -101,10 +101,9 @@ const Login: React.FC = () => {
 
   const handleDemoLogin = async (account: typeof demoAccounts[0]) => {
     setIsLoading(true);
-    setEmail(account.email);
-    setPassword(account.password);
     await new Promise(r => setTimeout(r, 800));
-    login({ name: account.name, email: account.email, role: account.role });
+    const demoEmail = `${account.name.toLowerCase().replace(/\s+/g, '.')}@insurevisor.com`;
+    login({ name: account.name, email: demoEmail, role: account.role });
     toast.success(`Welcome, ${account.name}!`, { description: `Demo: ${account.role}` });
     navigate('/');
     setIsLoading(false);
