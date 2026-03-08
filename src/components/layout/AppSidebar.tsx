@@ -32,6 +32,7 @@ const navigationItems = [{
     { title: 'Premium Calculator', url: '/policy-admin/calculator' },
     { title: 'Underwriting', url: '/policy-admin/underwriting' },
     { title: 'Renewals', url: '/policy-admin/renewals' },
+    { title: 'Renewal Tracker', url: '/policy-admin/renewal-tracker' },
     { title: 'Documents', url: '/policy-admin/documents' },
     { title: 'Doc Generator', url: '/policy-admin/doc-generator' }
   ]
