@@ -618,8 +618,29 @@ export const Investigation: React.FC = () => {
       {/* Modals */}
       <ViewModal open={modalType === 'view'} onOpenChange={closeModal} title="Investigation Details" description="Complete investigation case information">
         <InvestigationDetailView investigation={selectedItem} />
+        {selectedItem && (
+          <div className="mt-4 p-3 rounded-lg border bg-muted/10">
+            <p className="text-[10px] font-semibold text-muted-foreground mb-2">NAVIGATE TO RELATED</p>
+            <div className="flex gap-2 flex-wrap">
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/claims/processing'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Claims Processing
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/claims/fraud'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Fraud Detection
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/claims/settlement'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Settlement
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/policy-admin/lifecycle'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />View Policy
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/crm/customers'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Customer Profile
+              </Button>
+            </div>
+          </div>
+        )}
       </ViewModal>
-
       <FormModal open={modalType === 'add' || modalType === 'edit'} onOpenChange={closeModal} title={modalType === 'add' ? 'New Investigation' : 'Edit Investigation'} description={modalType === 'add' ? 'Enter investigation details' : 'Update investigation information'} onSubmit={handleSubmit} isEditing={modalType === 'edit'}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <FormField label="Case Number" id="caseNumber" value={formData.caseNumber} onChange={(value) => setFormData(prev => ({ ...prev, caseNumber: value }))} placeholder="INV-2024-0000" required />

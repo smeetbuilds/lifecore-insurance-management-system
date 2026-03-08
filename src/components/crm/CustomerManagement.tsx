@@ -366,6 +366,28 @@ export const CustomerManagement: React.FC = () => {
       {/* Modals */}
       <ViewModal open={modalType === 'view'} onOpenChange={closeModal} title="Customer Details" description="Complete customer profile and policy information">
         <CustomerDetailView customer={selectedItem} />
+        {selectedItem && (
+          <div className="mt-4 p-3 rounded-lg border bg-muted/10">
+            <p className="text-[10px] font-semibold text-muted-foreground mb-2">NAVIGATE TO RELATED</p>
+            <div className="flex gap-2 flex-wrap">
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/policy-admin/lifecycle'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Policies
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/claims/processing'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Claims
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/crm/commissions'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Commissions
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/crm/communications'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Communications
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/crm/analytics'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />CRM Analytics
+              </Button>
+            </div>
+          </div>
+        )}
       </ViewModal>
 
       <FormModal open={modalType === 'add' || modalType === 'edit'} onOpenChange={closeModal} title={modalType === 'add' ? 'Add New Customer' : 'Edit Customer'} description={modalType === 'add' ? 'Enter customer information' : 'Update customer information'} onSubmit={handleSubmit} isEditing={modalType === 'edit'}>

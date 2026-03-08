@@ -429,6 +429,28 @@ export const Settlement: React.FC = () => {
       {/* Modals */}
       <ViewModal open={modalType === 'view'} onOpenChange={closeModal} title="Settlement Details" description="Complete settlement information">
         <SettlementDetailView settlement={selectedItem} />
+        {selectedItem && (
+          <div className="mt-4 p-3 rounded-lg border bg-muted/10">
+            <p className="text-[10px] font-semibold text-muted-foreground mb-2">NAVIGATE TO RELATED</p>
+            <div className="flex gap-2 flex-wrap">
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/claims/processing'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Claims Processing
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/claims/fraud'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Fraud Detection
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/policy-admin/lifecycle'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />View Policy
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/financials/ledger'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />General Ledger
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/financials/insurance'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Insurance Accounting
+              </Button>
+            </div>
+          </div>
+        )}
       </ViewModal>
       <FormModal open={modalType === 'add' || modalType === 'edit'} onOpenChange={closeModal} title={modalType === 'add' ? 'Add Settlement' : 'Edit Settlement'} description={modalType === 'add' ? 'Enter settlement details' : 'Update settlement information'} onSubmit={handleSubmit} isEditing={modalType === 'edit'}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
