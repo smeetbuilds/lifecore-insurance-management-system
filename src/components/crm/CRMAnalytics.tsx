@@ -205,7 +205,7 @@ export const CRMAnalytics: React.FC = () => {
         />
         <MetricCard
           title="Total Premium"
-          value="$4.2M"
+          value={formatCurrency(4200000, true)}
           change={15.8}
           trend="up"
           icon={<DollarSign className="w-5 h-5 lg:w-6 lg:h-6 text-primary" />}
