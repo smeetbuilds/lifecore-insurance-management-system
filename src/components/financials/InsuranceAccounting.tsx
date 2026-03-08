@@ -322,8 +322,15 @@ export const InsuranceAccounting: React.FC = () => {
                   </TableHeader>
                   <TableBody>
                     {collectionByAgent.map(agent => (
-                      <TableRow key={agent.agent}>
-                        <TableCell className="font-medium">{agent.agent}</TableCell>
+                      <TableRow key={agent.agent} className="cursor-pointer hover:bg-muted/30" onClick={() => handleAgentClick(agent)}>
+                        <TableCell className="font-medium">
+                          <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
+                              {agent.agent.split(' ').map(n => n[0]).join('')}
+                            </div>
+                            {agent.agent}
+                          </div>
+                        </TableCell>
                         <TableCell className="text-right">{formatCurrency(agent.collected, true)}</TableCell>
                         <TableCell className="text-right text-muted-foreground">{formatCurrency(agent.target, true)}</TableCell>
                         <TableCell>
