@@ -437,7 +437,7 @@ export const FraudDetection: React.FC = () => {
                         </span>
                       </TableCell>
                       <TableCell className="hidden xl:table-cell">{fc.fraudType}</TableCell>
-                      <TableCell>${fc.claimAmount.toLocaleString()}</TableCell>
+                      <TableCell>{formatCurrency(fc.claimAmount)}</TableCell>
                       <TableCell>
                         <Badge className={getStatusBadge(fc.status)}>
                           <div className="flex items-center space-x-1">
