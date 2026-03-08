@@ -158,6 +158,7 @@ export const GeneralLedger: React.FC = () => {
   const [selectedRecon, setSelectedRecon] = useState<ReconciliationItem | null>(null);
   const [chartDrilldown, setChartDrilldown] = useState<ChartDrilldown | null>(null);
   const { formatCurrency } = useCurrency();
+  const navigate = useNavigate();
 
   const getTransactionIcon = (type: string) => {
     const icons: Record<string, React.ReactNode> = {
