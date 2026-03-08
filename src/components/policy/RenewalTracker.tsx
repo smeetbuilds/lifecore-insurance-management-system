@@ -38,7 +38,7 @@ const mockRenewals: RenewalItem[] = [
   { id: '8', policyNumber: 'TL-2024-0155', customerName: 'Anita Gupta', phone: '+91 21098 76543', product: 'Term Life', premium: 22000, dueDate: '2025-01-25', status: 'upcoming', remindersSent: 1, lastReminder: '2025-01-12', agentName: 'Mike Chen', daysUntilDue: 10 },
 ];
 
-const formatCurrency = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+// formatCurrency moved to component body via useCurrency hook
 const formatDate = (d: string) => new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
 const statusConfig: Record<string, { label: string; color: string; icon: React.ElementType }> = {
