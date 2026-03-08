@@ -57,6 +57,7 @@ const emptyCustomer: Omit<Customer, 'id'> = {
 };
 
 export const CustomerManagement: React.FC = () => {
+  const { formatCurrency } = useCurrency();
   const [searchTerm, setSearchTerm] = useState('');
   const [segmentFilter, setSegmentFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');

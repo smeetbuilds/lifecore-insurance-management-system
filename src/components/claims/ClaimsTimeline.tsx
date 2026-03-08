@@ -111,6 +111,7 @@ const statusConfig: Record<string, { label: string; color: string }> = {
 };
 
 export const ClaimsTimeline: React.FC = () => {
+  const { formatCurrency } = useCurrency();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedClaim, setSelectedClaim] = useState<ClaimTimeline | null>(null);
