@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Trophy, TrendingUp, TrendingDown, Users, Target, Award, Star, BarChart3, Filter } from 'lucide-react';
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+import { Trophy, TrendingUp, TrendingDown, Users, Target, Award, Star, BarChart3, Filter, RefreshCw } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

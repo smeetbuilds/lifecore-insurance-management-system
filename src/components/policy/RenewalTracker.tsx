@@ -82,11 +82,13 @@ export const RenewalTracker: React.FC = () => {
   };
 
   const handleExport = () => {
-    exportToCSV(filtered.map(r => ({
-      'Policy #': r.policyNumber, Customer: r.customerName, Product: r.product,
-      Premium: r.premium, 'Due Date': formatDate(r.dueDate), Status: statusConfig[r.status].label,
-      'Reminders Sent': r.remindersSent, Agent: r.agentName,
-    })), 'renewal-tracker');
+    const columns = [
+      { key: 'policyNumber', label: 'Policy #' }, { key: 'customerName', label: 'Customer' },
+      { key: 'product', label: 'Product' }, { key: 'premium', label: 'Premium' },
+      { key: 'dueDate', label: 'Due Date' }, { key: 'status', label: 'Status' },
+      { key: 'remindersSent', label: 'Reminders Sent' }, { key: 'agentName', label: 'Agent' },
+    ];
+    exportToCSV(filtered as unknown as Record<string, unknown>[], columns, 'renewal-tracker');
     toast({ title: 'Exported', description: 'Renewal data exported to CSV' });
   };
 

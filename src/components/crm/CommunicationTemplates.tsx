@@ -118,7 +118,7 @@ export const CommunicationTemplates: React.FC = () => {
   const getPreviewText = (template: Template) => {
     let text = template.body;
     template.variables.forEach(v => {
-      text = text.replaceAll(`{{${v}}}`, composeData[v] || `[${v}]`);
+      text = text.split(`{{${v}}}`).join(composeData[v] || `[${v}]`);
     });
     return text;
   };
