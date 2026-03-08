@@ -561,7 +561,7 @@ export const RegulatoryReports: React.FC = () => {
             <CardContent>
               <div className="space-y-3">
                 {complianceTimeline.map(month => (
-                  <div key={month.month} className="flex items-center gap-4 p-3 rounded-lg border hover:bg-muted/30 transition-colors">
+                  <div key={month.month} className="flex items-center gap-4 p-3 rounded-lg border hover:bg-muted/30 transition-colors cursor-pointer" onClick={() => handleTimelineClick(month)}>
                     <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                       <span className="text-sm font-bold text-primary">{month.month}</span>
                     </div>
@@ -576,6 +576,7 @@ export const RegulatoryReports: React.FC = () => {
                       </div>
                     </div>
                     <Progress value={(month.submitted / Math.max(month.due, 1)) * 100} className="w-20 h-2" />
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </div>
                 ))}
               </div>
