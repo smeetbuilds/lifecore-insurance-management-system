@@ -5,7 +5,7 @@ import {
   RotateCcw, Ban, DollarSign, Calendar, Bell, Calculator, Award,
   Shield, Download, ArrowUpRight, TrendingUp, ArrowRight, Trash2,
   Layers, Activity, AlertTriangle, Mail, Phone, Zap, ChevronRight,
-  Settings, ArrowDown, ArrowUp
+  Settings, ArrowDown, ArrowUp, ExternalLink
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { exportToCSV, exportToPDF, policyColumns } from '@/lib/exportUtils';
