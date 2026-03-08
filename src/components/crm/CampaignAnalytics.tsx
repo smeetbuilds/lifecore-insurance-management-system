@@ -61,7 +61,7 @@ const weeklyEngagement = [
   { day: 'Sun', email: 124, sms: 67 },
 ];
 
-const formatCurrency = (n: number) => `₹${(n / 1000).toFixed(0)}K`;
+// formatCurrency moved to component body via useCurrency hook
 
 const kpis = [
   { title: 'Total Campaigns', value: '55', change: 12.4, icon: Send, positive: true },
