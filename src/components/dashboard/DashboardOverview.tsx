@@ -573,7 +573,7 @@ export const DashboardOverview: React.FC = () => {
                   <p className="text-xs text-muted-foreground">{agent.policies} policies</p>
                 </div>
                 <div className="text-right">
-                  <span className="text-sm font-bold text-success">{agent.premium}</span>
+                  <span className="text-sm font-bold text-success">{formatCurrency(agent.premiumVal, true)}</span>
                   <div className={cn('text-[10px] font-medium', agent.growth >= 0 ? 'text-success' : 'text-destructive')}>
                     {agent.growth >= 0 ? '+' : ''}{agent.growth}%
                   </div>
