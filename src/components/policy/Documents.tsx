@@ -148,6 +148,8 @@ export const Documents: React.FC = () => {
     handleDelete
   } = useEntityModals<Document>('Document', initialDocuments);
 
+  const navigate = useNavigate();
+
   const getTypeIcon = (type: string) => {
     switch (type) {
       case 'pdf':

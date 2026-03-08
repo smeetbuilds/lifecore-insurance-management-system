@@ -58,6 +58,8 @@ export const Underwriting: React.FC = () => {
     closeModal, handleAdd, handleEdit, handleDelete
   } = useEntityModals<Application>('Application', initialApplications);
 
+  const navigate = useNavigate();
+
   const getStatusBadge = (status: string) => {
     const variants: Record<string, string> = {
       pending: 'bg-warning/10 text-warning border-warning/20',

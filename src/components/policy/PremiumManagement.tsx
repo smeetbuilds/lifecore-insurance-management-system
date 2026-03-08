@@ -144,6 +144,8 @@ export const PremiumManagement: React.FC = () => {
     handleDelete
   } = useEntityModals<Premium>('Premium', initialPremiums);
 
+  const navigate = useNavigate();
+
   const getStatusBadge = (status: string) => {
     const variants = {
       paid: 'bg-success/10 text-success border-success/20',
