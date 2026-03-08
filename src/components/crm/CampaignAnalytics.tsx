@@ -85,6 +85,7 @@ const exportColumns = [
 
 export const CampaignAnalytics: React.FC = () => {
   const [period, setPeriod] = useState('6m');
+  const { formatCurrency } = useCurrency();
 
   return (
     <div className="space-y-6">

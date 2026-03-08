@@ -199,8 +199,8 @@ export const CommissionTracker: React.FC = () => {
                   <BarChart data={monthlyTrend} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                     <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'hsl(213, 20%, 45%)' }} />
-                    <YAxis tick={{ fontSize: 11, fill: 'hsl(213, 20%, 45%)' }} tickFormatter={v => `₹${(v / 1000).toFixed(0)}K`} />
-                    <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} formatter={(v: number) => [`₹${v.toLocaleString('en-IN')}`, 'Commission']} />
+                    <YAxis tick={{ fontSize: 11, fill: 'hsl(213, 20%, 45%)' }} tickFormatter={v => formatCurrency(v, true)} />
+                    <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} formatter={(v: number) => [formatCurrency(v), 'Commission']} />
                     <Bar dataKey="commission" fill="hsl(213, 68%, 29%)" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>

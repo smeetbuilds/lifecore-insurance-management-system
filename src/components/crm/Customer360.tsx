@@ -118,7 +118,7 @@ export const Customer360: React.FC = () => {
     c.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const formatCurrency = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+  const { formatCurrency } = useCurrency();
 
   const kycBadge = (status: string) => {
     const map: Record<string, string> = {

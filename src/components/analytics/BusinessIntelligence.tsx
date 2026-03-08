@@ -161,7 +161,7 @@ export const BusinessIntelligence: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Customer LTV</p>
-                <p className="stat-card-value">$125K</p>
+                <p className="stat-card-value">{formatCurrency(125000, true)}</p>
                 <p className="text-xs text-success">+8.7% vs LY</p>
               </div>
               <LineChartIcon className="stat-card-icon text-secondary hidden sm:block" />

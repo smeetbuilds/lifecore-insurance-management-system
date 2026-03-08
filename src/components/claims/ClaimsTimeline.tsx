@@ -97,7 +97,7 @@ const sampleClaims: ClaimTimeline[] = [
   },
 ];
 
-const formatCurrency = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+// formatCurrency moved to component body via useCurrency hook
 const formatDate = (d: string) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
 
 const statusConfig: Record<string, { label: string; color: string }> = {

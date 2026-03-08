@@ -329,8 +329,8 @@ export const CustomerManagement: React.FC = () => {
                     </TableCell>
                     <TableCell><Badge className={getSegmentBadge(customer.segment)}>{customer.segment.charAt(0).toUpperCase() + customer.segment.slice(1)}</Badge></TableCell>
                     <TableCell className="font-medium">{customer.totalPolicies}</TableCell>
-                    <TableCell className="font-medium">${customer.totalPremium.toLocaleString()}</TableCell>
-                    <TableCell className="hidden xl:table-cell font-medium">${customer.lifetimeValue.toLocaleString()}</TableCell>
+                    <TableCell className="font-medium">{formatCurrency(customer.totalPremium)}</TableCell>
+                    <TableCell className="hidden xl:table-cell font-medium">{formatCurrency(customer.lifetimeValue)}</TableCell>
                     <TableCell>
                       <Tooltip>
                         <TooltipTrigger><span className="text-sm">{daysSince(customer.lastContact)}</span></TooltipTrigger>

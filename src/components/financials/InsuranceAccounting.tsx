@@ -251,10 +251,10 @@ export const InsuranceAccounting: React.FC = () => {
                         <Badge variant="outline">{account.category}</Badge>
                       </TableCell>
                       <TableCell className="text-right font-bold">
-                        ${(account.currentBalance / 1000000).toFixed(2)}M
+                        {formatCurrency(account.currentBalance, true)}
                       </TableCell>
                       <TableCell className="text-right text-muted-foreground">
-                        ${(account.previousBalance / 1000000).toFixed(2)}M
+                        {formatCurrency(account.previousBalance, true)}
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end space-x-1">

@@ -439,7 +439,7 @@ export const CRMAnalytics: React.FC = () => {
                   <p className="text-xs text-muted-foreground">Overall Conversion</p>
                 </div>
                 <div>
-                  <p className="text-lg sm:text-xl font-bold text-success">$2.4M</p>
+                  <p className="text-lg sm:text-xl font-bold text-success">{formatCurrency(2400000, true)}</p>
                   <p className="text-xs text-muted-foreground">Pipeline Value</p>
                 </div>
                 <div className="col-span-2 sm:col-span-1">

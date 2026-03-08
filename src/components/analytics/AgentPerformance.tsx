@@ -277,7 +277,7 @@ export const AgentPerformance: React.FC = () => {
                   <YAxis tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
                   <Tooltip contentStyle={{ background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: 8 }} />
                   <Legend />
-                  <Bar dataKey="premium" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Premium (₹)" />
+                  <Bar dataKey="premium" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Premium" />
                   <Bar dataKey="policies" fill="hsl(var(--secondary))" radius={[4, 4, 0, 0]} name="Policies" />
                 </BarChart>
               </ResponsiveContainer>

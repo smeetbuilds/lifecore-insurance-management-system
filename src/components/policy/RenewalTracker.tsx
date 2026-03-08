@@ -53,6 +53,7 @@ const statusConfig: Record<string, { label: string; color: string; icon: React.E
 export const RenewalTracker: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const { formatCurrency } = useCurrency();
   const [renewals, setRenewals] = useState(mockRenewals);
 
   const filtered = renewals.filter(r => {

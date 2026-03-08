@@ -321,14 +321,14 @@ export const GeneralLedger: React.FC = () => {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        {transaction.debit > 0 && <span className="text-destructive">${transaction.debit.toLocaleString()}</span>}
+                        {transaction.debit > 0 && <span className="text-destructive">{formatCurrency(transaction.debit)}</span>}
                       </TableCell>
                       <TableCell className="text-right">
-                        {transaction.credit > 0 && <span className="text-success">${transaction.credit.toLocaleString()}</span>}
+                        {transaction.credit > 0 && <span className="text-success">{formatCurrency(transaction.credit)}</span>}
                       </TableCell>
                       <TableCell className="text-right font-medium">
                         <span className={transaction.balance >= 0 ? 'text-success' : 'text-destructive'}>
-                          ${transaction.balance.toLocaleString()}
+                          {formatCurrency(transaction.balance)}
                         </span>
                       </TableCell>
                     </TableRow>

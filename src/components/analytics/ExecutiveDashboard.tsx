@@ -179,7 +179,7 @@ export const ExecutiveDashboard: React.FC = () => {
                       borderRadius: '8px',
                       fontSize: '12px'
                     }}
-                    formatter={(value: number) => [`$${value}M`, '']}
+                    formatter={(value: number) => [formatCurrency(value * 1000000, true), '']}
                   />
                   <Legend wrapperStyle={{ fontSize: '11px' }} />
                   <Area type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" fillOpacity={1} fill="url(#colorRevenue)" name="Revenue" />
