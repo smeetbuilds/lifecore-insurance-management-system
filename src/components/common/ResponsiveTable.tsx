@@ -103,12 +103,12 @@ export const ResponsiveTable: React.FC<ResponsiveTableProps> = ({
   }
 
   return (
-    <div className={cn('space-y-4', className)}>
+    <div className={cn('space-y-3 sm:space-y-4', className)}>
       {/* Search, Filter & Export Bar */}
       {(searchable || filterable || exportable) && (
-        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 items-stretch sm:items-center justify-between">
           {searchable && (
-            <div className="relative flex-1 max-w-sm">
+            <div className="relative flex-1 sm:max-w-sm">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
               <input
                 type="text"
@@ -121,15 +121,15 @@ export const ResponsiveTable: React.FC<ResponsiveTableProps> = ({
           )}
           <div className="flex gap-2">
             {filterable && (
-              <Button variant="outline" size="sm" className="gap-2">
+              <Button variant="outline" size="sm" className="gap-2 flex-1 sm:flex-none">
                 <Filter className="w-4 h-4" />
-                <span className="hidden sm:inline">Filters</span>
+                <span className="sm:inline">Filters</span>
               </Button>
             )}
             {exportable && (
-              <Button variant="outline" size="sm" className="gap-2">
+              <Button variant="outline" size="sm" className="gap-2 flex-1 sm:flex-none">
                 <Download className="w-4 h-4" />
-                <span className="hidden sm:inline">Export</span>
+                <span className="sm:inline">Export</span>
               </Button>
             )}
           </div>
@@ -196,7 +196,7 @@ export const ResponsiveTable: React.FC<ResponsiveTableProps> = ({
       </div>
 
       {/* Mobile Cards */}
-      <div className="md:hidden space-y-3">
+      <div className="md:hidden space-y-2 sm:space-y-3">
         {paginatedData.map((row, index) => (
           <Card 
             key={index} 
@@ -207,16 +207,16 @@ export const ResponsiveTable: React.FC<ResponsiveTableProps> = ({
             style={{ animationDelay: `${index * 50}ms` }}
             onClick={() => onRowClick?.(row)}
           >
-            <CardContent className="p-4 space-y-2.5">
+            <CardContent className="p-3 sm:p-4 space-y-2">
               {columns.map((column, colIndex) => (
                 <div key={column.key} className={cn(
-                  "flex justify-between items-center",
-                  colIndex === 0 && "pb-2 border-b mb-1"
+                  "flex justify-between items-center gap-2",
+                  colIndex === 0 && "pb-1.5 border-b mb-0.5"
                 )}>
-                  <span className="text-xs font-medium text-muted-foreground">
+                  <span className="text-[11px] sm:text-xs font-medium text-muted-foreground flex-shrink-0">
                     {column.label}
                   </span>
-                  <span className={cn("text-sm font-medium text-foreground", colIndex === 0 && "font-semibold")}>
+                  <span className={cn("text-xs sm:text-sm font-medium text-foreground text-right", colIndex === 0 && "font-semibold")}>
                     {column.render 
                       ? column.render(row[column.key], row)
                       : row[column.key]

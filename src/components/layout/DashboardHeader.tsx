@@ -78,15 +78,15 @@ export const DashboardHeader: React.FC = () => {
   const hasResults = Object.keys(groupedResults).length > 0;
 
   return (
-    <header className="sticky top-0 z-40 h-14 sm:h-16 bg-header/95 backdrop-blur-sm border-b border-header-border px-3 sm:px-4 md:px-6 lg:px-8 flex items-center justify-between shadow-sm">
+    <header className="sticky top-0 z-40 h-12 sm:h-14 md:h-16 bg-header/95 backdrop-blur-sm border-b border-header-border px-2 sm:px-3 md:px-6 lg:px-8 flex items-center justify-between shadow-sm">
       {/* Mobile Menu + Search Section */}
-      <div className="flex items-center gap-2 flex-1 max-w-xs sm:max-w-md lg:max-w-lg">
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-1 max-w-[200px] sm:max-w-md lg:max-w-lg">
         {/* Mobile Sidebar Trigger */}
-        <SidebarTrigger className="md:hidden h-9 w-9 flex items-center justify-center" />
+        <SidebarTrigger className="md:hidden h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center flex-shrink-0" />
         
         {/* Global Search */}
         <div className="relative w-full" ref={searchRef}>
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 z-10" />
+          <Search className="absolute left-2.5 sm:left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-3.5 h-3.5 sm:w-4 sm:h-4 z-10" />
           <Input
             ref={inputRef}
             placeholder="Search... (⌘K)"
@@ -96,7 +96,7 @@ export const DashboardHeader: React.FC = () => {
               setIsOpen(true);
             }}
             onFocus={() => setIsOpen(true)}
-            className="pl-10 pr-8 bg-background/50 border-border focus:bg-background transition-colors form-input text-sm h-9 sm:h-10"
+            className="pl-8 sm:pl-10 pr-7 sm:pr-8 bg-background/50 border-border focus:bg-background transition-colors form-input text-xs sm:text-sm h-8 sm:h-9 md:h-10"
           />
           {query && (
             <Button
@@ -147,19 +147,19 @@ export const DashboardHeader: React.FC = () => {
       </div>
 
       {/* Right Section */}
-      <div className="flex items-center gap-1 sm:gap-2 lg:gap-3">
+      <div className="flex items-center gap-0.5 sm:gap-1.5 lg:gap-3">
         {/* Notifications */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button 
               variant="ghost" 
               size="sm" 
-              className="relative h-9 w-9 sm:h-10 sm:w-10 p-0 hover:bg-muted/50 focus-enhanced"
+              className="relative h-8 w-8 sm:h-9 sm:w-9 md:h-10 md:w-10 p-0 hover:bg-muted/50 focus-enhanced"
             >
               <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
               <Badge 
                 variant="destructive" 
-                className="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 p-0 flex items-center justify-center text-[10px] sm:text-xs animate-pulse"
+                className="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 p-0 flex items-center justify-center text-[8px] sm:text-[10px] md:text-xs animate-pulse"
               >
                 3
               </Badge>
@@ -208,11 +208,11 @@ export const DashboardHeader: React.FC = () => {
           <DropdownMenuTrigger asChild>
             <Button 
               variant="ghost" 
-              className="flex items-center gap-1 sm:gap-2 px-1 sm:px-2 h-9 sm:h-10 hover:bg-muted/50 focus-enhanced"
+              className="flex items-center gap-1 sm:gap-2 px-1 sm:px-2 h-8 sm:h-9 md:h-10 hover:bg-muted/50 focus-enhanced"
             >
-              <Avatar className="w-7 h-7 sm:w-8 sm:h-8 border-2 border-primary/20">
+              <Avatar className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 border-2 border-primary/20">
                 <AvatarImage src={user.avatar} alt={user.name} />
-                <AvatarFallback className="bg-gradient-primary text-primary-foreground text-xs sm:text-sm font-medium">
+                <AvatarFallback className="bg-gradient-primary text-primary-foreground text-[10px] sm:text-xs md:text-sm font-medium">
                   {user.initials}
                 </AvatarFallback>
               </Avatar>

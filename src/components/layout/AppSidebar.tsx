@@ -114,15 +114,15 @@ export function AppSidebar() {
       'bg-gradient-primary border-r border-sidebar-border shadow-elevated transition-all duration-300',
       collapsed ? 'w-14' : 'w-64'
     )}>
-      <div className="flex items-center justify-between p-4 border-b border-sidebar-border/20">
-        <div className={cn('flex items-center space-x-3 animate-fade-in', collapsed && 'justify-center w-full')}>
-          <div className="w-10 h-10 bg-gradient-secondary rounded-xl flex items-center justify-center shadow-sm flex-shrink-0">
-            <FileText className="w-6 h-6 text-secondary-foreground" />
+      <div className="flex items-center justify-between p-3 sm:p-4 border-b border-sidebar-border/20">
+        <div className={cn('flex items-center space-x-2 sm:space-x-3 animate-fade-in', collapsed && 'justify-center w-full')}>
+          <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-secondary rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm flex-shrink-0">
+            <FileText className="w-4 h-4 sm:w-6 sm:h-6 text-secondary-foreground" />
           </div>
           {!collapsed && (
-            <div>
-              <span className="text-xl font-bold text-sidebar-foreground">InsureVisor</span>
-              <p className="text-xs text-sidebar-foreground/70">CRM System</p>
+            <div className="min-w-0">
+              <span className="text-lg sm:text-xl font-bold text-sidebar-foreground">InsureVisor</span>
+              <p className="text-[10px] sm:text-xs text-sidebar-foreground/70">CRM System</p>
             </div>
           )}
         </div>

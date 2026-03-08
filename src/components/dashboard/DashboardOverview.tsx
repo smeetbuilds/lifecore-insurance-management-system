@@ -157,9 +157,9 @@ export const DashboardOverview: React.FC = () => {
   return (
     <div className="space-y-responsive animate-fade-in">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div className="space-y-1">
-          <h1 className="text-responsive-xl font-bold text-foreground">Dashboard Overview</h1>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 mb-4 sm:mb-8">
+        <div className="space-y-0.5 sm:space-y-1">
+          <h1 className="text-h1 text-foreground">Dashboard Overview</h1>
           <p className="text-responsive-md text-muted-foreground">
             Monitor your insurance operations and key performance indicators
           </p>
@@ -276,7 +276,7 @@ export const DashboardOverview: React.FC = () => {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-[180px] sm:h-[200px]">
+            <div className="h-[160px] sm:h-[180px] md:h-[200px]">
               <ResponsiveContainer width="100%" height="100%">
                 <RePieChart>
                   <Pie
