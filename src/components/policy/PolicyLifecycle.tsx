@@ -20,8 +20,10 @@ import {
   Bell,
   Calculator,
   Award,
-  Shield
+  Shield,
+  Download
 } from 'lucide-react';
+import { exportToCSV, exportToPDF, policyColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
