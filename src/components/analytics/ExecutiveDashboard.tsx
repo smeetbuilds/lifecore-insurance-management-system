@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { 
   BarChart3, TrendingUp, DollarSign, Users, Shield, FileText, Calendar, Target,
   ArrowUpRight, ArrowDownRight, Activity, Zap, Globe, AlertTriangle, CheckCircle,
-  Clock, PieChart as PieIcon, Layers
+  Clock, PieChart as PieIcon, Layers, ExternalLink
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
