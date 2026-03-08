@@ -189,9 +189,24 @@ export const RegulatoryReports: React.FC = () => {
           <p className="text-muted-foreground mt-1 text-sm sm:text-base">Manage, track, and submit regulatory filings and compliance reports</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => toast({ title: 'Template Downloaded', description: 'Regulatory report template downloaded.' })}>
-            <Download className="w-4 h-4 sm:mr-2" /><span className="hidden sm:inline">Template</span>
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm"><Download className="w-4 h-4 sm:mr-2" /><span className="hidden sm:inline">Export</span></Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Export All Reports</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => exportToCSV(mockReports as any[], regulatoryReportColumns, 'regulatory-reports')}>
+                <FileText className="w-3.5 h-3.5 mr-2" />CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportToExcel(mockReports as any[], regulatoryReportColumns, 'regulatory-reports')}>
+                <Sheet className="w-3.5 h-3.5 mr-2" />Excel
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportToPDF(mockReports as any[], regulatoryReportColumns, 'Regulatory Reports', 'regulatory-reports')}>
+                <FileText className="w-3.5 h-3.5 mr-2" />PDF
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Button size="sm" className="bg-primary hover:bg-primary-hover text-primary-foreground" onClick={() => toast({ title: 'Submit Report', description: 'Select a report to submit.' })}>
             <Upload className="w-4 h-4 sm:mr-2" /><span className="hidden sm:inline">Submit Report</span>
           </Button>
