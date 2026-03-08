@@ -346,7 +346,7 @@ export const PremiumManagement: React.FC = () => {
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
                       <span className="text-muted-foreground">Amount:</span>
-                      <p className="font-medium">${premium.premiumAmount.toLocaleString()}</p>
+                      <p className="font-medium">{formatCurrency(premium.premiumAmount)}</p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Due Date:</span>
