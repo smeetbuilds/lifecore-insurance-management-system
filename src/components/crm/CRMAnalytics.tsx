@@ -123,6 +123,7 @@ const MetricCard: React.FC<MetricCardProps> = ({ title, value, change, icon, tre
 
 export const CRMAnalytics: React.FC = () => {
   const [dateRange, setDateRange] = useState('6m');
+  const { formatCurrency } = useCurrency();
   const [refreshing, setRefreshing] = useState(false);
 
   const handleRefresh = () => {
