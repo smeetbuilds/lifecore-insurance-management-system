@@ -111,6 +111,7 @@ export const DashboardOverview: React.FC = () => {
   const [liveTime, setLiveTime] = useState(new Date());
   const navigate = useNavigate();
   const { user } = useUser();
+  const { formatCurrency, currency } = useCurrency();
 
   // Live clock
   useEffect(() => {
