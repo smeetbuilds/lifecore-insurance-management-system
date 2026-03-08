@@ -88,7 +88,8 @@ const navigationItems: NavItem[] = [{
     { title: 'Communications', url: '/crm/communications' },
     { title: 'Templates', url: '/crm/templates' },
     { title: 'Tasks & Automation', url: '/crm/tasks' },
-    { title: 'Bulk Campaigns', url: '/crm/campaigns' }
+    { title: 'Bulk Campaigns', url: '/crm/campaigns' },
+    { title: 'Campaign Analytics', url: '/crm/campaign-analytics' }
   ]
 }, {
   title: 'Analytics',
