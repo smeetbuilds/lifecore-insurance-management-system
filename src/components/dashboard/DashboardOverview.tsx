@@ -498,6 +498,40 @@ export const DashboardOverview: React.FC = () => {
         </Card>
       </div>
 
+      {/* System Health Monitor */}
+      <Card className="card-enhanced">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-3">
+            <div className="p-2 bg-success/10 rounded-lg"><Activity className="w-5 h-5 text-success" /></div>
+            <div>
+              <span className="text-base sm:text-lg">System Health</span>
+              <p className="text-xs text-muted-foreground font-normal mt-0.5">Real-time infrastructure monitoring</p>
+            </div>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              { label: 'API Response', value: '45ms', status: 'healthy', icon: Zap },
+              { label: 'Database', value: '99.9%', status: 'healthy', icon: Layers },
+              { label: 'Queue Depth', value: '12', status: 'warning', icon: Clock },
+              { label: 'Error Rate', value: '0.02%', status: 'healthy', icon: AlertTriangle },
+            ].map((item, i) => (
+              <div key={i} className="p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors group">
+                <div className="flex items-center gap-2 mb-2">
+                  <item.icon className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  <span className="text-xs text-muted-foreground">{item.label}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-lg font-bold">{item.value}</span>
+                  <div className={cn('w-2.5 h-2.5 rounded-full animate-pulse', item.status === 'healthy' ? 'bg-success' : 'bg-warning')} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Top Agents + Performance + Activities */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
         {/* Top Agents */}
@@ -618,6 +652,92 @@ export const DashboardOverview: React.FC = () => {
                 </div>
               </div>
             ))}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Geo Distribution + Conversion Funnel */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-4 md:gap-6">
+        <Card className="card-enhanced">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-3">
+              <div className="p-2 bg-primary/10 rounded-lg"><Globe className="w-5 h-5 text-primary" /></div>
+              <div>
+                <span className="text-base sm:text-lg">Regional Performance</span>
+                <p className="text-xs text-muted-foreground font-normal mt-0.5">Policies by region</p>
+              </div>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {[
+                { region: 'North America', policies: 4250, premium: '$8.2M', growth: 12 },
+                { region: 'Europe', policies: 3100, premium: '$5.8M', growth: 8 },
+                { region: 'Asia Pacific', policies: 2800, premium: '$4.1M', growth: 22 },
+                { region: 'Latin America', policies: 1500, premium: '$2.3M', growth: 15 },
+                { region: 'Middle East & Africa', policies: 1197, premium: '$1.9M', growth: 5 },
+              ].map((r, i) => (
+                <div key={i} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/30 transition-colors">
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
+                    {i + 1}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-sm font-medium truncate">{r.region}</span>
+                      <span className="text-xs text-muted-foreground">{r.policies.toLocaleString()} policies</span>
+                    </div>
+                    <Progress value={(r.policies / 4250) * 100} className="h-1.5" />
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <span className="text-sm font-bold">{r.premium}</span>
+                    <div className="text-[10px] text-success font-medium">+{r.growth}%</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="card-enhanced">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-3">
+              <div className="p-2 bg-warning/10 rounded-lg"><TrendingUp className="w-5 h-5 text-warning" /></div>
+              <div>
+                <span className="text-base sm:text-lg">Conversion Funnel</span>
+                <p className="text-xs text-muted-foreground font-normal mt-0.5">Lead to policy journey</p>
+              </div>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {[
+                { stage: 'Leads Generated', count: 2450, pct: 100 },
+                { stage: 'Qualified', count: 1820, pct: 74 },
+                { stage: 'Quote Requested', count: 1240, pct: 51 },
+                { stage: 'Application Submitted', count: 680, pct: 28 },
+                { stage: 'Policy Issued', count: 342, pct: 14 },
+              ].map((step, i) => (
+                <div key={i} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-medium">{step.stage}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-muted-foreground">{step.count.toLocaleString()}</span>
+                      <Badge variant="outline" className="text-[10px]">{step.pct}%</Badge>
+                    </div>
+                  </div>
+                  <div className="w-full bg-muted rounded-full h-3 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-primary to-primary/60 transition-all duration-700"
+                      style={{ width: `${step.pct}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+              <div className="pt-2 border-t flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">Overall Conversion</span>
+                <span className="font-bold text-success">14.0%</span>
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>

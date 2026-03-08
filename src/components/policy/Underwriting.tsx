@@ -278,33 +278,105 @@ export const Underwriting: React.FC = () => {
           </CardContent>
         </Card>
 
-        {/* Underwriting Metrics */}
-        <Card>
-          <CardHeader className="pb-3 sm:pb-6">
-            <CardTitle className="text-base sm:text-lg">Underwriting Metrics</CardTitle>
-            <CardDescription className="text-xs sm:text-sm">Performance and decision analytics</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 sm:space-y-6">
-            <div className="space-y-2 sm:space-y-3"><div className="flex justify-between text-xs sm:text-sm"><span className="font-medium">Approval Rate</span><span className="text-muted-foreground">78%</span></div><Progress value={78} className="h-2" /></div>
-            <div className="space-y-2 sm:space-y-3"><div className="flex justify-between text-xs sm:text-sm"><span className="font-medium">Auto-Approval</span><span className="text-muted-foreground">45%</span></div><Progress value={45} className="h-2" /></div>
-            <div className="space-y-2 sm:space-y-3"><div className="flex justify-between text-xs sm:text-sm"><span className="font-medium">Referral Rate</span><span className="text-muted-foreground">12%</span></div><Progress value={12} className="h-2" /></div>
-            <div className="pt-3 sm:pt-4 border-t">
-              <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Decision Summary</h4>
-              <div className="space-y-2 sm:space-y-3">
-                <div className="flex items-center justify-between"><span className="text-xs sm:text-sm flex items-center"><CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-success mr-2" />Approved</span><span className="text-xs sm:text-sm font-medium">{applications.filter(a => a.status === 'approved').length}</span></div>
-                <div className="flex items-center justify-between"><span className="text-xs sm:text-sm flex items-center"><XCircle className="w-3 h-3 sm:w-4 sm:h-4 text-destructive mr-2" />Declined</span><span className="text-xs sm:text-sm font-medium">{applications.filter(a => a.status === 'declined').length}</span></div>
-                <div className="flex items-center justify-between"><span className="text-xs sm:text-sm flex items-center"><AlertTriangle className="w-3 h-3 sm:w-4 sm:h-4 text-secondary mr-2" />Referred</span><span className="text-xs sm:text-sm font-medium">{applications.filter(a => a.status === 'referred').length}</span></div>
+        {/* Underwriting Metrics + Risk Matrix */}
+        <div className="space-y-4 sm:space-y-6">
+          <Card>
+            <CardHeader className="pb-3 sm:pb-6">
+              <CardTitle className="text-base sm:text-lg">Underwriting Metrics</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">Performance and decision analytics</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 sm:space-y-6">
+              <div className="space-y-2 sm:space-y-3"><div className="flex justify-between text-xs sm:text-sm"><span className="font-medium">Approval Rate</span><span className="text-muted-foreground">78%</span></div><Progress value={78} className="h-2" /></div>
+              <div className="space-y-2 sm:space-y-3"><div className="flex justify-between text-xs sm:text-sm"><span className="font-medium">Auto-Approval</span><span className="text-muted-foreground">45%</span></div><Progress value={45} className="h-2" /></div>
+              <div className="space-y-2 sm:space-y-3"><div className="flex justify-between text-xs sm:text-sm"><span className="font-medium">Referral Rate</span><span className="text-muted-foreground">12%</span></div><Progress value={12} className="h-2" /></div>
+              <div className="pt-3 sm:pt-4 border-t">
+                <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Decision Summary</h4>
+                <div className="space-y-2 sm:space-y-3">
+                  <div className="flex items-center justify-between"><span className="text-xs sm:text-sm flex items-center"><CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-success mr-2" />Approved</span><span className="text-xs sm:text-sm font-medium">{applications.filter(a => a.status === 'approved').length}</span></div>
+                  <div className="flex items-center justify-between"><span className="text-xs sm:text-sm flex items-center"><XCircle className="w-3 h-3 sm:w-4 sm:h-4 text-destructive mr-2" />Declined</span><span className="text-xs sm:text-sm font-medium">{applications.filter(a => a.status === 'declined').length}</span></div>
+                  <div className="flex items-center justify-between"><span className="text-xs sm:text-sm flex items-center"><AlertTriangle className="w-3 h-3 sm:w-4 sm:h-4 text-secondary mr-2" />Referred</span><span className="text-xs sm:text-sm font-medium">{applications.filter(a => a.status === 'referred').length}</span></div>
+                </div>
               </div>
-            </div>
-            <div className="pt-3 sm:pt-4 border-t">
-              <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Quick Actions</h4>
-              <div className="space-y-2">
-                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm"><FileText className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />View Guidelines</Button>
-                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm"><TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />Risk Reports</Button>
+              <div className="pt-3 sm:pt-4 border-t">
+                <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Quick Actions</h4>
+                <div className="space-y-2">
+                  <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm"><FileText className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />View Guidelines</Button>
+                  <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm"><TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />Risk Reports</Button>
+                </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+
+          {/* Risk Scoring Matrix */}
+          <Card>
+            <CardHeader className="pb-3 sm:pb-6">
+              <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                <Activity className="w-4 h-4 text-primary" />
+                Risk Scoring Matrix
+              </CardTitle>
+              <CardDescription className="text-xs sm:text-sm">Automated risk factor analysis</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {[
+                { factor: 'Medical History', weight: 30, score: 85 },
+                { factor: 'Age & Demographics', weight: 20, score: 72 },
+                { factor: 'Lifestyle Risk', weight: 15, score: 58 },
+                { factor: 'Financial Standing', weight: 15, score: 91 },
+                { factor: 'Claims History', weight: 10, score: 95 },
+                { factor: 'Occupation Risk', weight: 10, score: 67 },
+              ].map((f, i) => (
+                <div key={i} className="p-2.5 rounded-lg border hover:bg-muted/30 transition-colors">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium">{f.factor}</span>
+                      <Badge variant="outline" className="text-[10px]">wt: {f.weight}%</Badge>
+                    </div>
+                    <span className={`text-sm font-bold ${f.score >= 80 ? 'text-success' : f.score >= 60 ? 'text-warning' : 'text-destructive'}`}>
+                      {f.score}
+                    </span>
+                  </div>
+                  <Progress value={f.score} className="h-1.5" />
+                </div>
+              ))}
+              <div className="pt-3 border-t flex items-center justify-between">
+                <span className="text-sm font-medium">Weighted Score</span>
+                <span className="text-lg font-bold text-primary">79.4</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Decision Timeline */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                <Clock className="w-4 h-4 text-warning" />
+                Processing Timeline
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {[
+                { step: 'Application Received', status: 'done', time: 'Jul 14, 9:00 AM' },
+                { step: 'Document Verification', status: 'done', time: 'Jul 14, 2:30 PM' },
+                { step: 'Medical Review', status: 'done', time: 'Jul 15, 11:00 AM' },
+                { step: 'Risk Assessment', status: 'current', time: 'In Progress' },
+                { step: 'Final Decision', status: 'pending', time: 'Pending' },
+              ].map((s, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <div className="flex flex-col items-center">
+                    <div className={`w-3 h-3 rounded-full ${
+                      s.status === 'done' ? 'bg-success' : s.status === 'current' ? 'bg-primary animate-pulse' : 'bg-muted'
+                    }`} />
+                    {i < 4 && <div className={`w-0.5 h-6 ${s.status === 'done' ? 'bg-success/30' : 'bg-muted'}`} />}
+                  </div>
+                  <div className="flex-1 flex items-center justify-between">
+                    <span className={`text-sm ${s.status === 'current' ? 'font-medium text-primary' : s.status === 'pending' ? 'text-muted-foreground' : ''}`}>{s.step}</span>
+                    <span className="text-[10px] text-muted-foreground">{s.time}</span>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
       {/* View Modal */}

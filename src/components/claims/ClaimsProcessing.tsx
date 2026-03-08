@@ -499,67 +499,123 @@ export const ClaimsProcessing: React.FC = () => {
           </CardContent>
         </Card>
 
-        {/* Claims Analytics */}
-        <Card>
-          <CardHeader className="pb-3 sm:pb-6">
-            <CardTitle className="text-base sm:text-lg">Claims Analytics</CardTitle>
-            <CardDescription className="text-xs sm:text-sm">
-              Key metrics and performance indicators
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 sm:space-y-6">
-            <div className="space-y-2 sm:space-y-3">
-              <div className="flex justify-between text-xs sm:text-sm">
-                <span className="font-medium">Settlement Efficiency</span>
-                <span className="text-muted-foreground">87%</span>
-              </div>
-              <Progress value={87} className="h-2" />
-            </div>
-            
-            <div className="space-y-2 sm:space-y-3">
-              <div className="flex justify-between text-xs sm:text-sm">
-                <span className="font-medium">Fraud Detection Rate</span>
-                <span className="text-muted-foreground">94%</span>
-              </div>
-              <Progress value={94} className="h-2" />
-            </div>
-            
-            <div className="space-y-2 sm:space-y-3">
-              <div className="flex justify-between text-xs sm:text-sm">
-                <span className="font-medium">Customer Satisfaction</span>
-                <span className="text-muted-foreground">91%</span>
-              </div>
-              <Progress value={91} className="h-2" />
-            </div>
-
-            <div className="pt-3 sm:pt-4 border-t">
-              <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Recent Activity</h4>
+      {/* Claims Analytics + SLA Monitor */}
+        <div className="space-y-4 sm:space-y-6">
+          <Card>
+            <CardHeader className="pb-3 sm:pb-6">
+              <CardTitle className="text-base sm:text-lg">Claims Analytics</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">
+                Key metrics and performance indicators
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 sm:space-y-6">
               <div className="space-y-2 sm:space-y-3">
-                <div className="flex items-center space-x-2 sm:space-x-3">
-                  <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-success flex-shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs sm:text-sm font-medium truncate">Claim Approved</p>
-                    <p className="text-xs text-muted-foreground truncate">CLM-2024-0155 - $125K</p>
-                  </div>
+                <div className="flex justify-between text-xs sm:text-sm">
+                  <span className="font-medium">Settlement Efficiency</span>
+                  <span className="text-muted-foreground">87%</span>
                 </div>
-                <div className="flex items-center space-x-2 sm:space-x-3">
-                  <AlertTriangle className="w-3 h-3 sm:w-4 sm:h-4 text-warning flex-shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs sm:text-sm font-medium truncate">Investigation Required</p>
-                    <p className="text-xs text-muted-foreground truncate">CLM-2024-0159</p>
-                  </div>
+                <Progress value={87} className="h-2" />
+              </div>
+              <div className="space-y-2 sm:space-y-3">
+                <div className="flex justify-between text-xs sm:text-sm">
+                  <span className="font-medium">Fraud Detection Rate</span>
+                  <span className="text-muted-foreground">94%</span>
                 </div>
-                <div className="flex items-center space-x-2 sm:space-x-3">
-                  <FileText className="w-3 h-3 sm:w-4 sm:h-4 text-primary flex-shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs sm:text-sm font-medium truncate">New Claim Submitted</p>
-                    <p className="text-xs text-muted-foreground truncate">CLM-2024-0160</p>
+                <Progress value={94} className="h-2" />
+              </div>
+              <div className="space-y-2 sm:space-y-3">
+                <div className="flex justify-between text-xs sm:text-sm">
+                  <span className="font-medium">Customer Satisfaction</span>
+                  <span className="text-muted-foreground">91%</span>
+                </div>
+                <Progress value={91} className="h-2" />
+              </div>
+
+              <div className="pt-3 sm:pt-4 border-t">
+                <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Recent Activity</h4>
+                <div className="space-y-2 sm:space-y-3">
+                  <div className="flex items-center space-x-2 sm:space-x-3">
+                    <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-success flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs sm:text-sm font-medium truncate">Claim Approved</p>
+                      <p className="text-xs text-muted-foreground truncate">CLM-2024-0155 - $125K</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-2 sm:space-x-3">
+                    <AlertTriangle className="w-3 h-3 sm:w-4 sm:h-4 text-warning flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs sm:text-sm font-medium truncate">Investigation Required</p>
+                      <p className="text-xs text-muted-foreground truncate">CLM-2024-0159</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-2 sm:space-x-3">
+                    <FileText className="w-3 h-3 sm:w-4 sm:h-4 text-primary flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs sm:text-sm font-medium truncate">New Claim Submitted</p>
+                      <p className="text-xs text-muted-foreground truncate">CLM-2024-0160</p>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+
+          {/* SLA Monitor */}
+          <Card>
+            <CardHeader className="pb-3 sm:pb-6">
+              <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                <Clock className="w-4 h-4 text-warning" />
+                SLA Monitor
+              </CardTitle>
+              <CardDescription className="text-xs sm:text-sm">
+                Service level agreement compliance
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {[
+                { label: 'First Response', target: '4h', actual: '2.5h', compliance: 95, status: 'on-track' },
+                { label: 'Investigation Start', target: '24h', actual: '18h', compliance: 88, status: 'on-track' },
+                { label: 'Settlement Decision', target: '15d', actual: '12.5d', compliance: 82, status: 'warning' },
+                { label: 'Payment Release', target: '5d', actual: '3.2d', compliance: 97, status: 'on-track' },
+              ].map((sla, i) => (
+                <div key={i} className="p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-medium">{sla.label}</span>
+                    <Badge variant="outline" className={`text-xs ${sla.status === 'on-track' ? 'bg-success/10 text-success border-success/20' : 'bg-warning/10 text-warning border-warning/20'}`}>
+                      {sla.compliance}%
+                    </Badge>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-muted-foreground mb-1.5">
+                    <span>Target: {sla.target}</span>
+                    <span>Avg: {sla.actual}</span>
+                  </div>
+                  <Progress value={sla.compliance} className="h-1.5" />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+          {/* Bulk Actions */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base sm:text-lg">Bulk Actions</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm"
+                onClick={() => toast({ title: "Bulk Review", description: "Starting bulk review for all pending claims." })}>
+                <Eye className="w-4 h-4 mr-2" /> Bulk Review Pending
+              </Button>
+              <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm"
+                onClick={() => toast({ title: "Auto-Assign", description: "Auto-assigning unassigned claims to available investigators." })}>
+                <UserCheck className="w-4 h-4 mr-2" /> Auto-Assign Claims
+              </Button>
+              <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm"
+                onClick={() => toast({ title: "Escalation Report", description: "Generating escalation report for overdue claims." })}>
+                <AlertTriangle className="w-4 h-4 mr-2" /> Escalation Report
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
       {/* View Modal */}
