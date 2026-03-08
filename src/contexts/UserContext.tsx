@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
+import { hasPermission, canAccessRoute, type Permission, type AppRole } from '@/lib/rbac';
 
 interface User {
   id: string;
@@ -16,7 +17,13 @@ interface UserContextType {
   updateUser: (updates: Partial<User>) => void;
   login: (credentials: { name: string; email: string; role: string }) => void;
   logout: () => void;
+  can: (permission: Permission) => boolean;
+  canAccess: (path: string) => boolean;
+  sessionExpiresAt: number | null;
 }
+
+const SESSION_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
+const ACTIVITY_EVENTS = ['mousedown', 'keydown', 'scroll', 'touchstart'];
 
 const defaultUser: User = {
   id: '1',
@@ -43,6 +50,61 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     return localStorage.getItem('insurevisor_auth') === 'true';
   });
+  const [sessionExpiresAt, setSessionExpiresAt] = useState<number | null>(() => {
+    const stored = localStorage.getItem('insurevisor_session_expires');
+    return stored ? Number(stored) : null;
+  });
+
+  const logoutRef = useRef<() => void>();
+
+  const logout = useCallback(() => {
+    setIsAuthenticated(false);
+    setSessionExpiresAt(null);
+    localStorage.removeItem('insurevisor_auth');
+    localStorage.removeItem('insurevisor_user');
+    localStorage.removeItem('insurevisor_session_expires');
+    toast.success('Logged out successfully');
+  }, []);
+
+  logoutRef.current = logout;
+
+  // Session timeout & activity tracking
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const resetTimer = () => {
+      const newExpiry = Date.now() + SESSION_TIMEOUT_MS;
+      setSessionExpiresAt(newExpiry);
+      localStorage.setItem('insurevisor_session_expires', String(newExpiry));
+    };
+
+    // Check if session already expired
+    if (sessionExpiresAt && Date.now() > sessionExpiresAt) {
+      toast.error('Session expired', { description: 'Please log in again' });
+      logoutRef.current?.();
+      return;
+    }
+
+    // Set initial timer
+    resetTimer();
+
+    // Track activity
+    ACTIVITY_EVENTS.forEach(evt => window.addEventListener(evt, resetTimer, { passive: true }));
+
+    // Check expiry periodically
+    const interval = setInterval(() => {
+      const expires = Number(localStorage.getItem('insurevisor_session_expires') || 0);
+      if (expires && Date.now() > expires) {
+        toast.error('Session expired due to inactivity', { description: 'Please log in again' });
+        logoutRef.current?.();
+      }
+    }, 60000); // Check every minute
+
+    return () => {
+      ACTIVITY_EVENTS.forEach(evt => window.removeEventListener(evt, resetTimer));
+      clearInterval(interval);
+    };
+  }, [isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const updateUser = useCallback((updates: Partial<User>) => {
     setUser(prev => {
@@ -64,21 +126,25 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       role: credentials.role,
       initials: generateInitials(credentials.name),
     };
+    const expiry = Date.now() + SESSION_TIMEOUT_MS;
     setUser(newUser);
     setIsAuthenticated(true);
+    setSessionExpiresAt(expiry);
     localStorage.setItem('insurevisor_user', JSON.stringify(newUser));
     localStorage.setItem('insurevisor_auth', 'true');
+    localStorage.setItem('insurevisor_session_expires', String(expiry));
   }, []);
 
-  const logout = useCallback(() => {
-    setIsAuthenticated(false);
-    localStorage.removeItem('insurevisor_auth');
-    localStorage.removeItem('insurevisor_user');
-    toast.success('Logged out successfully');
-  }, []);
+  const can = useCallback((permission: Permission): boolean => {
+    return hasPermission(user.role, permission);
+  }, [user.role]);
+
+  const canAccess = useCallback((path: string): boolean => {
+    return canAccessRoute(user.role, path);
+  }, [user.role]);
 
   return (
-    <UserContext.Provider value={{ user, isAuthenticated, updateUser, login, logout }}>
+    <UserContext.Provider value={{ user, isAuthenticated, updateUser, login, logout, can, canAccess, sessionExpiresAt }}>
       {children}
     </UserContext.Provider>
   );
