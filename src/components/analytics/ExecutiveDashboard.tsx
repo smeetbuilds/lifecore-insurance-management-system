@@ -135,7 +135,7 @@ export const ExecutiveDashboard: React.FC = () => {
                 </Badge>
               </div>
               <div className="space-y-1">
-                <p className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground">{metric.value}</p>
+                <p className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground">{typeof metric.value === 'number' ? formatCurrency(metric.value, true) : metric.value}</p>
                 <p className="text-xs sm:text-sm font-medium text-muted-foreground">{metric.title}</p>
                 <p className="text-xs text-muted-foreground hidden sm:block">{metric.period}</p>
               </div>
