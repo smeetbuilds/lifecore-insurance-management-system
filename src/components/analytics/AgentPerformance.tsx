@@ -107,6 +107,7 @@ const tierColors: Record<string, string> = {
 
 export const AgentPerformance: React.FC = () => {
   const [selectedAgent, setSelectedAgent] = useState(agents[0]);
+  const navigate = useNavigate();
   const [period, setPeriod] = useState('quarter');
   const { formatCurrency } = useCurrency();
 

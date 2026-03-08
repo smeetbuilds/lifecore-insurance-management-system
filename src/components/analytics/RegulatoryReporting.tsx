@@ -131,6 +131,7 @@ const submissionTrend = [
 
 export const RegulatoryReporting: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState<string>('all');
 
   const getStatusBadge = (status: string) => {

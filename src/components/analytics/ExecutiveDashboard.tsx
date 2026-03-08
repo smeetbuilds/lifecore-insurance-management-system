@@ -99,6 +99,7 @@ const riskAlerts = [
 
 export const ExecutiveDashboard: React.FC = () => {
   const { formatCurrency } = useCurrency();
+  const navigate = useNavigate();
   const [chartPeriod, setChartPeriod] = useState('ytd');
 
   return (
