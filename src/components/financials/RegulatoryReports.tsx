@@ -3,7 +3,7 @@ import {
   FileText, Search, MoreHorizontal, Eye, Download, Upload, CheckCircle,
   Clock, AlertTriangle, Calendar, Send, Shield, Activity, BarChart3,
   Bell, ChevronRight, RefreshCw, Target, Zap, TrendingUp, TrendingDown,
-  PieChart
+  PieChart, Users, Filter
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
