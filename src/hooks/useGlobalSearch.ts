@@ -123,15 +123,26 @@ export const useGlobalSearch = () => {
   const results = useMemo(() => {
     if (!query.trim()) return [];
     
-    const lowerQuery = query.toLowerCase();
-    return searchableItems
-      .filter(item => {
-        const matchesQuery = item.title.toLowerCase().includes(lowerQuery) ||
-          item.description.toLowerCase().includes(lowerQuery);
+    const q = query.trim();
+    const scored = searchableItems
+      .map(item => {
         const matchesCategory = activeCategory === 'all' || item.category === activeCategory;
-        return matchesQuery && matchesCategory;
+        if (!matchesCategory) return null;
+        const titleScore = fuzzyScore(q, item.title);
+        const descScore = fuzzyScore(q, item.description);
+        const bestScore = titleScore === -1 && descScore === -1
+          ? -1
+          : Math.min(
+              titleScore === -1 ? Infinity : titleScore,
+              descScore === -1 ? Infinity : descScore + 0.5 // prefer title matches
+            );
+        if (bestScore === -1) return null;
+        return { item, score: bestScore };
       })
-      .slice(0, 10);
+      .filter(Boolean) as { item: SearchResult; score: number }[];
+
+    scored.sort((a, b) => a.score - b.score);
+    return scored.map(s => s.item).slice(0, 10);
   }, [query, activeCategory]);
 
   const groupedResults = useMemo(() => {
