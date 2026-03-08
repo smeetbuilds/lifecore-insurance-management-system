@@ -63,10 +63,10 @@ const upcomingTasks = [
 ];
 
 const topAgents = [
-  { name: 'Sarah Johnson', policies: 187, premium: '$412K', avatar: 'SJ', growth: 12, streak: 5 },
-  { name: 'Mike Chen', policies: 156, premium: '$378K', avatar: 'MC', growth: 8, streak: 3 },
-  { name: 'Lisa Rodriguez', policies: 143, premium: '$345K', avatar: 'LR', growth: 15, streak: 7 },
-  { name: 'David Park', policies: 128, premium: '$298K', avatar: 'DP', growth: -3, streak: 0 },
+  { name: 'Sarah Johnson', policies: 187, premiumVal: 412000, avatar: 'SJ', growth: 12, streak: 5 },
+  { name: 'Mike Chen', policies: 156, premiumVal: 378000, avatar: 'MC', growth: 8, streak: 3 },
+  { name: 'Lisa Rodriguez', policies: 143, premiumVal: 345000, avatar: 'LR', growth: 15, streak: 7 },
+  { name: 'David Park', policies: 128, premiumVal: 298000, avatar: 'DP', growth: -3, streak: 0 },
 ];
 
 const monthlyTargets = [
