@@ -271,11 +271,11 @@ export const GeneralLedger: React.FC = () => {
                   <p className="text-xs text-muted-foreground mb-2 line-clamp-2">{transaction.description}</p>
                   <div className="flex justify-between text-xs">
                     <div>
-                      {transaction.debit > 0 && <span className="text-destructive">-${transaction.debit.toLocaleString()}</span>}
-                      {transaction.credit > 0 && <span className="text-success">+${transaction.credit.toLocaleString()}</span>}
+                      {transaction.debit > 0 && <span className="text-destructive">-{formatCurrency(transaction.debit)}</span>}
+                      {transaction.credit > 0 && <span className="text-success">+{formatCurrency(transaction.credit)}</span>}
                     </div>
                     <span className={`font-medium ${transaction.balance >= 0 ? 'text-success' : 'text-destructive'}`}>
-                      Bal: ${transaction.balance.toLocaleString()}
+                      Bal: {formatCurrency(transaction.balance)}
                     </span>
                   </div>
                 </Card>
