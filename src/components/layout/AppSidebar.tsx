@@ -32,6 +32,7 @@ const navigationItems = [{
     { title: 'Premium Calculator', url: '/policy-admin/calculator' },
     { title: 'Underwriting', url: '/policy-admin/underwriting' },
     { title: 'Renewals', url: '/policy-admin/renewals' },
+    { title: 'Renewal Tracker', url: '/policy-admin/renewal-tracker' },
     { title: 'Documents', url: '/policy-admin/documents' },
     { title: 'Doc Generator', url: '/policy-admin/doc-generator' }
   ]
@@ -42,6 +43,7 @@ const navigationItems = [{
   group: 'Core Modules',
   subItems: [
     { title: 'Claims Processing', url: '/claims/processing' },
+    { title: 'Claims Timeline', url: '/claims/timeline' },
     { title: 'Investigation', url: '/claims/investigation' },
     { title: 'Settlement', url: '/claims/settlement' },
     { title: 'Fraud Detection', url: '/claims/fraud' }
@@ -69,6 +71,7 @@ const navigationItems = [{
     { title: 'Customer Portal', url: '/crm/portal' },
     { title: 'CRM Analytics', url: '/crm/analytics' },
     { title: 'Communications', url: '/crm/communications' },
+    { title: 'Templates', url: '/crm/templates' },
     { title: 'Tasks & Automation', url: '/crm/tasks' }
   ]
 }, {
@@ -79,6 +82,7 @@ const navigationItems = [{
   subItems: [
     { title: 'Executive Dashboard', url: '/analytics/executive' },
     { title: 'Business Intelligence', url: '/analytics/bi' },
+    { title: 'Agent Performance', url: '/analytics/agent-performance' },
     { title: 'Regulatory Reporting', url: '/analytics/regulatory' }
   ]
 }, {

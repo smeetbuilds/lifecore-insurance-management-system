@@ -44,6 +44,10 @@ import { BusinessIntelligence } from "@/components/analytics/BusinessIntelligenc
 import { RegulatoryReporting } from "@/components/analytics/RegulatoryReporting";
 import { PremiumCalculator } from "@/components/policy/PremiumCalculator";
 import { PolicyDocumentGenerator } from "@/components/policy/PolicyDocumentGenerator";
+import { RenewalTracker } from "@/components/policy/RenewalTracker";
+import { ClaimsTimeline } from "@/components/claims/ClaimsTimeline";
+import { CommunicationTemplates } from "@/components/crm/CommunicationTemplates";
+import { AgentPerformance } from "@/components/analytics/AgentPerformance";
 import { Settings } from "@/components/settings/Settings";
 import NotFound from "./pages/NotFound";
 
@@ -77,12 +81,14 @@ const AppRoutes = () => (
       <Route path="policy-admin/endorsements" element={<PolicyEndorsements />} />
       <Route path="policy-admin/calculator" element={<PremiumCalculator />} />
       <Route path="policy-admin/doc-generator" element={<PolicyDocumentGenerator />} />
+      <Route path="policy-admin/renewal-tracker" element={<RenewalTracker />} />
       
       {/* Claims Routes */}
       <Route path="claims/processing" element={<ClaimsProcessing />} />
       <Route path="claims/investigation" element={<Investigation />} />
       <Route path="claims/settlement" element={<Settlement />} />
       <Route path="claims/fraud" element={<FraudDetection />} />
+      <Route path="claims/timeline" element={<ClaimsTimeline />} />
       
       {/* Financials Routes */}
       <Route path="financials/ledger" element={<GeneralLedger />} />
@@ -97,12 +103,14 @@ const AppRoutes = () => (
       <Route path="crm/portal" element={<CustomerPortal />} />
       <Route path="crm/analytics" element={<CRMAnalytics />} />
       <Route path="crm/communications" element={<CommunicationCenter />} />
+      <Route path="crm/templates" element={<CommunicationTemplates />} />
       <Route path="crm/tasks" element={<TaskAutomation />} />
       
       {/* Analytics Routes */}
       <Route path="analytics/executive" element={<ExecutiveDashboard />} />
       <Route path="analytics/bi" element={<BusinessIntelligence />} />
       <Route path="analytics/regulatory" element={<RegulatoryReporting />} />
+      <Route path="analytics/agent-performance" element={<AgentPerformance />} />
       
       {/* Settings Route */}
       <Route path="settings" element={<Settings />} />
