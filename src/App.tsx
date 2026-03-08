@@ -49,6 +49,7 @@ import { RenewalTracker } from "@/components/policy/RenewalTracker";
 import { ClaimsTimeline } from "@/components/claims/ClaimsTimeline";
 import { CommunicationTemplates } from "@/components/crm/CommunicationTemplates";
 import { AgentPerformance } from "@/components/analytics/AgentPerformance";
+import { BulkCampaigns } from "@/components/crm/BulkCampaigns";
 import { Settings } from "@/components/settings/Settings";
 import NotFound from "./pages/NotFound";
 import type { Permission } from "@/lib/rbac";
