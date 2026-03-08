@@ -34,6 +34,9 @@ const searchableItems: SearchResult[] = [
   { id: 'regulatory-reporting', title: 'Regulatory Reporting', description: 'Compliance analytics', category: 'page', path: '/analytics/regulatory', icon: 'FileBarChart' },
   { id: 'settings', title: 'Settings', description: 'System and user settings', category: 'page', path: '/settings', icon: 'Settings' },
   { id: 'documentation', title: 'System Documentation', description: 'Help and documentation', category: 'page', path: '/system/documentation', icon: 'HelpCircle' },
+  { id: 'premium-calculator', title: 'Premium Calculator', description: 'Calculate insurance premiums with underwriting factors', category: 'page', path: '/policy-admin/calculator', icon: 'Calculator' },
+  { id: 'customer-360', title: 'Customer 360° View', description: 'Complete customer profile with policies, claims, and payments', category: 'page', path: '/crm/customer-360', icon: 'UserCircle' },
+  { id: 'commissions', title: 'Commission Tracker', description: 'Agent commissions, payouts and incentives', category: 'page', path: '/crm/commissions', icon: 'IndianRupee' },
   
   // Quick Actions
   { id: 'add-customer', title: 'Add New Customer', description: 'Create a new customer profile', category: 'action', path: '/crm/customers', icon: 'UserPlus' },
