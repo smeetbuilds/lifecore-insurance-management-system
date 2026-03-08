@@ -348,15 +348,15 @@ export const CRMAnalytics: React.FC = () => {
                 <div className="pt-4 border-t space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Avg. Premium (Premium)</span>
-                    <span className="font-medium">$12,500/yr</span>
+                    <span className="font-medium">{formatCurrency(12500)}/yr</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Avg. Premium (Standard)</span>
-                    <span className="font-medium">$5,200/yr</span>
+                    <span className="font-medium">{formatCurrency(5200)}/yr</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Avg. Premium (Basic)</span>
-                    <span className="font-medium">$1,800/yr</span>
+                    <span className="font-medium">{formatCurrency(1800)}/yr</span>
                   </div>
                 </div>
               </CardContent>
