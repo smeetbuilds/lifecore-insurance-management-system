@@ -66,6 +66,7 @@ const commissionByType = [
 ];
 
 export const CommissionTracker: React.FC = () => {
+  const navigate = useNavigate();
   const [typeFilter, setTypeFilter] = useState('all');
   const [agentFilter, setAgentFilter] = useState('all');
   const { formatCurrency } = useCurrency();
