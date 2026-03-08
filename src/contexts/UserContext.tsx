@@ -56,11 +56,28 @@ const generateInitials = (name: string) => {
 
 export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User>(() => {
-    const stored = localStorage.getItem('insurevisor_user');
-    return stored ? JSON.parse(stored) : defaultUser;
+    try {
+      const stored = localStorage.getItem('insurevisor_user');
+      const storedHash = localStorage.getItem('insurevisor_integrity');
+      if (stored && storedHash && computeIntegrity(stored) === storedHash) {
+        return JSON.parse(stored);
+      }
+      // Clear tampered data
+      localStorage.removeItem('insurevisor_user');
+      localStorage.removeItem('insurevisor_auth');
+      localStorage.removeItem('insurevisor_integrity');
+    } catch { /* ignore parse errors */ }
+    return defaultUser;
   });
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return localStorage.getItem('insurevisor_auth') === 'true';
+    const authFlag = localStorage.getItem('insurevisor_auth') === 'true';
+    const stored = localStorage.getItem('insurevisor_user');
+    const storedHash = localStorage.getItem('insurevisor_integrity');
+    // Only trust auth if integrity check passes
+    if (authFlag && stored && storedHash) {
+      return computeIntegrity(stored) === storedHash;
+    }
+    return false;
   });
   const [sessionExpiresAt, setSessionExpiresAt] = useState<number | null>(() => {
     const stored = localStorage.getItem('insurevisor_session_expires');
