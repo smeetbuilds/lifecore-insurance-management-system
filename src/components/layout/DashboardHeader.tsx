@@ -147,19 +147,19 @@ export const DashboardHeader: React.FC = () => {
       </div>
 
       {/* Right Section */}
-      <div className="flex items-center gap-1 sm:gap-2 lg:gap-3">
+      <div className="flex items-center gap-0.5 sm:gap-1.5 lg:gap-3">
         {/* Notifications */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button 
               variant="ghost" 
               size="sm" 
-              className="relative h-9 w-9 sm:h-10 sm:w-10 p-0 hover:bg-muted/50 focus-enhanced"
+              className="relative h-8 w-8 sm:h-9 sm:w-9 md:h-10 md:w-10 p-0 hover:bg-muted/50 focus-enhanced"
             >
               <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
               <Badge 
                 variant="destructive" 
-                className="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 p-0 flex items-center justify-center text-[10px] sm:text-xs animate-pulse"
+                className="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 p-0 flex items-center justify-center text-[8px] sm:text-[10px] md:text-xs animate-pulse"
               >
                 3
               </Badge>
