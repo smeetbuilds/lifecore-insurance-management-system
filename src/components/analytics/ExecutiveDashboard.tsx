@@ -1,4 +1,5 @@
 import React from 'react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { 
   BarChart3, 
   TrendingUp, 
