@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export interface SearchResult {
@@ -10,7 +10,11 @@ export interface SearchResult {
   icon: string;
 }
 
-// Searchable pages and features
+export type SearchCategory = 'all' | 'page' | 'customer' | 'policy' | 'claim' | 'action';
+
+const RECENT_SEARCHES_KEY = 'insurevisor_recent_searches';
+const MAX_RECENT = 5;
+
 const searchableItems: SearchResult[] = [
   // Pages
   { id: 'dashboard', title: 'Dashboard', description: 'Main dashboard overview', category: 'page', path: '/', icon: 'LayoutDashboard' },
@@ -49,7 +53,7 @@ const searchableItems: SearchResult[] = [
   { id: 'file-claim', title: 'File a Claim', description: 'Submit a new claim', category: 'action', path: '/claims/processing', icon: 'FileWarning' },
   { id: 'generate-report', title: 'Generate Report', description: 'Create custom reports', category: 'action', path: '/analytics/executive', icon: 'FileOutput' },
   
-  // Sample data entries (in real app, these would come from backend)
+  // Sample data entries
   { id: 'cust-1', title: 'Sarah Johnson', description: 'Customer - Policy #POL-2024-001', category: 'customer', path: '/crm/customers', icon: 'User' },
   { id: 'cust-2', title: 'Michael Chen', description: 'Customer - Policy #POL-2024-002', category: 'customer', path: '/crm/customers', icon: 'User' },
   { id: 'cust-3', title: 'Emily Rodriguez', description: 'Customer - Premium Account', category: 'customer', path: '/crm/customers', icon: 'User' },
@@ -62,6 +66,14 @@ const searchableItems: SearchResult[] = [
 export const useGlobalSearch = () => {
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<SearchCategory>('all');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [recentSearches, setRecentSearches] = useState<SearchResult[]>(() => {
+    try {
+      const stored = localStorage.getItem(RECENT_SEARCHES_KEY);
+      return stored ? JSON.parse(stored) : [];
+    } catch { return []; }
+  });
   const navigate = useNavigate();
 
   const results = useMemo(() => {
@@ -69,12 +81,14 @@ export const useGlobalSearch = () => {
     
     const lowerQuery = query.toLowerCase();
     return searchableItems
-      .filter(item => 
-        item.title.toLowerCase().includes(lowerQuery) ||
-        item.description.toLowerCase().includes(lowerQuery)
-      )
-      .slice(0, 8); // Limit to 8 results
-  }, [query]);
+      .filter(item => {
+        const matchesQuery = item.title.toLowerCase().includes(lowerQuery) ||
+          item.description.toLowerCase().includes(lowerQuery);
+        const matchesCategory = activeCategory === 'all' || item.category === activeCategory;
+        return matchesQuery && matchesCategory;
+      })
+      .slice(0, 10);
+  }, [query, activeCategory]);
 
   const groupedResults = useMemo(() => {
     const groups: Record<string, SearchResult[]> = {};
@@ -87,13 +101,63 @@ export const useGlobalSearch = () => {
     return groups;
   }, [results]);
 
+  // Flat list for keyboard navigation
+  const flatResults = useMemo(() => {
+    const flat: SearchResult[] = [];
+    Object.values(groupedResults).forEach(items => flat.push(...items));
+    return flat;
+  }, [groupedResults]);
+
+  // Reset active index when results change
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [flatResults.length, query, activeCategory]);
+
+  const addToRecent = useCallback((item: SearchResult) => {
+    setRecentSearches(prev => {
+      const filtered = prev.filter(r => r.id !== item.id);
+      const updated = [item, ...filtered].slice(0, MAX_RECENT);
+      localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  const clearRecentSearches = useCallback(() => {
+    setRecentSearches([]);
+    localStorage.removeItem(RECENT_SEARCHES_KEY);
+  }, []);
+
   const handleSelect = useCallback((result: SearchResult) => {
+    addToRecent(result);
     if (result.path) {
       navigate(result.path);
     }
     setQuery('');
     setIsOpen(false);
-  }, [navigate]);
+    setActiveCategory('all');
+  }, [navigate, addToRecent]);
+
+  const handleKeyNavigation = useCallback((e: React.KeyboardEvent) => {
+    const list = query.trim() ? flatResults : recentSearches;
+    if (!list.length) return;
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        setActiveIndex(prev => (prev + 1) % list.length);
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        setActiveIndex(prev => (prev - 1 + list.length) % list.length);
+        break;
+      case 'Enter':
+        e.preventDefault();
+        if (list[activeIndex]) {
+          handleSelect(list[activeIndex]);
+        }
+        break;
+    }
+  }, [flatResults, recentSearches, activeIndex, handleSelect, query]);
 
   const categoryLabels: Record<string, string> = {
     page: 'Pages',
@@ -103,6 +167,26 @@ export const useGlobalSearch = () => {
     action: 'Quick Actions',
   };
 
+  const categories: { value: SearchCategory; label: string; count: number }[] = useMemo(() => {
+    if (!query.trim()) return [];
+    const lowerQuery = query.toLowerCase();
+    const allItems = searchableItems.filter(item =>
+      item.title.toLowerCase().includes(lowerQuery) ||
+      item.description.toLowerCase().includes(lowerQuery)
+    );
+    const counts: Record<string, number> = {};
+    allItems.forEach(item => { counts[item.category] = (counts[item.category] || 0) + 1; });
+    
+    return [
+      { value: 'all' as SearchCategory, label: 'All', count: allItems.length },
+      ...Object.entries(counts).map(([cat, count]) => ({
+        value: cat as SearchCategory,
+        label: categoryLabels[cat] || cat,
+        count,
+      })),
+    ];
+  }, [query]);
+
   return {
     query,
     setQuery,
@@ -110,7 +194,16 @@ export const useGlobalSearch = () => {
     setIsOpen,
     results,
     groupedResults,
+    flatResults,
     handleSelect,
     categoryLabels,
+    activeCategory,
+    setActiveCategory,
+    activeIndex,
+    setActiveIndex,
+    handleKeyNavigation,
+    recentSearches,
+    clearRecentSearches,
+    categories,
   };
 };
