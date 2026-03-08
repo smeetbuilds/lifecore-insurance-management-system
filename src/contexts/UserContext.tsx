@@ -159,12 +159,14 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       initials: generateInitials(credentials.name),
     };
     const expiry = Date.now() + SESSION_TIMEOUT_MS;
+    const serialized = JSON.stringify(newUser);
     setUser(newUser);
     setIsAuthenticated(true);
     setSessionExpiresAt(expiry);
-    localStorage.setItem('insurevisor_user', JSON.stringify(newUser));
+    localStorage.setItem('insurevisor_user', serialized);
     localStorage.setItem('insurevisor_auth', 'true');
     localStorage.setItem('insurevisor_session_expires', String(expiry));
+    localStorage.setItem('insurevisor_integrity', computeIntegrity(serialized));
   }, []);
 
   const can = useCallback((permission: Permission): boolean => {
