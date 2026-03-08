@@ -155,7 +155,7 @@ export const InsuranceAccounting: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="min-w-0 flex-1">
                 <p className="text-xs sm:text-sm text-muted-foreground truncate">Claims Paid</p>
-                <p className="text-lg sm:text-2xl font-bold text-destructive">$8.4M</p>
+                <p className="text-lg sm:text-2xl font-bold text-destructive">{formatCurrency(8400000, true)}</p>
               </div>
               <TrendingDown className="w-6 h-6 sm:w-8 sm:h-8 text-destructive shrink-0" />
             </div>
