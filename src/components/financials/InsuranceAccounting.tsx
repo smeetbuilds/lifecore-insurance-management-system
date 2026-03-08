@@ -220,11 +220,11 @@ export const InsuranceAccounting: React.FC = () => {
                   <div className="flex justify-between text-xs sm:text-sm mt-2">
                     <div>
                       <span className="text-muted-foreground">Current: </span>
-                      <span className="font-bold">${(account.currentBalance / 1000000).toFixed(2)}M</span>
+                      <span className="font-bold">{formatCurrency(account.currentBalance, true)}</span>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Previous: </span>
-                      <span>${(account.previousBalance / 1000000).toFixed(2)}M</span>
+                      <span>{formatCurrency(account.previousBalance, true)}</span>
                     </div>
                   </div>
                 </Card>
