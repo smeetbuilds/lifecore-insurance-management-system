@@ -162,7 +162,7 @@ export const DashboardHeader: React.FC = () => {
           </div>
           <div className="w-px h-8 bg-border"></div>
           <div className="text-center">
-            <div className="text-sm font-bold text-success">$2.3M</div>
+            <div className="text-sm font-bold text-success">{formatCurrency(2300000, true)}</div>
             <div className="text-xs text-muted-foreground">Premium</div>
           </div>
         </div>
