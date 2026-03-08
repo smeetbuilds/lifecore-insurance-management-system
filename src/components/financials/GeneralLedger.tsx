@@ -922,6 +922,36 @@ export const GeneralLedger: React.FC = () => {
                   <p className="text-[10px] text-muted-foreground mb-1">Description</p>
                   <p className="text-sm">{selectedTxn.description}</p>
                 </div>
+                {/* Cross-module Navigation */}
+                <div className="p-3 rounded-lg border bg-muted/10">
+                  <p className="text-[10px] font-semibold text-muted-foreground mb-2">NAVIGATE TO RELATED</p>
+                  <div className="flex gap-2 flex-wrap">
+                    {selectedTxn.type === 'premium' && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedTxn(null); navigate('/policy-admin/lifecycle'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />View Policies
+                      </Button>
+                    )}
+                    {selectedTxn.type === 'claim' && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedTxn(null); navigate('/claims/processing'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />View Claims
+                      </Button>
+                    )}
+                    {selectedTxn.type === 'commission' && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedTxn(null); navigate('/crm/commissions'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />Commission Tracker
+                      </Button>
+                    )}
+                    {selectedTxn.type === 'investment' && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedTxn(null); navigate('/financials/insurance'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />Insurance Accounting
+                      </Button>
+                    )}
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedTxn(null); navigate('/analytics/executive'); }}>
+                      <ExternalLink className="w-3 h-3 mr-1" />Executive Dashboard
+                    </Button>
+                  </div>
+                </div>
+
                 <div className="flex gap-2 flex-wrap">
                   <Button size="sm" onClick={() => { toast({ title: 'Reconciled', description: `${selectedTxn.reference} reconciled.` }); setSelectedTxn(null); }}>
                     <CheckCircle className="w-3.5 h-3.5 mr-1" />Reconcile
@@ -929,9 +959,22 @@ export const GeneralLedger: React.FC = () => {
                   <Button size="sm" variant="outline" onClick={() => toast({ title: 'Reversal Created', description: `Reversal for ${selectedTxn.reference}` })}>
                     <RefreshCw className="w-3.5 h-3.5 mr-1" />Reverse
                   </Button>
-                  <Button size="sm" variant="outline" onClick={() => toast({ title: 'Exported', description: 'Transaction details exported.' })}>
-                    <Download className="w-3.5 h-3.5 mr-1" />Export
-                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button size="sm" variant="outline"><Download className="w-3.5 h-3.5 mr-1" />Export</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      <DropdownMenuItem onClick={() => exportToCSV([selectedTxn] as any[], ledgerColumns, `txn-${selectedTxn.reference}`)}>
+                        <FileText className="w-3.5 h-3.5 mr-2" />Export CSV
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => exportToExcel([selectedTxn] as any[], ledgerColumns, `txn-${selectedTxn.reference}`)}>
+                        <Sheet className="w-3.5 h-3.5 mr-2" />Export Excel
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => exportToPDF([selectedTxn] as any[], ledgerColumns, `Transaction ${selectedTxn.reference}`, `txn-${selectedTxn.reference}`)}>
+                        <FileText className="w-3.5 h-3.5 mr-2" />Export PDF
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               </div>
             </>
