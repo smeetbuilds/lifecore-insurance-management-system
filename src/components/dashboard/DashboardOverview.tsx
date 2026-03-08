@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   DollarSign, FileText, Shield, Users, TrendingUp, AlertTriangle,
   CheckCircle, Clock, ArrowUpRight, ArrowDownRight, Activity, Target,
   Calendar, BarChart3, PieChart, Zap, Plus, UserPlus, FileCheck,
-  Wallet, PhoneCall, ArrowRight, Sparkles
+  Wallet, PhoneCall, ArrowRight, Sparkles, Eye, RefreshCw, Flame,
+  Globe, Layers
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { MetricCard } from './MetricCard';
@@ -11,10 +12,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/contexts/UserContext';
 import {
-  AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
+  AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
   ResponsiveContainer, PieChart as RePieChart, Pie, Cell, LineChart, Line, Legend
 } from 'recharts';
 
@@ -27,6 +29,13 @@ const revenueData = [
   { month: 'Jun', premium: 2300000, claims: 720000, profit: 1580000 },
   { month: 'Jul', premium: 2450000, claims: 680000, profit: 1770000 },
 ];
+
+const sparklineData = {
+  policies: [8, 12, 9, 15, 18, 22, 20, 24, 19, 28, 25, 30],
+  revenue: [1.5, 1.6, 1.8, 1.7, 1.9, 2.0, 2.1, 2.0, 2.2, 2.3, 2.1, 2.3],
+  claims: [45, 52, 38, 41, 55, 48, 42, 39, 50, 44, 47, 40],
+  customers: [5, 7, 4, 8, 6, 9, 11, 7, 10, 8, 12, 9],
+};
 
 const policyDistribution = [
   { name: 'Term Life', value: 4850, color: 'hsl(213, 68%, 29%)' },
@@ -53,10 +62,10 @@ const upcomingTasks = [
 ];
 
 const topAgents = [
-  { name: 'Sarah Johnson', policies: 187, premium: '$412K', avatar: 'SJ', growth: 12 },
-  { name: 'Mike Chen', policies: 156, premium: '$378K', avatar: 'MC', growth: 8 },
-  { name: 'Lisa Rodriguez', policies: 143, premium: '$345K', avatar: 'LR', growth: 15 },
-  { name: 'David Park', policies: 128, premium: '$298K', avatar: 'DP', growth: -3 },
+  { name: 'Sarah Johnson', policies: 187, premium: '$412K', avatar: 'SJ', growth: 12, streak: 5 },
+  { name: 'Mike Chen', policies: 156, premium: '$378K', avatar: 'MC', growth: 8, streak: 3 },
+  { name: 'Lisa Rodriguez', policies: 143, premium: '$345K', avatar: 'LR', growth: 15, streak: 7 },
+  { name: 'David Park', policies: 128, premium: '$298K', avatar: 'DP', growth: -3, streak: 0 },
 ];
 
 const monthlyTargets = [
@@ -76,16 +85,43 @@ const weeklyTrend = [
   { day: 'Sun', policies: 5, claims: 1, customers: 2 },
 ];
 
+const liveCounters = [
+  { label: 'Active Sessions', value: 847, icon: Globe, color: 'text-success' },
+  { label: 'Pending Approvals', value: 23, icon: Clock, color: 'text-warning' },
+  { label: 'Transactions Today', value: 1456, icon: Layers, color: 'text-primary' },
+];
+
+/** Mini sparkline component */
+const Sparkline: React.FC<{ data: number[]; color: string; height?: number }> = ({ data, color, height = 32 }) => {
+  const max = Math.max(...data);
+  const min = Math.min(...data);
+  const range = max - min || 1;
+  const w = 80;
+  const points = data.map((v, i) => `${(i / (data.length - 1)) * w},${height - ((v - min) / range) * (height - 4)}`).join(' ');
+  return (
+    <svg width={w} height={height} className="opacity-60 group-hover:opacity-100 transition-opacity">
+      <polyline points={points} fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+};
+
 export const DashboardOverview: React.FC = () => {
   const [chartPeriod, setChartPeriod] = useState('7d');
+  const [liveTime, setLiveTime] = useState(new Date());
   const navigate = useNavigate();
   const { user } = useUser();
 
+  // Live clock
+  useEffect(() => {
+    const t = setInterval(() => setLiveTime(new Date()), 60000);
+    return () => clearInterval(t);
+  }, []);
+
   const metrics = [
-    { title: 'Total Policies Active', value: '12,847', subtitle: 'Across all product lines', icon: FileText, trend: { value: 3.2, isPositive: true }, variant: 'default' as const },
-    { title: 'Monthly Premium Income', value: '$2.3M', subtitle: 'Current month collection', icon: DollarSign, trend: { value: 8.1, isPositive: true }, variant: 'success' as const },
-    { title: 'Pending Claims', value: '247', subtitle: 'Requiring attention', icon: Shield, trend: { value: -12.5, isPositive: true }, variant: 'warning' as const },
-    { title: 'Active Customers', value: '8,924', subtitle: 'Registered customers', icon: Users, trend: { value: 5.7, isPositive: true }, variant: 'default' as const },
+    { title: 'Total Policies Active', value: '12,847', subtitle: 'Across all product lines', icon: FileText, trend: { value: 3.2, isPositive: true }, variant: 'default' as const, spark: sparklineData.policies, sparkColor: 'hsl(213, 68%, 29%)' },
+    { title: 'Monthly Premium Income', value: '$2.3M', subtitle: 'Current month collection', icon: DollarSign, trend: { value: 8.1, isPositive: true }, variant: 'success' as const, spark: sparklineData.revenue, sparkColor: 'hsl(142, 71%, 45%)' },
+    { title: 'Pending Claims', value: '247', subtitle: 'Requiring attention', icon: Shield, trend: { value: -12.5, isPositive: true }, variant: 'warning' as const, spark: sparklineData.claims, sparkColor: 'hsl(34, 100%, 55%)' },
+    { title: 'Active Customers', value: '8,924', subtitle: 'Registered customers', icon: Users, trend: { value: 5.7, isPositive: true }, variant: 'default' as const, spark: sparklineData.customers, sparkColor: 'hsl(213, 68%, 50%)' },
   ];
 
   const quickActions = [
@@ -153,13 +189,22 @@ export const DashboardOverview: React.FC = () => {
                 Here's what's happening with your insurance operations today.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              {/* Live counters */}
+              {liveCounters.map((c) => (
+                <Tooltip key={c.label}>
+                  <TooltipTrigger asChild>
+                    <Badge variant="outline" className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-xs cursor-default">
+                      <c.icon className="w-3 h-3 mr-1" />
+                      {c.value.toLocaleString()}
+                    </Badge>
+                  </TooltipTrigger>
+                  <TooltipContent>{c.label}</TooltipContent>
+                </Tooltip>
+              ))}
               <Badge variant="outline" className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground animate-pulse">
                 <Activity className="w-3 h-3 mr-1" />
                 Live
-              </Badge>
-              <Badge variant="outline" className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-xs">
-                {new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
               </Badge>
             </div>
           </div>
@@ -170,7 +215,7 @@ export const DashboardOverview: React.FC = () => {
               <Button
                 key={action.label}
                 variant="secondary"
-                className="bg-primary-foreground/15 hover:bg-primary-foreground/25 text-primary-foreground border-0 h-auto py-3 flex flex-col items-center gap-1.5 backdrop-blur-sm transition-all hover:scale-[1.02]"
+                className="bg-primary-foreground/15 hover:bg-primary-foreground/25 text-primary-foreground border-0 h-auto py-3 flex flex-col items-center gap-1.5 backdrop-blur-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
                 onClick={() => navigate(action.path)}
               >
                 <action.icon className="w-5 h-5" />
@@ -184,10 +229,34 @@ export const DashboardOverview: React.FC = () => {
         <div className="absolute bottom-0 left-1/4 w-32 h-32 bg-primary-foreground/5 rounded-full translate-y-1/2" />
       </div>
 
-      {/* Key Metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 md:gap-4 animate-slide-up">
+      {/* Key Metrics with Sparklines */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 md:gap-4">
         {metrics.map((metric, index) => (
-          <MetricCard key={index} {...metric} className="hover:shadow-floating transition-all duration-300" />
+          <Card key={index} className={cn('card-enhanced group cursor-pointer hover:shadow-floating transition-all duration-300', metric.variant === 'success' ? 'border-success/20' : metric.variant === 'warning' ? 'border-warning/20' : 'border-border')} onClick={() => {
+            if (index === 0) navigate('/policy-admin/lifecycle');
+            if (index === 1) navigate('/financials/ledger');
+            if (index === 2) navigate('/claims/processing');
+            if (index === 3) navigate('/crm/customers');
+          }}>
+            <CardContent className="p-3 sm:p-4 md:p-5">
+              <div className="flex items-start justify-between mb-1">
+                <p className="text-xs sm:text-sm font-medium text-muted-foreground truncate">{metric.title}</p>
+                <metric.icon className={cn('w-4 h-4 flex-shrink-0', metric.variant === 'success' ? 'text-success' : metric.variant === 'warning' ? 'text-warning' : 'text-primary')} />
+              </div>
+              <div className="flex items-end justify-between">
+                <div>
+                  <p className="text-lg sm:text-xl md:text-2xl font-bold text-foreground">{metric.value}</p>
+                  <div className="flex items-center gap-1 mt-0.5">
+                    {metric.trend.isPositive ? <ArrowUpRight className="w-3 h-3 text-success" /> : <ArrowDownRight className="w-3 h-3 text-destructive" />}
+                    <span className={cn('text-[10px] sm:text-xs font-semibold', metric.trend.isPositive ? 'text-success' : 'text-destructive')}>
+                      {metric.trend.isPositive ? '+' : ''}{metric.trend.value}%
+                    </span>
+                  </div>
+                </div>
+                <Sparkline data={metric.spark} color={metric.sparkColor} />
+              </div>
+            </CardContent>
+          </Card>
         ))}
       </div>
 
@@ -209,9 +278,9 @@ export const DashboardOverview: React.FC = () => {
             {monthlyTargets.map((t, i) => {
               const pct = Math.round(((t.unit ? t.current : t.current) / t.target) * 100);
               return (
-                <div key={i} className="p-3 rounded-lg bg-muted/30 border space-y-2 hover-lift">
+                <div key={i} className="p-3 rounded-lg bg-muted/30 border space-y-2 hover:bg-muted/50 transition-colors group">
                   <div className="flex items-center gap-2">
-                    <t.icon className="w-4 h-4 text-muted-foreground" />
+                    <t.icon className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
                     <span className="text-xs font-medium text-muted-foreground">{t.label}</span>
                   </div>
                   <div className="text-lg sm:text-xl font-bold">
@@ -268,19 +337,25 @@ export const DashboardOverview: React.FC = () => {
                       <stop offset="5%" stopColor="hsl(0, 84%, 60%)" stopOpacity={0.3} />
                       <stop offset="95%" stopColor="hsl(0, 84%, 60%)" stopOpacity={0} />
                     </linearGradient>
+                    <linearGradient id="profitGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="hsl(142, 71%, 45%)" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="hsl(142, 71%, 45%)" stopOpacity={0} />
+                    </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                   <XAxis dataKey="month" className="text-xs" tick={{ fill: 'hsl(213, 20%, 45%)', fontSize: 11 }} />
                   <YAxis className="text-xs" tick={{ fill: 'hsl(213, 20%, 45%)', fontSize: 11 }} tickFormatter={(v) => `$${(v / 1000000).toFixed(1)}M`} />
-                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} formatter={(value: number) => [`$${(value / 1000).toFixed(0)}K`]} />
+                  <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} formatter={(value: number) => [`$${(value / 1000).toFixed(0)}K`]} />
                   <Area type="monotone" dataKey="premium" stroke="hsl(213, 68%, 29%)" fill="url(#premiumGrad)" strokeWidth={2} name="Premium" />
                   <Area type="monotone" dataKey="claims" stroke="hsl(0, 84%, 60%)" fill="url(#claimsGrad)" strokeWidth={2} name="Claims" />
+                  <Area type="monotone" dataKey="profit" stroke="hsl(142, 71%, 45%)" fill="url(#profitGrad)" strokeWidth={2} name="Profit" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
             <div className="flex items-center justify-center gap-6 mt-2 text-xs text-muted-foreground">
-              <div className="flex items-center gap-1.5"><div className="w-3 h-1 rounded-full bg-primary" />Premium Income</div>
-              <div className="flex items-center gap-1.5"><div className="w-3 h-1 rounded-full bg-destructive" />Claims Paid</div>
+              <div className="flex items-center gap-1.5"><div className="w-3 h-1 rounded-full bg-primary" />Premium</div>
+              <div className="flex items-center gap-1.5"><div className="w-3 h-1 rounded-full bg-destructive" />Claims</div>
+              <div className="flex items-center gap-1.5"><div className="w-3 h-1 rounded-full bg-success" />Profit</div>
             </div>
           </CardContent>
         </Card>
@@ -300,16 +375,16 @@ export const DashboardOverview: React.FC = () => {
               <ResponsiveContainer width="100%" height="100%">
                 <RePieChart>
                   <Pie data={policyDistribution} cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={3} dataKey="value">
-                    {policyDistribution.map((entry, index) => (<Cell key={`cell-${index}`} fill={entry.color} />))}
+                    {policyDistribution.map((entry, index) => (<Cell key={`cell-${index}`} fill={entry.color} className="hover:opacity-80 transition-opacity cursor-pointer" />))}
                   </Pie>
-                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
+                  <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
                 </RePieChart>
               </ResponsiveContainer>
             </div>
             <div className="grid grid-cols-2 gap-2 mt-2">
               {policyDistribution.map((item) => (
-                <div key={item.name} className="flex items-center gap-2 text-xs">
-                  <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }} />
+                <div key={item.name} className="flex items-center gap-2 text-xs group cursor-pointer hover:bg-muted/30 rounded-md p-1 transition-colors">
+                  <div className="w-2.5 h-2.5 rounded-full flex-shrink-0 group-hover:scale-125 transition-transform" style={{ backgroundColor: item.color }} />
                   <span className="text-muted-foreground truncate">{item.name}</span>
                   <span className="font-semibold ml-auto">{item.value.toLocaleString()}</span>
                 </div>
@@ -339,7 +414,7 @@ export const DashboardOverview: React.FC = () => {
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                   <XAxis dataKey="day" tick={{ fontSize: 10, fill: 'hsl(213, 20%, 45%)' }} />
                   <YAxis tick={{ fontSize: 10, fill: 'hsl(213, 20%, 45%)' }} />
-                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '11px' }} />
+                  <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '11px' }} />
                   <Bar dataKey="policies" fill="hsl(213, 68%, 29%)" radius={[4, 4, 0, 0]} name="Policies" />
                   <Bar dataKey="claims" fill="hsl(34, 100%, 55%)" radius={[4, 4, 0, 0]} name="Claims" />
                   <Bar dataKey="customers" fill="hsl(142, 71%, 45%)" radius={[4, 4, 0, 0]} name="Customers" />
@@ -367,7 +442,7 @@ export const DashboardOverview: React.FC = () => {
           </CardHeader>
           <CardContent className="space-y-3">
             {claimsPipeline.map((stage, index) => (
-              <div key={stage.stage} className="flex items-center gap-3 group animate-fade-in" style={{ animationDelay: `${index * 80}ms` }}>
+              <div key={stage.stage} className="flex items-center gap-3 group animate-fade-in cursor-pointer hover:bg-muted/30 rounded-lg p-1 -mx-1 transition-colors" style={{ animationDelay: `${index * 80}ms` }} onClick={() => navigate('/claims/processing')}>
                 <div className={cn('w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-transform group-hover:scale-110', stage.color)}>
                   {stage.count}
                 </div>
@@ -404,7 +479,9 @@ export const DashboardOverview: React.FC = () => {
           <CardContent className="space-y-2">
             {upcomingTasks.map((task, index) => (
               <div key={task.id} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-all cursor-pointer group animate-fade-in" style={{ animationDelay: `${index * 60}ms` }}>
-                <div className="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0 group-hover:scale-150 transition-transform" />
+                <div className={cn('w-1.5 h-8 rounded-full flex-shrink-0 transition-all',
+                  task.priority === 'urgent' ? 'bg-destructive' : task.priority === 'high' ? 'bg-warning' : task.priority === 'medium' ? 'bg-primary' : 'bg-muted-foreground/30'
+                )} />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate group-hover:text-primary transition-colors">{task.title}</p>
                   <p className="text-xs text-muted-foreground">Due: {task.due}</p>
@@ -436,7 +513,7 @@ export const DashboardOverview: React.FC = () => {
           </CardHeader>
           <CardContent className="space-y-3">
             {topAgents.map((agent, index) => (
-              <div key={agent.name} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/30 transition-colors animate-fade-in" style={{ animationDelay: `${index * 80}ms` }}>
+              <div key={agent.name} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/30 transition-colors animate-fade-in cursor-pointer" style={{ animationDelay: `${index * 80}ms` }} onClick={() => navigate('/analytics/agent-performance')}>
                 <div className="relative">
                   <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">{agent.avatar}</div>
                   <div className={cn('absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold', index === 0 ? 'bg-secondary text-secondary-foreground' : 'bg-muted text-muted-foreground')}>
@@ -444,7 +521,19 @@ export const DashboardOverview: React.FC = () => {
                   </div>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{agent.name}</p>
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-sm font-medium truncate">{agent.name}</p>
+                    {agent.streak > 0 && (
+                      <Tooltip>
+                        <TooltipTrigger>
+                          <span className="flex items-center text-[10px] text-secondary font-bold">
+                            <Flame className="w-3 h-3" />{agent.streak}
+                          </span>
+                        </TooltipTrigger>
+                        <TooltipContent>{agent.streak}-day streak</TooltipContent>
+                      </Tooltip>
+                    )}
+                  </div>
                   <p className="text-xs text-muted-foreground">{agent.policies} policies</p>
                 </div>
                 <div className="text-right">
@@ -474,15 +563,18 @@ export const DashboardOverview: React.FC = () => {
           </CardHeader>
           <CardContent className="space-y-4">
             {[
-              { label: 'Claims Efficiency', value: 87, target: 85 },
-              { label: 'Renewal Rate', value: 92, target: 90 },
-              { label: 'Customer Satisfaction', value: 94, target: 88 },
-              { label: 'UW Turnaround', value: 76, target: 80 },
-              { label: 'FCR', value: 88, target: 85 },
+              { label: 'Claims Efficiency', value: 87, target: 85, icon: CheckCircle },
+              { label: 'Renewal Rate', value: 92, target: 90, icon: RefreshCw },
+              { label: 'Customer Satisfaction', value: 94, target: 88, icon: Users },
+              { label: 'UW Turnaround', value: 76, target: 80, icon: Clock },
+              { label: 'FCR', value: 88, target: 85, icon: Eye },
             ].map((metric, index) => (
-              <div key={index} className="space-y-1.5 group">
+              <div key={index} className="space-y-1.5 group hover:bg-muted/20 rounded-lg p-1.5 -mx-1.5 transition-colors">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs sm:text-sm font-medium">{metric.label}</span>
+                  <span className="text-xs sm:text-sm font-medium flex items-center gap-1.5">
+                    <metric.icon className="w-3.5 h-3.5 text-muted-foreground" />
+                    {metric.label}
+                  </span>
                   <div className="flex items-center gap-1.5">
                     <span className={cn('font-bold text-xs', metric.value >= metric.target ? 'text-success' : 'text-warning')}>
                       {metric.value}%
