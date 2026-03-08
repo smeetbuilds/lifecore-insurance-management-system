@@ -1,6 +1,51 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+// Fuzzy match: returns a score (lower = better match), or -1 for no match.
+// Supports typos by allowing skipped characters with a penalty.
+function fuzzyScore(query: string, target: string): number {
+  const q = query.toLowerCase();
+  const t = target.toLowerCase();
+
+  // Exact substring match gets best score
+  if (t.includes(q)) return 0;
+
+  let qi = 0;
+  let score = 0;
+  let lastMatchIdx = -1;
+
+  for (let ti = 0; ti < t.length && qi < q.length; ti++) {
+    if (t[ti] === q[qi]) {
+      // Bonus for consecutive matches
+      score += (lastMatchIdx === ti - 1) ? 0 : 1;
+      lastMatchIdx = ti;
+      qi++;
+    }
+  }
+
+  // All query chars must be found in order
+  if (qi === q.length) {
+    return score;
+  }
+
+  // Allow 1-char typo for queries >= 3 chars: try removing each query char
+  if (q.length >= 3) {
+    for (let skip = 0; skip < q.length; skip++) {
+      const reduced = q.slice(0, skip) + q.slice(skip + 1);
+      if (t.includes(reduced)) return 2; // slight penalty for typo
+      // Also try subsequence match on reduced query
+      let rqi = 0;
+      for (let ti = 0; ti < t.length && rqi < reduced.length; ti++) {
+        if (t[ti] === reduced[rqi]) rqi++;
+      }
+      if (rqi === reduced.length) return 3;
+    }
+  }
+
+  return -1; // no match
+}
+import { useNavigate } from 'react-router-dom';
+
 export interface SearchResult {
   id: string;
   title: string;
