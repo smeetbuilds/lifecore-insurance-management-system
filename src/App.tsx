@@ -38,8 +38,11 @@ import { CustomerPortal } from "@/components/crm/CustomerPortal";
 import { CRMAnalytics } from "@/components/crm/CRMAnalytics";
 import { CommunicationCenter } from "@/components/crm/CommunicationCenter";
 import { TaskAutomation } from "@/components/crm/TaskAutomation";
+import { Customer360 } from "@/components/crm/Customer360";
+import { CommissionTracker } from "@/components/crm/CommissionTracker";
 import { BusinessIntelligence } from "@/components/analytics/BusinessIntelligence";
 import { RegulatoryReporting } from "@/components/analytics/RegulatoryReporting";
+import { PremiumCalculator } from "@/components/policy/PremiumCalculator";
 import { Settings } from "@/components/settings/Settings";
 import NotFound from "./pages/NotFound";
 
