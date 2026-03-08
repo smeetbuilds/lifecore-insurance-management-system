@@ -110,6 +110,7 @@ const AppRoutes = () => (
       <Route path="analytics/executive" element={<ExecutiveDashboard />} />
       <Route path="analytics/bi" element={<BusinessIntelligence />} />
       <Route path="analytics/regulatory" element={<RegulatoryReporting />} />
+      <Route path="analytics/agent-performance" element={<AgentPerformance />} />
       
       {/* Settings Route */}
       <Route path="settings" element={<Settings />} />
