@@ -32,7 +32,7 @@ import {
 const executiveMetrics = [
   {
     title: 'Total Revenue',
-    value: '$47.2M',
+    value: 47200000,
     change: '+12.5%',
     period: 'vs last quarter',
     icon: DollarSign,
