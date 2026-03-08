@@ -93,6 +93,7 @@ const channelTrends = [
 
 export const BusinessIntelligence: React.FC = () => {
   const [dateRange, setDateRange] = useState('last-30-days');
+  const { formatCurrency } = useCurrency();
 
   return (
     <div className="space-y-4 sm:space-y-6">
