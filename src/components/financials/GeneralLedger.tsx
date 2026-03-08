@@ -194,7 +194,7 @@ export const GeneralLedger: React.FC = () => {
                 <Calculator className="w-3 h-3 sm:w-4 sm:h-4 text-primary hidden sm:block" />
               </div>
               <div className="space-y-1">
-                <p className="stat-card-value">${(account.currentBalance / 1000000).toFixed(1)}M</p>
+                <p className="stat-card-value">{formatCurrency(account.currentBalance, true)}</p>
                 <div className="flex items-center space-x-1">
                   {account.change > 0 ? (
                     <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 text-success" />
