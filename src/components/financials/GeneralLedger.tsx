@@ -601,7 +601,7 @@ export const GeneralLedger: React.FC = () => {
             <CardContent>
               <div className="space-y-3">
                 {premiumByProduct.map(p => (
-                  <div key={p.product} className="flex items-center gap-4">
+                  <div key={p.product} className="flex items-center gap-4 p-2 rounded-lg hover:bg-muted/30 cursor-pointer transition-colors" onClick={() => handleProductClick(p)}>
                     <div className="w-24 text-sm font-medium">{p.product}</div>
                     <div className="flex-1">
                       <div className="flex justify-between text-xs mb-1">
@@ -613,6 +613,7 @@ export const GeneralLedger: React.FC = () => {
                     <Badge className={cn('text-[10px]', p.pct >= 95 ? 'bg-success/10 text-success' : p.pct >= 90 ? 'bg-warning/10 text-warning' : 'bg-destructive/10 text-destructive')}>
                       {p.pct >= 95 ? 'On Track' : p.pct >= 90 ? 'At Risk' : 'Behind'}
                     </Badge>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </div>
                 ))}
               </div>
