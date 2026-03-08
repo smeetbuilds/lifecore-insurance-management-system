@@ -121,3 +121,30 @@ export const ledgerColumns = [
   { key: 'balance', label: 'Balance' },
   { key: 'type', label: 'Type' },
 ];
+
+export const customerExportColumns = [
+  { key: 'name', label: 'Name' },
+  { key: 'email', label: 'Email' },
+  { key: 'phone', label: 'Phone' },
+  { key: 'segment', label: 'Segment' },
+  { key: 'status', label: 'Status' },
+  { key: 'totalPolicies', label: 'Total Policies' },
+  { key: 'totalPremium', label: 'Total Premium' },
+  { key: 'lifetimeValue', label: 'Lifetime Value' },
+  { key: 'location', label: 'Location' },
+];
+
+export const crmAnalyticsColumns = {
+  customerGrowth: [
+    { key: 'month', label: 'Month' },
+    { key: 'customers', label: 'Customers' },
+    { key: 'premium', label: 'Premium ($)' },
+    { key: 'retention', label: 'Retention (%)' },
+  ],
+  agentPerformance: [
+    { key: 'name', label: 'Agent' },
+    { key: 'policies', label: 'Policies Sold' },
+    { key: 'target', label: 'Target' },
+    { key: 'commission', label: 'Commission ($)' },
+  ],
+};

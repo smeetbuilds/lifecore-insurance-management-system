@@ -253,13 +253,33 @@ export const CustomerManagement: React.FC = () => {
             Manage customer relationships, segments, and engagement analytics
           </p>
         </div>
-        <Button 
-          onClick={handleOpenAdd}
-          className="bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Add Customer
-        </Button>
+        <div className="flex gap-2 w-full sm:w-auto">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline">
+                <Download className="w-4 h-4 mr-2" />
+                Export
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuLabel>Export Format</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => exportToCSV(filteredCustomers as unknown as Record<string, unknown>[], customerExportColumns, 'customers')}>
+                Export as CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportToPDF(filteredCustomers as unknown as Record<string, unknown>[], customerExportColumns, 'Customer Report', 'customers')}>
+                Export as PDF
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button 
+            onClick={handleOpenAdd}
+            className="bg-primary hover:bg-primary-hover text-primary-foreground flex-1 sm:flex-none"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Add Customer
+          </Button>
+        </div>
       </div>
 
       {/* Customer Stats */}

@@ -156,10 +156,31 @@ export const CRMAnalytics: React.FC = () => {
             <Button variant="outline" size="icon" onClick={handleRefresh} disabled={refreshing}>
               <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
             </Button>
-            <Button variant="outline" className="flex-1 sm:flex-none">
-              <Download className="w-4 h-4 mr-2" />
-              Export
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="flex-1 sm:flex-none">
+                  <Download className="w-4 h-4 mr-2" />
+                  Export
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuLabel>Export Data</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => exportToCSV(customerGrowthData as unknown as Record<string, unknown>[], crmAnalyticsColumns.customerGrowth, 'customer-growth')}>
+                  Customer Growth (CSV)
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => exportToPDF(customerGrowthData as unknown as Record<string, unknown>[], crmAnalyticsColumns.customerGrowth, 'Customer Growth Report', 'customer-growth')}>
+                  Customer Growth (PDF)
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => exportToCSV(agentPerformanceData as unknown as Record<string, unknown>[], crmAnalyticsColumns.agentPerformance, 'agent-performance')}>
+                  Agent Performance (CSV)
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => exportToPDF(agentPerformanceData as unknown as Record<string, unknown>[], crmAnalyticsColumns.agentPerformance, 'Agent Performance Report', 'agent-performance')}>
+                  Agent Performance (PDF)
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </div>
