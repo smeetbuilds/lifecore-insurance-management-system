@@ -16,23 +16,9 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@/components/ui/command';
-import { useGlobalSearch } from '@/hooks/useGlobalSearch';
 import { useUser } from '@/contexts/UserContext';
 import { NotificationCenter } from '@/components/notifications/NotificationCenter';
-import { icons } from 'lucide-react';
-
-const DynamicIcon = ({ name, className }: { name: string; className?: string }) => {
-  const IconComponent = icons[name as keyof typeof icons];
-  return IconComponent ? <IconComponent className={className} /> : null;
-};
+import { CommandPalette } from '@/components/layout/CommandPalette';
 
 export const DashboardHeader: React.FC = () => {
   const navigate = useNavigate();
