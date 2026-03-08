@@ -103,6 +103,7 @@ const emptyRenewal: Omit<RenewalPolicy, 'id'> = {
 };
 
 export const PolicyRenewals: React.FC = () => {
+  const { formatCurrency } = useCurrency();
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [formData, setFormData] = useState<Omit<RenewalPolicy, 'id'>>(emptyRenewal);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
