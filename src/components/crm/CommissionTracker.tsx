@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { DollarSign, TrendingUp, Users, Award, Calendar, Download, Filter, Calculator, IndianRupee, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -57,8 +58,7 @@ const commissionSlabs = [
 export const CommissionTracker: React.FC = () => {
   const [periodFilter, setPeriodFilter] = useState('this-month');
   const [typeFilter, setTypeFilter] = useState('all');
-
-  const formatCurrency = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+  const { formatCurrency } = useCurrency();
 
   const filtered = commissionData.filter(c => typeFilter === 'all' || c.type === typeFilter);
 
@@ -199,8 +199,8 @@ export const CommissionTracker: React.FC = () => {
                   <BarChart data={monthlyTrend} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                     <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'hsl(213, 20%, 45%)' }} />
-                    <YAxis tick={{ fontSize: 11, fill: 'hsl(213, 20%, 45%)' }} tickFormatter={v => `₹${(v / 1000).toFixed(0)}K`} />
-                    <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} formatter={(v: number) => [`₹${v.toLocaleString('en-IN')}`, 'Commission']} />
+                    <YAxis tick={{ fontSize: 11, fill: 'hsl(213, 20%, 45%)' }} tickFormatter={v => formatCurrency(v, true)} />
+                    <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} formatter={(v: number) => [formatCurrency(v), 'Commission']} />
                     <Bar dataKey="commission" fill="hsl(213, 68%, 29%)" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>

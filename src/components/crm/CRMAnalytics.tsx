@@ -4,6 +4,7 @@
  * https://aahavlabs.in | https://insurevisor-crm.aahavlabs.in
  */
 import React, { useState } from 'react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import {
   TrendingUp,
   TrendingDown,
@@ -122,6 +123,7 @@ const MetricCard: React.FC<MetricCardProps> = ({ title, value, change, icon, tre
 
 export const CRMAnalytics: React.FC = () => {
   const [dateRange, setDateRange] = useState('6m');
+  const { formatCurrency } = useCurrency();
   const [refreshing, setRefreshing] = useState(false);
 
   const handleRefresh = () => {
@@ -203,7 +205,7 @@ export const CRMAnalytics: React.FC = () => {
         />
         <MetricCard
           title="Total Premium"
-          value="$4.2M"
+          value={formatCurrency(4200000, true)}
           change={15.8}
           trend="up"
           icon={<DollarSign className="w-5 h-5 lg:w-6 lg:h-6 text-primary" />}
@@ -346,15 +348,15 @@ export const CRMAnalytics: React.FC = () => {
                 <div className="pt-4 border-t space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Avg. Premium (Premium)</span>
-                    <span className="font-medium">$12,500/yr</span>
+                    <span className="font-medium">{formatCurrency(12500)}/yr</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Avg. Premium (Standard)</span>
-                    <span className="font-medium">$5,200/yr</span>
+                    <span className="font-medium">{formatCurrency(5200)}/yr</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Avg. Premium (Basic)</span>
-                    <span className="font-medium">$1,800/yr</span>
+                    <span className="font-medium">{formatCurrency(1800)}/yr</span>
                   </div>
                 </div>
               </CardContent>
@@ -437,7 +439,7 @@ export const CRMAnalytics: React.FC = () => {
                   <p className="text-xs text-muted-foreground">Overall Conversion</p>
                 </div>
                 <div>
-                  <p className="text-lg sm:text-xl font-bold text-success">$2.4M</p>
+                  <p className="text-lg sm:text-xl font-bold text-success">{formatCurrency(2400000, true)}</p>
                   <p className="text-xs text-muted-foreground">Pipeline Value</p>
                 </div>
                 <div className="col-span-2 sm:col-span-1">

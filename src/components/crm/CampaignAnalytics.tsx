@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { BarChart, Bar, LineChart, Line, AreaChart, Area, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from 'recharts';
 import { TrendingUp, TrendingDown, Send, Mail, MessageSquare, Users, Target, Eye, MousePointer, ArrowUpRight, Download, RefreshCw, Calendar } from 'lucide-react';
 import { exportToCSV, exportToPDF } from '@/lib/exportUtils';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 // --- Mock Data ---
 const deliveryTrendData = [
@@ -60,7 +61,7 @@ const weeklyEngagement = [
   { day: 'Sun', email: 124, sms: 67 },
 ];
 
-const formatCurrency = (n: number) => `₹${(n / 1000).toFixed(0)}K`;
+// formatCurrency moved to component body via useCurrency hook
 
 const kpis = [
   { title: 'Total Campaigns', value: '55', change: 12.4, icon: Send, positive: true },
@@ -84,6 +85,7 @@ const exportColumns = [
 
 export const CampaignAnalytics: React.FC = () => {
   const [period, setPeriod] = useState('6m');
+  const { formatCurrency } = useCurrency();
 
   return (
     <div className="space-y-6">

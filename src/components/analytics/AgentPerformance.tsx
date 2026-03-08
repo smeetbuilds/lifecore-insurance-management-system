@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { Trophy, TrendingUp, TrendingDown, Users, Target, Award, Star, BarChart3, Filter, RefreshCw } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -95,7 +96,7 @@ const agents: AgentKPI[] = [
   },
 ];
 
-const formatCurrency = (n: number) => `₹${(n / 100000).toFixed(1)}L`;
+// formatCurrency moved to component body via useCurrency hook
 const tierColors: Record<string, string> = {
   platinum: 'bg-violet-100 text-violet-700 border-violet-200',
   gold: 'bg-amber-100 text-amber-700 border-amber-200',
@@ -106,6 +107,7 @@ const tierColors: Record<string, string> = {
 export const AgentPerformance: React.FC = () => {
   const [selectedAgent, setSelectedAgent] = useState(agents[0]);
   const [period, setPeriod] = useState('quarter');
+  const { formatCurrency } = useCurrency();
 
   const radarData = [
     { metric: 'Production', value: Math.round((selectedAgent.policiesSold / selectedAgent.targetPolicies) * 100), fullMark: 120 },
@@ -275,7 +277,7 @@ export const AgentPerformance: React.FC = () => {
                   <YAxis tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
                   <Tooltip contentStyle={{ background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: 8 }} />
                   <Legend />
-                  <Bar dataKey="premium" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Premium (₹)" />
+                  <Bar dataKey="premium" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Premium" />
                   <Bar dataKey="policies" fill="hsl(var(--secondary))" radius={[4, 4, 0, 0]} name="Policies" />
                 </BarChart>
               </ResponsiveContainer>

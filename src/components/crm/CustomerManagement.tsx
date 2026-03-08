@@ -5,6 +5,7 @@ import {
   Activity, ArrowUpRight, Layers
 } from 'lucide-react';
 import { exportToCSV, exportToPDF, customerExportColumns } from '@/lib/exportUtils';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -56,6 +57,7 @@ const emptyCustomer: Omit<Customer, 'id'> = {
 };
 
 export const CustomerManagement: React.FC = () => {
+  const { formatCurrency } = useCurrency();
   const [searchTerm, setSearchTerm] = useState('');
   const [segmentFilter, setSegmentFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -168,8 +170,8 @@ export const CustomerManagement: React.FC = () => {
           { label: 'Active', value: stats.active, icon: UserCheck, color: 'text-success', bg: 'bg-success/10' },
           { label: 'Premium', value: stats.premium, icon: Star, color: 'text-secondary', bg: 'bg-secondary/10' },
           { label: 'Prospects', value: stats.prospects, icon: Activity, color: 'text-warning', bg: 'bg-warning/10' },
-          { label: 'Avg LTV', value: `$${(stats.avgLtv / 1000).toFixed(0)}K`, icon: ArrowUpRight, color: 'text-success', bg: 'bg-success/10' },
-          { label: 'Total Premium', value: `$${(stats.totalPremium / 1000).toFixed(0)}K`, icon: Layers, color: 'text-primary', bg: 'bg-primary/10' },
+          { label: 'Avg LTV', value: formatCurrency(stats.avgLtv, true), icon: ArrowUpRight, color: 'text-success', bg: 'bg-success/10' },
+          { label: 'Total Premium', value: formatCurrency(stats.totalPremium, true), icon: Layers, color: 'text-primary', bg: 'bg-primary/10' },
         ].map((s) => (
           <Card key={s.label} className="card-enhanced group hover:shadow-floating transition-all">
             <CardContent className="p-3">
@@ -266,8 +268,8 @@ export const CustomerManagement: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs mb-3">
                   <div><span className="text-muted-foreground">Policies:</span><p className="font-medium">{customer.totalPolicies}</p></div>
-                  <div><span className="text-muted-foreground">Premium:</span><p className="font-medium">${customer.totalPremium.toLocaleString()}</p></div>
-                  <div><span className="text-muted-foreground">LTV:</span><p className="font-medium">${customer.lifetimeValue.toLocaleString()}</p></div>
+                  <div><span className="text-muted-foreground">Premium:</span><p className="font-medium">{formatCurrency(customer.totalPremium)}</p></div>
+                  <div><span className="text-muted-foreground">LTV:</span><p className="font-medium">{formatCurrency(customer.lifetimeValue)}</p></div>
                   <div><span className="text-muted-foreground">Last Contact:</span><p className="font-medium">{daysSince(customer.lastContact)}</p></div>
                 </div>
                 <div className="flex justify-between items-center">
@@ -328,8 +330,8 @@ export const CustomerManagement: React.FC = () => {
                     </TableCell>
                     <TableCell><Badge className={getSegmentBadge(customer.segment)}>{customer.segment.charAt(0).toUpperCase() + customer.segment.slice(1)}</Badge></TableCell>
                     <TableCell className="font-medium">{customer.totalPolicies}</TableCell>
-                    <TableCell className="font-medium">${customer.totalPremium.toLocaleString()}</TableCell>
-                    <TableCell className="hidden xl:table-cell font-medium">${customer.lifetimeValue.toLocaleString()}</TableCell>
+                    <TableCell className="font-medium">{formatCurrency(customer.totalPremium)}</TableCell>
+                    <TableCell className="hidden xl:table-cell font-medium">{formatCurrency(customer.lifetimeValue)}</TableCell>
                     <TableCell>
                       <Tooltip>
                         <TooltipTrigger><span className="text-sm">{daysSince(customer.lastContact)}</span></TooltipTrigger>

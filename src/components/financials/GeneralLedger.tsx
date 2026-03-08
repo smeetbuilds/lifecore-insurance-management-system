@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { 
   Calculator, 
   TrendingUp, 
@@ -116,6 +117,7 @@ const accountSummary = [
 export const GeneralLedger: React.FC = () => {
   const [periodFilter, setPeriodFilter] = useState('current-month');
   const [accountFilter, setAccountFilter] = useState('all');
+  const { formatCurrency } = useCurrency();
 
   const getTransactionIcon = (type: string) => {
     switch (type) {
@@ -192,7 +194,7 @@ export const GeneralLedger: React.FC = () => {
                 <Calculator className="w-3 h-3 sm:w-4 sm:h-4 text-primary hidden sm:block" />
               </div>
               <div className="space-y-1">
-                <p className="stat-card-value">${(account.currentBalance / 1000000).toFixed(1)}M</p>
+                <p className="stat-card-value">{formatCurrency(account.currentBalance, true)}</p>
                 <div className="flex items-center space-x-1">
                   {account.change > 0 ? (
                     <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 text-success" />
@@ -269,11 +271,11 @@ export const GeneralLedger: React.FC = () => {
                   <p className="text-xs text-muted-foreground mb-2 line-clamp-2">{transaction.description}</p>
                   <div className="flex justify-between text-xs">
                     <div>
-                      {transaction.debit > 0 && <span className="text-destructive">-${transaction.debit.toLocaleString()}</span>}
-                      {transaction.credit > 0 && <span className="text-success">+${transaction.credit.toLocaleString()}</span>}
+                      {transaction.debit > 0 && <span className="text-destructive">-{formatCurrency(transaction.debit)}</span>}
+                      {transaction.credit > 0 && <span className="text-success">+{formatCurrency(transaction.credit)}</span>}
                     </div>
                     <span className={`font-medium ${transaction.balance >= 0 ? 'text-success' : 'text-destructive'}`}>
-                      Bal: ${transaction.balance.toLocaleString()}
+                      Bal: {formatCurrency(transaction.balance)}
                     </span>
                   </div>
                 </Card>
@@ -319,14 +321,14 @@ export const GeneralLedger: React.FC = () => {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        {transaction.debit > 0 && <span className="text-destructive">${transaction.debit.toLocaleString()}</span>}
+                        {transaction.debit > 0 && <span className="text-destructive">{formatCurrency(transaction.debit)}</span>}
                       </TableCell>
                       <TableCell className="text-right">
-                        {transaction.credit > 0 && <span className="text-success">${transaction.credit.toLocaleString()}</span>}
+                        {transaction.credit > 0 && <span className="text-success">{formatCurrency(transaction.credit)}</span>}
                       </TableCell>
                       <TableCell className="text-right font-medium">
                         <span className={transaction.balance >= 0 ? 'text-success' : 'text-destructive'}>
-                          ${transaction.balance.toLocaleString()}
+                          {formatCurrency(transaction.balance)}
                         </span>
                       </TableCell>
                     </TableRow>

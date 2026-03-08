@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { 
   Calculator, 
   TrendingUp, 
@@ -85,6 +86,7 @@ const mockAccounts: AccountEntry[] = [
 
 export const InsuranceAccounting: React.FC = () => {
   const [periodFilter, setPeriodFilter] = useState('current-quarter');
+  const { formatCurrency } = useCurrency();
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -131,7 +133,7 @@ export const InsuranceAccounting: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="min-w-0 flex-1">
                 <p className="text-xs sm:text-sm text-muted-foreground truncate">Total Reserves</p>
-                <p className="text-lg sm:text-2xl font-bold">$31.5M</p>
+                <p className="text-lg sm:text-2xl font-bold">{formatCurrency(31500000, true)}</p>
               </div>
               <Calculator className="w-6 h-6 sm:w-8 sm:h-8 text-primary shrink-0" />
             </div>
@@ -142,7 +144,7 @@ export const InsuranceAccounting: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="min-w-0 flex-1">
                 <p className="text-xs sm:text-sm text-muted-foreground truncate">Premium Income</p>
-                <p className="text-lg sm:text-2xl font-bold text-success">$12.8M</p>
+                <p className="text-lg sm:text-2xl font-bold text-success">{formatCurrency(12800000, true)}</p>
               </div>
               <TrendingUp className="w-6 h-6 sm:w-8 sm:h-8 text-success shrink-0" />
             </div>
@@ -153,7 +155,7 @@ export const InsuranceAccounting: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="min-w-0 flex-1">
                 <p className="text-xs sm:text-sm text-muted-foreground truncate">Claims Paid</p>
-                <p className="text-lg sm:text-2xl font-bold text-destructive">$8.4M</p>
+                <p className="text-lg sm:text-2xl font-bold text-destructive">{formatCurrency(8400000, true)}</p>
               </div>
               <TrendingDown className="w-6 h-6 sm:w-8 sm:h-8 text-destructive shrink-0" />
             </div>
@@ -218,11 +220,11 @@ export const InsuranceAccounting: React.FC = () => {
                   <div className="flex justify-between text-xs sm:text-sm mt-2">
                     <div>
                       <span className="text-muted-foreground">Current: </span>
-                      <span className="font-bold">${(account.currentBalance / 1000000).toFixed(2)}M</span>
+                      <span className="font-bold">{formatCurrency(account.currentBalance, true)}</span>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Previous: </span>
-                      <span>${(account.previousBalance / 1000000).toFixed(2)}M</span>
+                      <span>{formatCurrency(account.previousBalance, true)}</span>
                     </div>
                   </div>
                 </Card>
@@ -249,10 +251,10 @@ export const InsuranceAccounting: React.FC = () => {
                         <Badge variant="outline">{account.category}</Badge>
                       </TableCell>
                       <TableCell className="text-right font-bold">
-                        ${(account.currentBalance / 1000000).toFixed(2)}M
+                        {formatCurrency(account.currentBalance, true)}
                       </TableCell>
                       <TableCell className="text-right text-muted-foreground">
-                        ${(account.previousBalance / 1000000).toFixed(2)}M
+                        {formatCurrency(account.previousBalance, true)}
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end space-x-1">

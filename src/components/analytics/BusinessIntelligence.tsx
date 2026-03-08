@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { 
   BarChart3, 
   PieChart as PieChartIcon,
@@ -92,6 +93,7 @@ const channelTrends = [
 
 export const BusinessIntelligence: React.FC = () => {
   const [dateRange, setDateRange] = useState('last-30-days');
+  const { formatCurrency } = useCurrency();
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -135,7 +137,7 @@ export const BusinessIntelligence: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Total Revenue</p>
-                <p className="stat-card-value">$47.2M</p>
+                <p className="stat-card-value">{formatCurrency(47200000, true)}</p>
                 <p className="text-xs text-success">+12.5% vs LY</p>
               </div>
               <TrendingUp className="stat-card-icon text-success hidden sm:block" />
@@ -159,7 +161,7 @@ export const BusinessIntelligence: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Customer LTV</p>
-                <p className="stat-card-value">$125K</p>
+                <p className="stat-card-value">{formatCurrency(125000, true)}</p>
                 <p className="text-xs text-success">+8.7% vs LY</p>
               </div>
               <LineChartIcon className="stat-card-icon text-secondary hidden sm:block" />

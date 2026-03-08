@@ -1,4 +1,5 @@
 import React from 'react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { 
   BarChart3, 
   TrendingUp, 
@@ -31,7 +32,7 @@ import {
 const executiveMetrics = [
   {
     title: 'Total Revenue',
-    value: '$47.2M',
+    value: 47200000,
     change: '+12.5%',
     period: 'vs last quarter',
     icon: DollarSign,
@@ -97,6 +98,7 @@ const channelPerformance = [
 ];
 
 export const ExecutiveDashboard: React.FC = () => {
+  const { formatCurrency } = useCurrency();
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Page Header */}
@@ -133,7 +135,7 @@ export const ExecutiveDashboard: React.FC = () => {
                 </Badge>
               </div>
               <div className="space-y-1">
-                <p className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground">{metric.value}</p>
+                <p className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground">{typeof metric.value === 'number' ? formatCurrency(metric.value, true) : metric.value}</p>
                 <p className="text-xs sm:text-sm font-medium text-muted-foreground">{metric.title}</p>
                 <p className="text-xs text-muted-foreground hidden sm:block">{metric.period}</p>
               </div>
@@ -169,7 +171,7 @@ export const ExecutiveDashboard: React.FC = () => {
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                   <XAxis dataKey="month" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
-                  <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} tickFormatter={(v) => `$${v}M`} />
+                  <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} tickFormatter={(v) => formatCurrency(v * 1000000, true)} />
                   <Tooltip 
                     contentStyle={{ 
                       backgroundColor: 'hsl(var(--card))', 
@@ -177,7 +179,7 @@ export const ExecutiveDashboard: React.FC = () => {
                       borderRadius: '8px',
                       fontSize: '12px'
                     }}
-                    formatter={(value: number) => [`$${value}M`, '']}
+                    formatter={(value: number) => [formatCurrency(value * 1000000, true), '']}
                   />
                   <Legend wrapperStyle={{ fontSize: '11px' }} />
                   <Area type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" fillOpacity={1} fill="url(#colorRevenue)" name="Revenue" />

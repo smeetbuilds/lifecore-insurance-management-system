@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { User, FileText, CreditCard, Shield, MessageSquare, Phone, Mail, Calendar, Clock, CheckCircle, AlertTriangle, TrendingUp, Download, DollarSign, Activity, ArrowRight, Search } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -117,7 +118,7 @@ export const Customer360: React.FC = () => {
     c.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const formatCurrency = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+  const { formatCurrency } = useCurrency();
 
   const kycBadge = (status: string) => {
     const map: Record<string, string> = {

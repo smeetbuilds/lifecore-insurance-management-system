@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { Clock, CheckCircle, AlertTriangle, FileText, Search, Phone, Upload, IndianRupee, Shield, Filter, Eye } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -97,7 +98,7 @@ const sampleClaims: ClaimTimeline[] = [
   },
 ];
 
-const formatCurrency = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+// formatCurrency moved to component body via useCurrency hook
 const formatDate = (d: string) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
 
 const statusConfig: Record<string, { label: string; color: string }> = {
@@ -110,6 +111,7 @@ const statusConfig: Record<string, { label: string; color: string }> = {
 };
 
 export const ClaimsTimeline: React.FC = () => {
+  const { formatCurrency } = useCurrency();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedClaim, setSelectedClaim] = useState<ClaimTimeline | null>(null);
