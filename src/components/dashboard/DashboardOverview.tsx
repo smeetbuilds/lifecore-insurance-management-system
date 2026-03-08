@@ -134,9 +134,9 @@ export const DashboardOverview: React.FC = () => {
   ];
 
   const recentActivities = [
-    { id: 1, type: 'policy', title: 'New Policy Issued', description: 'Term Life - John Smith - $500K', time: '2 hours ago', status: 'success' },
+    { id: 1, type: 'policy', title: 'New Policy Issued', description: `Term Life - John Smith - ${formatCurrency(500000, true)}`, time: '2 hours ago', status: 'success' },
     { id: 2, type: 'claim', title: 'Claim Investigation', description: 'Auto Accident - Policy #TL-2024-0156', time: '4 hours ago', status: 'warning' },
-    { id: 3, type: 'payment', title: 'Premium Payment Received', description: 'Monthly premium - $2,847.50', time: '6 hours ago', status: 'success' },
+    { id: 3, type: 'payment', title: 'Premium Payment Received', description: `Monthly premium - ${formatCurrency(2847)}`, time: '6 hours ago', status: 'success' },
     { id: 4, type: 'underwriting', title: 'Medical Review Required', description: 'Whole Life Application - Sarah Johnson', time: '8 hours ago', status: 'pending' },
     { id: 5, type: 'renewal', title: 'Policy Renewed', description: 'UL-2023-0234 - Robert Wilson', time: '10 hours ago', status: 'success' },
     { id: 6, type: 'customer', title: 'New Customer Registered', description: 'Emily Rodriguez - Premium Segment', time: '12 hours ago', status: 'success' },
