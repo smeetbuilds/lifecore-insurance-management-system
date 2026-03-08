@@ -533,7 +533,7 @@ export const RegulatoryReports: React.FC = () => {
               <CardContent>
                 <div className="space-y-3">
                   {reportsByRegulator.map(r => (
-                    <div key={r.regulator} className="flex items-center gap-4">
+                    <div key={r.regulator} className="flex items-center gap-4 cursor-pointer hover:bg-muted/30 p-2 rounded-lg transition-colors" onClick={() => handleRegulatorClick(r)}>
                       <div className="w-32 text-sm font-medium truncate">{r.regulator}</div>
                       <div className="flex-1">
                         <div className="flex justify-between text-xs mb-1">
@@ -542,6 +542,7 @@ export const RegulatoryReports: React.FC = () => {
                         </div>
                         <Progress value={r.rate} className="h-2" />
                       </div>
+                      <ChevronRight className="w-4 h-4 text-muted-foreground" />
                     </div>
                   ))}
                 </div>
