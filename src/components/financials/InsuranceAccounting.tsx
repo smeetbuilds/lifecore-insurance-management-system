@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { 
   Calculator, TrendingUp, TrendingDown, DollarSign, FileText, PieChart,
   BarChart3, Download, Calendar, Shield, AlertTriangle, CheckCircle,
   Eye, ArrowUpRight, Activity, Target, Layers, CreditCard, Users, Clock,
-  Wallet, RefreshCw, Zap, ChevronRight, Filter
+  Wallet, RefreshCw, Zap, ChevronRight, Filter, ExternalLink, Sheet
 } from 'lucide-react';
-import { exportToCSV, exportToPDF, accountingColumns } from '@/lib/exportUtils';
+import { exportToCSV, exportToPDF, exportToExcel, exportChartToPDF, accountingColumns, agentCollectionColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -129,6 +130,7 @@ export const InsuranceAccounting: React.FC = () => {
   const [selectedAccount, setSelectedAccount] = useState<AccountEntry | null>(null);
   const [chartDrilldown, setChartDrilldown] = useState<ChartDrilldown | null>(null);
   const { formatCurrency } = useCurrency();
+  const navigate = useNavigate();
 
   const totalReserves = mockAccounts.reduce((s, a) => s + a.currentBalance, 0);
   const totalPremiumCollected = premiumCollectionTrend.reduce((s, p) => s + p.total, 0);
@@ -765,13 +767,42 @@ export const InsuranceAccounting: React.FC = () => {
                     </span>
                   </div>
                 </div>
+                {/* Cross-module Navigation */}
+                <div className="p-3 rounded-lg border bg-muted/10">
+                  <p className="text-[10px] font-semibold text-muted-foreground mb-2">NAVIGATE TO RELATED</p>
+                  <div className="flex gap-2 flex-wrap">
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedAccount(null); navigate('/financials/ledger'); }}>
+                      <ExternalLink className="w-3 h-3 mr-1" />General Ledger
+                    </Button>
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedAccount(null); navigate('/financials/regulatory'); }}>
+                      <ExternalLink className="w-3 h-3 mr-1" />Regulatory Reports
+                    </Button>
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedAccount(null); navigate('/analytics/executive'); }}>
+                      <ExternalLink className="w-3 h-3 mr-1" />Executive Dashboard
+                    </Button>
+                  </div>
+                </div>
+
                 <div className="flex gap-2 flex-wrap">
                   <Button size="sm" onClick={() => { toast({ title: 'Recalculated', description: `${selectedAccount.account} reserve recalculated.` }); setSelectedAccount(null); }}>
                     <Calculator className="w-3.5 h-3.5 mr-1" />Recalculate
                   </Button>
-                  <Button size="sm" variant="outline" onClick={() => toast({ title: 'Exported', description: 'Account details exported.' })}>
-                    <Download className="w-3.5 h-3.5 mr-1" />Export
-                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button size="sm" variant="outline"><Download className="w-3.5 h-3.5 mr-1" />Export</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      <DropdownMenuItem onClick={() => exportToCSV([selectedAccount] as any[], accountingColumns, `account-${selectedAccount.account}`)}>
+                        <FileText className="w-3.5 h-3.5 mr-2" />CSV
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => exportToExcel([selectedAccount] as any[], accountingColumns, `account-${selectedAccount.account}`)}>
+                        <Sheet className="w-3.5 h-3.5 mr-2" />Excel
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => exportToPDF([selectedAccount] as any[], accountingColumns, `Account — ${selectedAccount.account}`, `account-${selectedAccount.account}`)}>
+                        <FileText className="w-3.5 h-3.5 mr-2" />PDF
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               </div>
             </>
@@ -906,11 +937,71 @@ export const InsuranceAccounting: React.FC = () => {
                   </div>
                 )}
 
+                {/* Cross-module Navigation */}
+                <div className="p-3 rounded-lg border bg-muted/10">
+                  <p className="text-[10px] font-semibold text-muted-foreground mb-2">NAVIGATE TO RELATED</p>
+                  <div className="flex gap-2 flex-wrap">
+                    {chartDrilldown.type === 'agent' && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setChartDrilldown(null); navigate('/crm/agents'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />Agent Portal
+                      </Button>
+                    )}
+                    {chartDrilldown.type === 'collection' && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setChartDrilldown(null); navigate('/policy-admin/premium'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />Premium Management
+                      </Button>
+                    )}
+                    {chartDrilldown.type === 'aging' && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setChartDrilldown(null); navigate('/policy-admin/renewal-tracker'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />Renewal Tracker
+                      </Button>
+                    )}
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => { setChartDrilldown(null); navigate('/financials/ledger'); }}>
+                      <ExternalLink className="w-3 h-3 mr-1" />General Ledger
+                    </Button>
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => { setChartDrilldown(null); navigate('/crm/commissions'); }}>
+                      <ExternalLink className="w-3 h-3 mr-1" />Commission Tracker
+                    </Button>
+                  </div>
+                </div>
+
                 {/* Actions */}
                 <div className="flex gap-2 flex-wrap">
-                  <Button size="sm" onClick={() => { toast({ title: 'Report Generated', description: `Detailed report for ${chartDrilldown.label} created.` }); setChartDrilldown(null); }}>
-                    <FileText className="w-3.5 h-3.5 mr-1" />Generate Report
-                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button size="sm"><Download className="w-3.5 h-3.5 mr-1" />Export Data</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      <DropdownMenuLabel>Export Format</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      {chartDrilldown.type === 'agent' && (
+                        <>
+                          <DropdownMenuItem onClick={() => exportToCSV(collectionByAgent as any[], agentCollectionColumns, `agent-${chartDrilldown.label}`)}>
+                            <FileText className="w-3.5 h-3.5 mr-2" />CSV
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => exportToExcel(collectionByAgent as any[], agentCollectionColumns, `agent-${chartDrilldown.label}`)}>
+                            <Sheet className="w-3.5 h-3.5 mr-2" />Excel
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => exportToPDF(collectionByAgent as any[], agentCollectionColumns, `Agent Performance — ${chartDrilldown.label}`, `agent-${chartDrilldown.label}`)}>
+                            <FileText className="w-3.5 h-3.5 mr-2" />PDF
+                          </DropdownMenuItem>
+                        </>
+                      )}
+                      {chartDrilldown.type !== 'agent' && (
+                        <>
+                          <DropdownMenuItem onClick={() => exportToCSV(mockAccounts as any[], accountingColumns, `accounting-${chartDrilldown.label}`)}>
+                            <FileText className="w-3.5 h-3.5 mr-2" />CSV
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => exportToExcel(mockAccounts as any[], accountingColumns, `accounting-${chartDrilldown.label}`)}>
+                            <Sheet className="w-3.5 h-3.5 mr-2" />Excel
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => exportToPDF(mockAccounts as any[], accountingColumns, `Accounting — ${chartDrilldown.label}`, `accounting-${chartDrilldown.label}`)}>
+                            <FileText className="w-3.5 h-3.5 mr-2" />PDF
+                          </DropdownMenuItem>
+                        </>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                   {chartDrilldown.type === 'aging' && (chartDrilldown.data as any).bucket !== 'Current' && (
                     <Button size="sm" variant="outline" onClick={() => toast({ title: 'Reminders Sent', description: 'Payment reminders have been sent.' })}>
                       <RefreshCw className="w-3.5 h-3.5 mr-1" />Send Reminders
@@ -921,9 +1012,6 @@ export const InsuranceAccounting: React.FC = () => {
                       <Users className="w-3.5 h-3.5 mr-1" />Schedule Review
                     </Button>
                   )}
-                  <Button size="sm" variant="outline" onClick={() => toast({ title: 'Exported', description: 'Data exported successfully.' })}>
-                    <Download className="w-3.5 h-3.5 mr-1" />Export
-                  </Button>
                 </div>
               </div>
             </>

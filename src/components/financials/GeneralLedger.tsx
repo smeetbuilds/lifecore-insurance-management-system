@@ -1,12 +1,14 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { 
   Calculator, TrendingUp, TrendingDown, DollarSign, FileText, Calendar,
   Download, Eye, Search, ArrowUpRight, ArrowDownRight, MoreHorizontal,
   Wallet, PieChart, BarChart3, RefreshCw, AlertCircle, CheckCircle, Filter,
-  Clock, CheckCheck, XCircle, Layers, Target, Users, CreditCard, ChevronRight
+  Clock, CheckCheck, XCircle, Layers, Target, Users, CreditCard, ChevronRight,
+  ExternalLink, Sheet
 } from 'lucide-react';
-import { exportToCSV, exportToPDF, ledgerColumns } from '@/lib/exportUtils';
+import { exportToCSV, exportToPDF, exportToExcel, exportChartToPDF, ledgerColumns, premiumCollectionColumns, cashFlowColumns, reconciliationColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -156,6 +158,7 @@ export const GeneralLedger: React.FC = () => {
   const [selectedRecon, setSelectedRecon] = useState<ReconciliationItem | null>(null);
   const [chartDrilldown, setChartDrilldown] = useState<ChartDrilldown | null>(null);
   const { formatCurrency } = useCurrency();
+  const navigate = useNavigate();
 
   const getTransactionIcon = (type: string) => {
     const icons: Record<string, React.ReactNode> = {
@@ -919,6 +922,36 @@ export const GeneralLedger: React.FC = () => {
                   <p className="text-[10px] text-muted-foreground mb-1">Description</p>
                   <p className="text-sm">{selectedTxn.description}</p>
                 </div>
+                {/* Cross-module Navigation */}
+                <div className="p-3 rounded-lg border bg-muted/10">
+                  <p className="text-[10px] font-semibold text-muted-foreground mb-2">NAVIGATE TO RELATED</p>
+                  <div className="flex gap-2 flex-wrap">
+                    {selectedTxn.type === 'premium' && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedTxn(null); navigate('/policy-admin/lifecycle'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />View Policies
+                      </Button>
+                    )}
+                    {selectedTxn.type === 'claim' && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedTxn(null); navigate('/claims/processing'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />View Claims
+                      </Button>
+                    )}
+                    {selectedTxn.type === 'commission' && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedTxn(null); navigate('/crm/commissions'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />Commission Tracker
+                      </Button>
+                    )}
+                    {selectedTxn.type === 'investment' && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedTxn(null); navigate('/financials/insurance'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />Insurance Accounting
+                      </Button>
+                    )}
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedTxn(null); navigate('/analytics/executive'); }}>
+                      <ExternalLink className="w-3 h-3 mr-1" />Executive Dashboard
+                    </Button>
+                  </div>
+                </div>
+
                 <div className="flex gap-2 flex-wrap">
                   <Button size="sm" onClick={() => { toast({ title: 'Reconciled', description: `${selectedTxn.reference} reconciled.` }); setSelectedTxn(null); }}>
                     <CheckCircle className="w-3.5 h-3.5 mr-1" />Reconcile
@@ -926,9 +959,22 @@ export const GeneralLedger: React.FC = () => {
                   <Button size="sm" variant="outline" onClick={() => toast({ title: 'Reversal Created', description: `Reversal for ${selectedTxn.reference}` })}>
                     <RefreshCw className="w-3.5 h-3.5 mr-1" />Reverse
                   </Button>
-                  <Button size="sm" variant="outline" onClick={() => toast({ title: 'Exported', description: 'Transaction details exported.' })}>
-                    <Download className="w-3.5 h-3.5 mr-1" />Export
-                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button size="sm" variant="outline"><Download className="w-3.5 h-3.5 mr-1" />Export</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      <DropdownMenuItem onClick={() => exportToCSV([selectedTxn] as any[], ledgerColumns, `txn-${selectedTxn.reference}`)}>
+                        <FileText className="w-3.5 h-3.5 mr-2" />Export CSV
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => exportToExcel([selectedTxn] as any[], ledgerColumns, `txn-${selectedTxn.reference}`)}>
+                        <Sheet className="w-3.5 h-3.5 mr-2" />Export Excel
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => exportToPDF([selectedTxn] as any[], ledgerColumns, `Transaction ${selectedTxn.reference}`, `txn-${selectedTxn.reference}`)}>
+                        <FileText className="w-3.5 h-3.5 mr-2" />Export PDF
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               </div>
             </>
@@ -1106,14 +1152,56 @@ export const GeneralLedger: React.FC = () => {
                   </div>
                 </div>
 
+                {/* Cross-module Navigation */}
+                <div className="p-3 rounded-lg border bg-muted/10">
+                  <p className="text-[10px] font-semibold text-muted-foreground mb-2">NAVIGATE TO RELATED</p>
+                  <div className="flex gap-2 flex-wrap">
+                    {(chartDrilldown.type === 'premium' || chartDrilldown.type === 'product' || chartDrilldown.type === 'channel') && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setChartDrilldown(null); navigate('/policy-admin/premium'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />Premium Management
+                      </Button>
+                    )}
+                    {chartDrilldown.type === 'expense' && chartDrilldown.label === 'Claims' && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setChartDrilldown(null); navigate('/claims/settlement'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />Claims Settlement
+                      </Button>
+                    )}
+                    {chartDrilldown.type === 'expense' && chartDrilldown.label === 'Commissions' && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setChartDrilldown(null); navigate('/crm/commissions'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />Commission Tracker
+                      </Button>
+                    )}
+                    {chartDrilldown.type === 'cashflow' && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setChartDrilldown(null); navigate('/financials/insurance'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />Insurance Accounting
+                      </Button>
+                    )}
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => { setChartDrilldown(null); navigate('/analytics/executive'); }}>
+                      <ExternalLink className="w-3 h-3 mr-1" />Executive Dashboard
+                    </Button>
+                  </div>
+                </div>
+
                 {/* Actions */}
                 <div className="flex gap-2 flex-wrap">
-                  <Button size="sm" onClick={() => { toast({ title: 'Report Generated', description: `Detailed report for ${chartDrilldown.label} created.` }); setChartDrilldown(null); }}>
-                    <FileText className="w-3.5 h-3.5 mr-1" />Generate Report
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => exportToCSV(getRelatedTransactions(chartDrilldown.type) as any[], ledgerColumns, `${chartDrilldown.label}-transactions`)}>
-                    <Download className="w-3.5 h-3.5 mr-1" />Export Transactions
-                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button size="sm"><Download className="w-3.5 h-3.5 mr-1" />Export Data</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      <DropdownMenuLabel>Export Format</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={() => exportToCSV(getRelatedTransactions(chartDrilldown.type) as any[], ledgerColumns, `${chartDrilldown.label}-drilldown`)}>
+                        <FileText className="w-3.5 h-3.5 mr-2" />CSV
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => exportToExcel(getRelatedTransactions(chartDrilldown.type) as any[], ledgerColumns, `${chartDrilldown.label}-drilldown`)}>
+                        <Sheet className="w-3.5 h-3.5 mr-2" />Excel
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => exportToPDF(getRelatedTransactions(chartDrilldown.type) as any[], ledgerColumns, `${chartDrilldown.label} — Drill-down Report`, `${chartDrilldown.label}-drilldown`)}>
+                        <FileText className="w-3.5 h-3.5 mr-2" />PDF
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                   <Button size="sm" variant="outline" onClick={() => { setChartDrilldown(null); setAccountFilter(chartDrilldown.type === 'premium' ? 'premium' : chartDrilldown.type === 'expense' ? 'expense' : 'all'); }}>
                     <Filter className="w-3.5 h-3.5 mr-1" />Filter Ledger
                   </Button>
