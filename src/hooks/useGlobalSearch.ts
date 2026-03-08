@@ -37,6 +37,7 @@ const searchableItems: SearchResult[] = [
   { id: 'premium-calculator', title: 'Premium Calculator', description: 'Calculate insurance premiums with underwriting factors', category: 'page', path: '/policy-admin/calculator', icon: 'Calculator' },
   { id: 'customer-360', title: 'Customer 360° View', description: 'Complete customer profile with policies, claims, and payments', category: 'page', path: '/crm/customer-360', icon: 'UserCircle' },
   { id: 'commissions', title: 'Commission Tracker', description: 'Agent commissions, payouts and incentives', category: 'page', path: '/crm/commissions', icon: 'IndianRupee' },
+  { id: 'doc-generator', title: 'Policy Document Generator', description: 'Generate printable policy bonds and certificates as PDFs', category: 'page', path: '/policy-admin/doc-generator', icon: 'Printer' },
   
   // Quick Actions
   { id: 'add-customer', title: 'Add New Customer', description: 'Create a new customer profile', category: 'action', path: '/crm/customers', icon: 'UserPlus' },
