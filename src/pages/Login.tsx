@@ -14,10 +14,10 @@ import { useUser } from '@/contexts/UserContext';
 import { toast } from 'sonner';
 
 const demoAccounts = [
-  { email: 'admin@insurevisor.com', password: 'admin123', role: 'Administrator', name: 'Rajesh Kumar' },
-  { email: 'underwriter@insurevisor.com', password: 'uw123', role: 'Senior Underwriter', name: 'Priya Sharma' },
-  { email: 'agent@insurevisor.com', password: 'agent123', role: 'Insurance Agent', name: 'Amit Patel' },
-  { email: 'claims@insurevisor.com', password: 'claims123', role: 'Claims Manager', name: 'Sneha Reddy' },
+  { role: 'Administrator', name: 'Rajesh Kumar' },
+  { role: 'Senior Underwriter', name: 'Priya Sharma' },
+  { role: 'Insurance Agent', name: 'Amit Patel' },
+  { role: 'Claims Manager', name: 'Sneha Reddy' },
 ];
 
 const Login: React.FC = () => {
