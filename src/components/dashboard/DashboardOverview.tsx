@@ -286,8 +286,8 @@ export const DashboardOverview: React.FC = () => {
                     <span className="text-xs font-medium text-muted-foreground">{t.label}</span>
                   </div>
                   <div className="text-lg sm:text-xl font-bold">
-                    {t.unit ? `${t.unit === '$M' ? '$' : ''}${t.current}M` : t.current}
-                    <span className="text-xs font-normal text-muted-foreground ml-1">/ {t.unit ? `$${t.target}M` : t.target}</span>
+                    {t.unit ? formatCurrency(t.current * 1000000, true) : t.current}
+                    <span className="text-xs font-normal text-muted-foreground ml-1">/ {t.unit ? formatCurrency(t.target * 1000000, true) : t.target}</span>
                   </div>
                   <Progress value={Math.min(pct, 100)} className="h-1.5" />
                   <div className="flex items-center justify-between">
