@@ -42,12 +42,12 @@ export function exportToPDF<T extends Record<string, unknown>>(
     return;
   }
 
-  const headerRow = columns.map(c => `<th style="border:1px solid #ddd;padding:8px 12px;background:#1a1a2e;color:#fff;font-size:12px;text-align:left;">${c.label}</th>`).join('');
+  const headerRow = columns.map(c => `<th style="border:1px solid #ddd;padding:8px 12px;background:#1a1a2e;color:#fff;font-size:12px;text-align:left;">${esc(c.label)}</th>`).join('');
   const bodyRows = data.map((row, i) =>
     `<tr style="background:${i % 2 === 0 ? '#fff' : '#f8f9fa'};">${columns.map(c => {
       let val = row[c.key];
       if (typeof val === 'number') val = val.toLocaleString();
-      return `<td style="border:1px solid #ddd;padding:6px 12px;font-size:11px;">${val ?? ''}</td>`;
+      return `<td style="border:1px solid #ddd;padding:6px 12px;font-size:11px;">${esc(String(val ?? ''))}</td>`;
     }).join('')}</tr>`
   ).join('');
 
