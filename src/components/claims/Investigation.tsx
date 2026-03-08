@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   Search as SearchIcon, MoreHorizontal, Eye, UserCheck, Clock,
   AlertTriangle, CheckCircle, FileText, MapPin, Camera, Phone,
   Calendar, Edit, Trash2, Plus, Download, ArrowRight, Timer,
-  BarChart3, TrendingUp, Activity, Zap, Target, Users, Shield
+  BarChart3, TrendingUp, Activity, Zap, Target, Users, Shield, ExternalLink
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';

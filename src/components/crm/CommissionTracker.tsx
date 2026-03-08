@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { DollarSign, TrendingUp, Users, Award, Calendar, Download, Filter, Calculator, IndianRupee, ArrowUpRight, ArrowDownRight, Trophy, Target, Clock, CheckCircle, BarChart3 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { DollarSign, TrendingUp, Users, Award, Calendar, Download, Filter, Calculator, IndianRupee, ArrowUpRight, ArrowDownRight, Trophy, Target, Clock, CheckCircle, BarChart3, ExternalLink } from 'lucide-react';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';

@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   DollarSign, Search, MoreHorizontal, Eye, Edit, CheckCircle, Clock,
   AlertCircle, FileText, CreditCard, TrendingUp, Download, Send, Plus,
   Trash2, BarChart3, ArrowUpRight, Zap, Activity, PieChart as PieChartIcon,
-  Banknote, Timer, Users, ArrowDownRight
+  Banknote, Timer, Users, ArrowDownRight, ExternalLink
 } from 'lucide-react';
 import { exportToCSV, exportToPDF, settlementColumns } from '@/lib/exportUtils';
 import { useCurrency } from '@/contexts/CurrencyContext';

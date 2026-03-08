@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   ShieldAlert, Search, MoreHorizontal, Eye, AlertTriangle, CheckCircle,
   XCircle, Flag, TrendingUp, FileText, UserX, Activity, Edit, Trash2,
   Plus, Download, BarChart3, Zap, Shield, Target, Gauge, Network,
-  Brain, ScanLine, AlertCircle
+  Brain, ScanLine, AlertCircle, ExternalLink
 } from 'lucide-react';
 import { exportToCSV, exportToPDF, fraudColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
