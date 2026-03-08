@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   ClipboardCheck, Search, MoreHorizontal, Eye, Edit, CheckCircle, Clock,
-  AlertTriangle, XCircle, FileText, User, Activity, TrendingUp, Download, Plus, Trash2
+  AlertTriangle, XCircle, FileText, User, Activity, TrendingUp, Download, Plus, Trash2, ExternalLink
 } from 'lucide-react';
 import { exportToCSV, exportToPDF, underwritingColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
