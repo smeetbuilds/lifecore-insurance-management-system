@@ -2,7 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { 
   FileText, Search, MoreHorizontal, Eye, Download, Upload, CheckCircle,
   Clock, AlertTriangle, Calendar, Send, Shield, Activity, BarChart3,
-  Bell, ChevronRight, RefreshCw, Target, Zap
+  Bell, ChevronRight, RefreshCw, Target, Zap, TrendingUp, TrendingDown,
+  PieChart
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -17,6 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, BarChart, Bar, PieChart as RPieChart, Pie, Cell, LineChart, Line, ComposedChart, Legend } from 'recharts';
 
 interface Report {
   id: string;
@@ -49,6 +51,39 @@ const complianceTimeline = [
   { month: 'Oct', submitted: 0, due: 1, overdue: 0 },
   { month: 'Nov', submitted: 0, due: 2, overdue: 0 },
   { month: 'Dec', submitted: 0, due: 3, overdue: 0 },
+];
+
+const submissionTrend = [
+  { month: 'Jan', onTime: 8, late: 1, missed: 0, rate: 89 },
+  { month: 'Feb', onTime: 6, late: 2, missed: 0, rate: 75 },
+  { month: 'Mar', onTime: 12, late: 1, missed: 0, rate: 92 },
+  { month: 'Apr', onTime: 5, late: 0, missed: 0, rate: 100 },
+  { month: 'May', onTime: 7, late: 1, missed: 0, rate: 88 },
+  { month: 'Jun', onTime: 9, late: 0, missed: 1, rate: 90 },
+];
+
+const reportsByType = [
+  { name: 'Financial', value: 35, color: 'hsl(213, 68%, 29%)' },
+  { name: 'Compliance', value: 25, color: 'hsl(142, 71%, 45%)' },
+  { name: 'Statistical', value: 20, color: 'hsl(34, 100%, 55%)' },
+  { name: 'Actuarial', value: 12, color: 'hsl(280, 65%, 60%)' },
+  { name: 'Capital', value: 8, color: 'hsl(0, 84%, 60%)' },
+];
+
+const reportsByRegulator = [
+  { regulator: 'State Insurance Dept', reports: 18, submitted: 14, rate: 78 },
+  { regulator: 'NAIC', reports: 8, submitted: 7, rate: 88 },
+  { regulator: 'FinCEN', reports: 4, submitted: 3, rate: 75 },
+  { regulator: 'SEC', reports: 2, submitted: 2, rate: 100 },
+];
+
+const complianceScoreHistory = [
+  { month: 'Jan', score: 85 },
+  { month: 'Feb', score: 82 },
+  { month: 'Mar', score: 88 },
+  { month: 'Apr', score: 91 },
+  { month: 'May', score: 89 },
+  { month: 'Jun', score: 94 },
 ];
 
 export const RegulatoryReports: React.FC = () => {
@@ -108,6 +143,10 @@ export const RegulatoryReports: React.FC = () => {
     return { text: `${diff}d left`, color: 'text-muted-foreground' };
   };
 
+  const currentComplianceScore = complianceScoreHistory[complianceScoreHistory.length - 1].score;
+  const previousComplianceScore = complianceScoreHistory[complianceScoreHistory.length - 2].score;
+  const scoreTrend = currentComplianceScore - previousComplianceScore;
+
   return (
     <div className="space-y-4 sm:space-y-6 animate-fade-in">
       {/* Header */}
@@ -163,6 +202,7 @@ export const RegulatoryReports: React.FC = () => {
       <Tabs defaultValue="schedule" className="space-y-4">
         <TabsList className="inline-flex w-auto">
           <TabsTrigger value="schedule" className="text-xs sm:text-sm gap-1"><FileText className="w-3.5 h-3.5" />Schedule</TabsTrigger>
+          <TabsTrigger value="analytics" className="text-xs sm:text-sm gap-1"><BarChart3 className="w-3.5 h-3.5" />Analytics</TabsTrigger>
           <TabsTrigger value="calendar" className="text-xs sm:text-sm gap-1"><Calendar className="w-3.5 h-3.5" />Calendar</TabsTrigger>
           <TabsTrigger value="compliance" className="text-xs sm:text-sm gap-1"><Shield className="w-3.5 h-3.5" />Compliance</TabsTrigger>
         </TabsList>
@@ -312,14 +352,19 @@ export const RegulatoryReports: React.FC = () => {
                 <div className="p-4 rounded-lg border text-center">
                   <div className={cn(
                     'w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-2 border-4',
-                    stats.complianceRate >= 80 ? 'border-success text-success bg-success/10' :
-                    stats.complianceRate >= 60 ? 'border-warning text-warning bg-warning/10' :
+                    currentComplianceScore >= 80 ? 'border-success text-success bg-success/10' :
+                    currentComplianceScore >= 60 ? 'border-warning text-warning bg-warning/10' :
                     'border-destructive text-destructive bg-destructive/10'
                   )}>
-                    <span className="text-2xl font-bold">{stats.complianceRate}%</span>
+                    <span className="text-2xl font-bold">{currentComplianceScore}%</span>
                   </div>
-                  <p className="text-sm font-medium">Compliance Rate</p>
-                  <p className="text-xs text-muted-foreground">{stats.submitted} of {stats.total} reports submitted</p>
+                  <p className="text-sm font-medium">Compliance Score</p>
+                  <div className="flex items-center justify-center gap-1 mt-1">
+                    {scoreTrend > 0 ? <TrendingUp className="w-3 h-3 text-success" /> : <TrendingDown className="w-3 h-3 text-destructive" />}
+                    <span className={cn('text-xs font-medium', scoreTrend > 0 ? 'text-success' : 'text-destructive')}>
+                      {scoreTrend > 0 ? '+' : ''}{scoreTrend}% vs last month
+                    </span>
+                  </div>
                 </div>
 
                 <Separator />
@@ -357,6 +402,117 @@ export const RegulatoryReports: React.FC = () => {
                   <Button variant="outline" size="sm" className="w-full justify-start text-xs" onClick={() => toast({ title: 'Templates', description: 'Downloading regulatory templates.' })}>
                     <Download className="w-3.5 h-3.5 mr-2" />Download Templates
                   </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        {/* Analytics Tab */}
+        <TabsContent value="analytics" className="space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {/* Submission Trend */}
+            <Card className="lg:col-span-2 card-enhanced">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base flex items-center gap-2"><TrendingUp className="w-4 h-4 text-primary" />Submission Performance</CardTitle>
+                <CardDescription className="text-xs">Monthly report submissions with on-time rate</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="h-[300px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <ComposedChart data={submissionTrend}>
+                      <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                      <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                      <YAxis yAxisId="left" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                      <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} domain={[60, 100]} tickFormatter={(v) => `${v}%`} />
+                      <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
+                      <Bar yAxisId="left" dataKey="onTime" name="On Time" fill="hsl(142, 71%, 45%)" stackId="a" radius={[0, 0, 0, 0]} />
+                      <Bar yAxisId="left" dataKey="late" name="Late" fill="hsl(34, 100%, 55%)" stackId="a" />
+                      <Bar yAxisId="left" dataKey="missed" name="Missed" fill="hsl(0, 84%, 60%)" stackId="a" radius={[4, 4, 0, 0]} />
+                      <Line yAxisId="right" type="monotone" dataKey="rate" name="On-Time Rate" stroke="hsl(213, 68%, 29%)" strokeWidth={2.5} dot={{ r: 4, fill: 'hsl(213, 68%, 29%)' }} />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Reports by Type */}
+            <Card className="card-enhanced">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base flex items-center gap-2"><PieChart className="w-4 h-4 text-primary" />Reports by Type</CardTitle>
+                <CardDescription className="text-xs">Distribution of regulatory reports</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="h-[160px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <RPieChart>
+                      <Pie data={reportsByType} cx="50%" cy="50%" innerRadius={40} outerRadius={70} paddingAngle={2} dataKey="value">
+                        {reportsByType.map((e, i) => <Cell key={i} fill={e.color} />)}
+                      </Pie>
+                      <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
+                    </RPieChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="space-y-1.5 mt-2">
+                  {reportsByType.map(t => (
+                    <div key={t.name} className="flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: t.color }} /><span className="text-muted-foreground">{t.name}</span></div>
+                      <span className="font-medium">{t.value}%</span>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* Compliance Score Trend */}
+            <Card className="card-enhanced">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base flex items-center gap-2"><Shield className="w-4 h-4 text-primary" />Compliance Score Trend</CardTitle>
+                <CardDescription className="text-xs">Historical compliance performance</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="h-[240px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={complianceScoreHistory}>
+                      <defs>
+                        <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="hsl(142, 71%, 45%)" stopOpacity={0.3} />
+                          <stop offset="95%" stopColor="hsl(142, 71%, 45%)" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                      <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                      <YAxis domain={[70, 100]} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => `${v}%`} />
+                      <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
+                      <Area type="monotone" dataKey="score" name="Score" stroke="hsl(142, 71%, 45%)" fill="url(#scoreGrad)" strokeWidth={2.5} dot={{ r: 4, fill: 'hsl(142, 71%, 45%)' }} />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Reports by Regulator */}
+            <Card className="card-enhanced">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base flex items-center gap-2"><Target className="w-4 h-4 text-primary" />Performance by Regulator</CardTitle>
+                <CardDescription className="text-xs">Submission rates by regulatory body</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {reportsByRegulator.map(r => (
+                    <div key={r.regulator} className="flex items-center gap-4">
+                      <div className="w-32 text-sm font-medium truncate">{r.regulator}</div>
+                      <div className="flex-1">
+                        <div className="flex justify-between text-xs mb-1">
+                          <span>{r.submitted} / {r.reports} submitted</span>
+                          <span className={cn('font-medium', r.rate >= 80 ? 'text-success' : r.rate >= 60 ? 'text-warning' : 'text-destructive')}>{r.rate}%</span>
+                        </div>
+                        <Progress value={r.rate} className="h-2" />
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
