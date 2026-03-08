@@ -58,8 +58,7 @@ const commissionSlabs = [
 export const CommissionTracker: React.FC = () => {
   const [periodFilter, setPeriodFilter] = useState('this-month');
   const [typeFilter, setTypeFilter] = useState('all');
-
-  const formatCurrency = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+  const { formatCurrency } = useCurrency();
 
   const filtered = commissionData.filter(c => typeFilter === 'all' || c.type === typeFilter);
 
