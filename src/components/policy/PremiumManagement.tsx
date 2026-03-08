@@ -409,7 +409,7 @@ export const PremiumManagement: React.FC = () => {
                     <TableRow key={premium.id}>
                       <TableCell className="font-medium">{premium.policyNumber}</TableCell>
                       <TableCell>{premium.customerName}</TableCell>
-                      <TableCell>${premium.premiumAmount.toLocaleString()}</TableCell>
+                      <TableCell>{formatCurrency(premium.premiumAmount)}</TableCell>
                       <TableCell>
                         <div className="flex items-center space-x-2">
                           <Calendar className="w-4 h-4 text-muted-foreground" />
