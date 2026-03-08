@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { RefreshCw, Bell, Calendar, CheckCircle, AlertTriangle, Clock, DollarSign, Eye, Edit, Trash2, Plus, MoreHorizontal } from 'lucide-react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';

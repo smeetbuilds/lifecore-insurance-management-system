@@ -17,6 +17,7 @@ import { ViewModal, FormModal, DeleteModal, UnderwritingDetailView, FormField } 
 import { useEntityModals } from '@/hooks/useEntityModals';
 import { underwritingSchema, validateFormData } from '@/lib/validationSchemas';
 import { toast } from '@/hooks/use-toast';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 interface Application {
   id: string;

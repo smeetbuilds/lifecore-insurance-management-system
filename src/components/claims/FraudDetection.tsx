@@ -57,6 +57,7 @@ import {
 import { useEntityModals } from '@/hooks/useEntityModals';
 import { fraudCaseSchema, validateFormData } from '@/lib/validationSchemas';
 import { toast } from '@/hooks/use-toast';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 interface FraudCase {
   id: string;

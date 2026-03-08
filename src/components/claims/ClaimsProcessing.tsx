@@ -57,6 +57,7 @@ import {
 import { useEntityModals } from '@/hooks/useEntityModals';
 import { claimSchema, validateFormData } from '@/lib/validationSchemas';
 import { toast } from '@/hooks/use-toast';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 interface Claim {
   id: string;
