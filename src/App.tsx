@@ -115,6 +115,7 @@ const AppRoutes = () => (
       <Route path="crm/communications" element={<RoleGuard permission="communications:view"><CommunicationCenter /></RoleGuard>} />
       <Route path="crm/templates" element={<RoleGuard permission="communications:view"><CommunicationTemplates /></RoleGuard>} />
       <Route path="crm/tasks" element={<RoleGuard permission="communications:view"><TaskAutomation /></RoleGuard>} />
+      <Route path="crm/campaigns" element={<RoleGuard permission="communications:view"><BulkCampaigns /></RoleGuard>} />
       
       {/* Analytics Routes */}
       <Route path="analytics/executive" element={<RoleGuard permission="analytics:view"><ExecutiveDashboard /></RoleGuard>} />
