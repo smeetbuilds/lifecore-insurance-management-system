@@ -99,6 +99,8 @@ export const ClaimsProcessing: React.FC = () => {
     closeModal, handleAdd, handleEdit, handleDelete
   } = useEntityModals<Claim>('Claim', initialClaims);
 
+  const navigate = useNavigate();
+
   const getStatusIcon = (status: string) => {
     const icons: Record<string, React.ReactNode> = {
       submitted: <FileText className="w-4 h-4 text-primary" />,

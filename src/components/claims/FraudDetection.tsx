@@ -85,6 +85,8 @@ export const FraudDetection: React.FC = () => {
     closeModal, handleAdd, handleEdit, handleDelete
   } = useEntityModals<FraudCase>('Fraud Case', initialFraudCases);
 
+  const navigate = useNavigate();
+
   const getStatusBadge = (status: string) => {
     const variants: Record<string, string> = {
       flagged: 'bg-warning/10 text-warning border-warning/20',

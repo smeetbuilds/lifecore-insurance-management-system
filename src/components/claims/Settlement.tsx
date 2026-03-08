@@ -85,6 +85,8 @@ export const Settlement: React.FC = () => {
     closeModal, handleAdd, handleEdit, handleDelete
   } = useEntityModals<SettlementType>('Settlement', initialSettlements);
 
+  const navigate = useNavigate();
+
   const getStatusBadge = (status: string) => {
     const variants: Record<string, string> = {
       pending_approval: 'bg-warning/10 text-warning border-warning/20',

@@ -101,6 +101,8 @@ export const Investigation: React.FC = () => {
     closeModal, handleAdd, handleEdit, handleDelete
   } = useEntityModals<InvestigationType>('Investigation', initialInvestigations);
 
+  const navigate = useNavigate();
+
   const getStatusBadge = (status: string) => {
     const variants: Record<string, string> = {
       assigned: 'bg-muted text-muted-foreground border-border',
