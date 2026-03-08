@@ -22,7 +22,7 @@ export const DashboardLayout: React.FC = () => {
         <AppSidebar />
         <div className="flex-1 flex flex-col min-w-0">
           <DashboardHeader />
-          <main className="flex-1 container-responsive py-responsive space-y-responsive animate-fade-in">
+          <main className="flex-1 w-full mx-auto px-2 sm:px-3 md:px-6 lg:px-8 py-3 sm:py-4 md:py-6 lg:py-8 space-y-responsive animate-fade-in" style={{ maxWidth: '1400px' }}>
             <div className="max-w-none">
               <Outlet />
             </div>
