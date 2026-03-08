@@ -175,10 +175,16 @@
     margin-left: clamp(0.5rem, 2vw, 1rem);
   }
 
-  /* Mobile-first button styles */
+  /* Mobile-first button styles - sidebar nav items use smaller sizing */
   .btn-mobile {
-    @apply min-h-[44px] min-w-[44px] px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200;
+    @apply min-h-[40px] min-w-[40px] px-3 py-1.5 text-sm font-medium rounded-lg transition-all duration-200;
     touch-action: manipulation;
+  }
+  
+  @media (min-width: 640px) {
+    .btn-mobile {
+      @apply min-h-[44px] min-w-[44px] px-4 py-2;
+    }
   }
   
   .btn-mobile:active {
@@ -212,28 +218,28 @@
 
   /* Responsive text utilities */
   .text-responsive-xl {
-    @apply text-xl sm:text-2xl lg:text-3xl;
+    @apply text-lg sm:text-xl md:text-2xl lg:text-3xl;
   }
   
   .text-responsive-lg {
-    @apply text-lg sm:text-xl lg:text-2xl;
+    @apply text-base sm:text-lg lg:text-2xl;
   }
   
   .text-responsive-md {
-    @apply text-sm sm:text-base;
+    @apply text-xs sm:text-sm md:text-base;
   }
 
   /* Responsive headings */
   .text-h1 {
-    @apply text-xl sm:text-2xl lg:text-3xl font-bold;
+    @apply text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold;
   }
 
   .text-h2 {
-    @apply text-lg sm:text-xl lg:text-2xl font-semibold;
+    @apply text-base sm:text-lg lg:text-2xl font-semibold;
   }
 
   .text-h3 {
-    @apply text-base sm:text-lg lg:text-xl font-medium;
+    @apply text-sm sm:text-base lg:text-xl font-medium;
   }
 
   /* Enhanced scrollbar styling */
@@ -343,7 +349,7 @@
     @apply sm:hidden;
   }
 
-  /* Responsive tabs */
+  /* Responsive tabs - horizontally scrollable */
   .tabs-responsive {
     @apply overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0;
     scrollbar-width: none;
@@ -356,20 +362,47 @@
 
   /* Mobile-optimized stat cards */
   .stat-card {
-    @apply p-3 sm:p-4;
+    @apply p-2 sm:p-3 md:p-4;
   }
 
   .stat-card-value {
-    @apply text-lg sm:text-2xl font-bold;
+    @apply text-base sm:text-lg md:text-2xl font-bold;
   }
 
   .stat-card-icon {
-    @apply w-6 h-6 sm:w-8 sm:h-8;
+    @apply w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8;
   }
 
   /* Responsive chart container */
   .chart-container {
-    @apply w-full min-h-[200px] sm:min-h-[250px] lg:min-h-[300px];
+    @apply w-full min-h-[180px] sm:min-h-[220px] md:min-h-[280px] lg:min-h-[320px];
+  }
+
+  /* Safe area spacing for bottom FAB on notched phones */
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Responsive grid helper for stat cards - 2 cols on mobile, 4 on lg */
+  .stats-grid {
+    @apply grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4 lg:gap-4;
+  }
+
+  /* Responsive page header pattern */
+  .page-header {
+    @apply flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4;
+  }
+
+  .page-header-title {
+    @apply text-h1 text-foreground;
+  }
+
+  .page-header-description {
+    @apply text-responsive-md text-muted-foreground mt-0.5;
+  }
+
+  .page-header-actions {
+    @apply flex flex-wrap items-center gap-2;
   }
 }
 
