@@ -281,9 +281,6 @@ const SidebarTrigger = React.forwardRef<
       </Button>
     );
   });
-SidebarTrigger.displayName = "SidebarTrigger";
-  });
-SidebarTrigger.displayName = "SidebarTrigger";
 
 const SidebarRail = React.forwardRef<
   HTMLButtonElement,
