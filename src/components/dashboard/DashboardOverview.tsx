@@ -276,7 +276,7 @@ export const DashboardOverview: React.FC = () => {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-[180px] sm:h-[200px]">
+            <div className="h-[160px] sm:h-[180px] md:h-[200px]">
               <ResponsiveContainer width="100%" height="100%">
                 <RePieChart>
                   <Pie
