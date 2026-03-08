@@ -38,8 +38,11 @@ import { CustomerPortal } from "@/components/crm/CustomerPortal";
 import { CRMAnalytics } from "@/components/crm/CRMAnalytics";
 import { CommunicationCenter } from "@/components/crm/CommunicationCenter";
 import { TaskAutomation } from "@/components/crm/TaskAutomation";
+import { Customer360 } from "@/components/crm/Customer360";
+import { CommissionTracker } from "@/components/crm/CommissionTracker";
 import { BusinessIntelligence } from "@/components/analytics/BusinessIntelligence";
 import { RegulatoryReporting } from "@/components/analytics/RegulatoryReporting";
+import { PremiumCalculator } from "@/components/policy/PremiumCalculator";
 import { Settings } from "@/components/settings/Settings";
 import NotFound from "./pages/NotFound";
 
@@ -71,6 +74,7 @@ const AppRoutes = () => (
       <Route path="policy-admin/renewals" element={<PolicyRenewals />} />
       <Route path="policy-admin/new-policy" element={<NewPolicyIssuance />} />
       <Route path="policy-admin/endorsements" element={<PolicyEndorsements />} />
+      <Route path="policy-admin/calculator" element={<PremiumCalculator />} />
       
       {/* Claims Routes */}
       <Route path="claims/processing" element={<ClaimsProcessing />} />
@@ -85,7 +89,9 @@ const AppRoutes = () => (
       
       {/* CRM Routes */}
       <Route path="crm/customers" element={<CustomerManagement />} />
+      <Route path="crm/customer-360" element={<Customer360 />} />
       <Route path="crm/agents" element={<AgentPortal />} />
+      <Route path="crm/commissions" element={<CommissionTracker />} />
       <Route path="crm/portal" element={<CustomerPortal />} />
       <Route path="crm/analytics" element={<CRMAnalytics />} />
       <Route path="crm/communications" element={<CommunicationCenter />} />

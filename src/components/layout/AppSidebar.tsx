@@ -29,6 +29,7 @@ const navigationItems = [{
     { title: 'New Policy', url: '/policy-admin/new-policy' },
     { title: 'Endorsements', url: '/policy-admin/endorsements' },
     { title: 'Premium Management', url: '/policy-admin/premium' },
+    { title: 'Premium Calculator', url: '/policy-admin/calculator' },
     { title: 'Underwriting', url: '/policy-admin/underwriting' },
     { title: 'Renewals', url: '/policy-admin/renewals' },
     { title: 'Documents', url: '/policy-admin/documents' }
@@ -61,7 +62,9 @@ const navigationItems = [{
   group: 'Core Modules',
   subItems: [
     { title: 'Customer Management', url: '/crm/customers' },
+    { title: 'Customer 360°', url: '/crm/customer-360' },
     { title: 'Agent Portal', url: '/crm/agents' },
+    { title: 'Commission Tracker', url: '/crm/commissions' },
     { title: 'Customer Portal', url: '/crm/portal' },
     { title: 'CRM Analytics', url: '/crm/analytics' },
     { title: 'Communications', url: '/crm/communications' },
