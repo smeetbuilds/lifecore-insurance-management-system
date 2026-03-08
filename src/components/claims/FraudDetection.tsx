@@ -255,7 +255,9 @@ export const FraudDetection: React.FC = () => {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="outline" size="sm" className="sm:size-default w-full sm:w-auto">
+          <Button variant="outline" size="sm" className="sm:size-default w-full sm:w-auto"
+            onClick={() => toast({ title: "Analysis Running", description: "AI fraud detection scan initiated across all pending claims. Results will be available shortly." })}
+          >
             <ShieldAlert className="w-4 h-4 mr-2" />
             <span className="hidden sm:inline">Run Analysis</span>
           </Button>

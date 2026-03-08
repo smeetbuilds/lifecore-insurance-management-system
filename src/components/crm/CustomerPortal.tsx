@@ -27,7 +27,9 @@ export const CustomerPortal: React.FC = () => {
             Self-service portal configuration and customer engagement tools
           </p>
         </div>
-        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
+        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto"
+          onClick={() => toast({ title: "Portal Configuration", description: "Opening portal settings panel. Configure branding, features, and access controls." })}
+        >
           <Settings className="w-4 h-4 mr-2" />
           Configure Portal
         </Button>

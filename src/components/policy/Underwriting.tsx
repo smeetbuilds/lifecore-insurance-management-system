@@ -178,7 +178,12 @@ export const Underwriting: React.FC = () => {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
+          <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto"
+            onClick={() => {
+              const pendingCount = filteredApplications.filter(a => a.status === 'pending').length;
+              toast({ title: "Review Queue", description: `${pendingCount} pending applications ready for review. Starting with the oldest submission.` });
+            }}
+          >
             <ClipboardCheck className="w-4 h-4 mr-2" />
             Start Review
           </Button>

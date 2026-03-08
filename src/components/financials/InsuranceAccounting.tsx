@@ -115,7 +115,9 @@ export const InsuranceAccounting: React.FC = () => {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button size="sm" className="flex-1 sm:flex-none bg-primary hover:bg-primary-hover text-primary-foreground">
+          <Button size="sm" className="flex-1 sm:flex-none bg-primary hover:bg-primary-hover text-primary-foreground"
+            onClick={() => exportToPDF(mockAccounts as unknown as Record<string, unknown>[], accountingColumns, 'Insurance Accounting Report', 'accounting-report')}
+          >
             <FileText className="w-4 h-4 sm:mr-2" />
             <span className="hidden sm:inline">Generate Report</span>
           </Button>

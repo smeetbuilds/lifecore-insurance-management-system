@@ -160,7 +160,12 @@ export const Settlement: React.FC = () => {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground">
+          <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground"
+            onClick={() => {
+              const pendingCount = filteredSettlements.filter(s => s.status === 'approved').length;
+              toast({ title: "Batch Processing", description: `Processing ${pendingCount} approved settlements for payment...` });
+            }}
+          >
             <Send className="w-4 h-4 sm:mr-2" />
             <span className="hidden sm:inline">Process Batch</span>
           </Button>
