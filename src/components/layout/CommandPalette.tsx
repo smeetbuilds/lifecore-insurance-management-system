@@ -3,7 +3,7 @@ import { Search, X, Clock, ArrowUp, ArrowDown, CornerDownLeft, Trash2 } from 'lu
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useGlobalSearch, type SearchCategory } from '@/hooks/useGlobalSearch';
+import { useGlobalSearch, type SearchCategory, fuzzyMatchIndices } from '@/hooks/useGlobalSearch';
 import { icons } from 'lucide-react';
 import { cn } from '@/lib/utils';
 

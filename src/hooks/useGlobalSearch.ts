@@ -45,6 +45,51 @@ function fuzzyScore(query: string, target: string): number {
   return -1; // no match
 }
 
+// Returns indices of matched characters in target for highlighting
+export function fuzzyMatchIndices(query: string, target: string): number[] {
+  const q = query.toLowerCase();
+  const t = target.toLowerCase();
+
+  // Exact substring: highlight the contiguous range
+  const subIdx = t.indexOf(q);
+  if (subIdx !== -1) {
+    return Array.from({ length: q.length }, (_, i) => subIdx + i);
+  }
+
+  // Subsequence match
+  const indices: number[] = [];
+  let qi = 0;
+  for (let ti = 0; ti < t.length && qi < q.length; ti++) {
+    if (t[ti] === q[qi]) {
+      indices.push(ti);
+      qi++;
+    }
+  }
+  if (qi === q.length) return indices;
+
+  // Typo-tolerant: try removing each query char
+  if (q.length >= 3) {
+    for (let skip = 0; skip < q.length; skip++) {
+      const reduced = q.slice(0, skip) + q.slice(skip + 1);
+      const rSubIdx = t.indexOf(reduced);
+      if (rSubIdx !== -1) {
+        return Array.from({ length: reduced.length }, (_, i) => rSubIdx + i);
+      }
+      const rIndices: number[] = [];
+      let rqi = 0;
+      for (let ti = 0; ti < t.length && rqi < reduced.length; ti++) {
+        if (t[ti] === reduced[rqi]) {
+          rIndices.push(ti);
+          rqi++;
+        }
+      }
+      if (rqi === reduced.length) return rIndices;
+    }
+  }
+
+  return [];
+}
+
 export interface SearchResult {
   id: string;
   title: string;
