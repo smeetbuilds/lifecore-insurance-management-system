@@ -45,6 +45,7 @@ const emptyApplication: Omit<Application, 'id'> = {
 };
 
 export const Underwriting: React.FC = () => {
+  const { formatCurrency } = useCurrency();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [formData, setFormData] = useState<Omit<Application, 'id'>>(emptyApplication);
