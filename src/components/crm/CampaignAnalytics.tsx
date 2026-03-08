@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { BarChart, Bar, LineChart, Line, AreaChart, Area, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from 'recharts';
 import { TrendingUp, TrendingDown, Send, Mail, MessageSquare, Users, Target, Eye, MousePointer, ArrowUpRight, Download, RefreshCw, Calendar } from 'lucide-react';
 import { exportToCSV, exportToPDF } from '@/lib/exportUtils';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 // --- Mock Data ---
 const deliveryTrendData = [
