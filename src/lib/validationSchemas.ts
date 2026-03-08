@@ -120,6 +120,33 @@ export const fraudCaseSchema = z.object({
 
 export type FraudCaseFormData = z.infer<typeof fraudCaseSchema>;
 
+// Settlement Schema
+export const settlementSchema = z.object({
+  claimNumber: z.string().trim().min(1, "Claim number is required").max(50),
+  claimantName: z.string().trim().min(1, "Claimant name is required").max(100),
+  approvedAmount: z.number().min(0.01, "Approved amount must be greater than 0"),
+  settlementAmount: z.number().min(0.01, "Settlement amount must be greater than 0"),
+  status: z.string().min(1, "Status is required"),
+  paymentMethod: z.string().trim().min(1, "Payment method is required"),
+  approvedDate: z.string().min(1, "Approved date is required"),
+});
+
+export type SettlementFormData = z.infer<typeof settlementSchema>;
+
+// Underwriting Application Schema
+export const underwritingSchema = z.object({
+  applicationNumber: z.string().trim().min(1, "Application number is required").max(50),
+  applicantName: z.string().trim().min(1, "Applicant name is required").max(100),
+  productType: z.string().trim().min(1, "Product type is required"),
+  sumAssured: z.number().min(1, "Sum assured must be greater than 0"),
+  status: z.string().min(1, "Status is required"),
+  riskScore: z.number().min(0).max(100, "Risk score must be between 0-100"),
+  submittedDate: z.string().min(1, "Submitted date is required"),
+  underwriter: z.string().trim().min(1, "Underwriter is required").max(100),
+});
+
+export type UnderwritingFormData = z.infer<typeof underwritingSchema>;
+
 // Generic validation function
 export function validateFormData<T>(schema: z.ZodSchema<T>, data: unknown): { success: true; data: T } | { success: false; errors: Record<string, string> } {
   const result = schema.safeParse(data);
