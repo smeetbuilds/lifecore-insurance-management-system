@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { 
   BarChart3, 
   PieChart as PieChartIcon,
