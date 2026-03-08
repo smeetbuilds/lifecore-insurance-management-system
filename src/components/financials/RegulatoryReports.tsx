@@ -86,10 +86,18 @@ const complianceScoreHistory = [
   { month: 'Jun', score: 94 },
 ];
 
+// Chart drill-down types
+interface ChartDrilldown {
+  type: 'submission' | 'reportType' | 'regulator' | 'timeline';
+  label: string;
+  data: Record<string, unknown>;
+}
+
 export const RegulatoryReports: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedReport, setSelectedReport] = useState<Report | null>(null);
+  const [chartDrilldown, setChartDrilldown] = useState<ChartDrilldown | null>(null);
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, string> = {
