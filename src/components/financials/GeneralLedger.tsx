@@ -390,7 +390,7 @@ export const GeneralLedger: React.FC = () => {
                   Generate P&L Report
                 </Button>
                 <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm"
-                  onClick={() => exportToPDF(filteredTransactions as any[], ledgerColumns, 'Balance Sheet', 'balance-sheet')}>
+                  onClick={() => exportToPDF(mockTransactions as any[], ledgerColumns, 'Balance Sheet', 'balance-sheet')}>
                   <Calculator className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   Balance Sheet
                 </Button>
