@@ -459,7 +459,7 @@ export const ClaimsProcessing: React.FC = () => {
                           </div>
                         </Badge>
                       </TableCell>
-                      <TableCell>${claim.claimAmount.toLocaleString()}</TableCell>
+                      <TableCell>{formatCurrency(claim.claimAmount)}</TableCell>
                       <TableCell>
                         <Badge className={getPriorityBadge(claim.priority)}>
                           {claim.priority.toUpperCase()}
