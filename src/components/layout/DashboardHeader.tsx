@@ -85,7 +85,12 @@ export const DashboardHeader: React.FC = () => {
       {/* Mobile Menu + Search Section */}
       <div className="flex items-center gap-2 sm:gap-3 flex-1 max-w-[200px] sm:max-w-md lg:max-w-lg">
         {/* Sidebar Toggle */}
-        <SidebarTrigger className="h-8 w-8 sm:h-9 sm:w-9 flex-shrink-0" />
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <SidebarTrigger className="h-8 w-8 sm:h-9 sm:w-9 flex-shrink-0" />
+          </TooltipTrigger>
+          <TooltipContent side="bottom">Toggle Sidebar</TooltipContent>
+        </Tooltip>
         
         {/* Global Search */}
         <div className="relative w-full" ref={searchRef}>
