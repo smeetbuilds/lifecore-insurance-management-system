@@ -272,8 +272,8 @@ export const Settlement: React.FC = () => {
                     <TableRow key={settlement.id}>
                       <TableCell className="font-medium">{settlement.claimNumber}</TableCell>
                       <TableCell>{settlement.claimantName}</TableCell>
-                      <TableCell className="hidden xl:table-cell">${settlement.approvedAmount.toLocaleString()}</TableCell>
-                      <TableCell className="font-bold">${settlement.settlementAmount.toLocaleString()}</TableCell>
+                      <TableCell className="hidden xl:table-cell">{formatCurrency(settlement.approvedAmount)}</TableCell>
+                      <TableCell className="font-bold">{formatCurrency(settlement.settlementAmount)}</TableCell>
                       <TableCell>
                         <Badge className={getStatusBadge(settlement.status)}>
                           <div className="flex items-center space-x-1">
