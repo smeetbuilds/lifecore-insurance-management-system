@@ -880,6 +880,166 @@ export const InvestigationDetailView: React.FC<InvestigationViewProps> = ({ inve
   );
 };
 
+// Settlement Detail View
+interface SettlementViewProps {
+  settlement: {
+    claimNumber: string;
+    claimantName: string;
+    approvedAmount: number;
+    settlementAmount: number;
+    status: string;
+    paymentMethod: string;
+    approvedDate: string;
+    paymentDate: string | null;
+  } | null;
+}
+
+export const SettlementDetailView: React.FC<SettlementViewProps> = ({ settlement }) => {
+  if (!settlement) return null;
+  
+  return (
+    <div className="space-y-6 py-4">
+      <div className="flex items-center gap-4">
+        <div className="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center">
+          <DollarSign className="w-8 h-8 text-success" />
+        </div>
+        <div>
+          <h3 className="text-xl font-semibold">{settlement.claimNumber}</h3>
+          <Badge className="mt-1 capitalize">{settlement.status.replace('_', ' ')}</Badge>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="flex items-center gap-3">
+          <User className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Claimant</p>
+            <p className="font-medium">{settlement.claimantName}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Calendar className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Approved Date</p>
+            <p className="font-medium">{new Date(settlement.approvedDate).toLocaleDateString()}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <DollarSign className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Payment Method</p>
+            <p className="font-medium">{settlement.paymentMethod}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Calendar className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Payment Date</p>
+            <p className="font-medium">{settlement.paymentDate ? new Date(settlement.paymentDate).toLocaleDateString() : 'Pending'}</p>
+          </div>
+        </div>
+      </div>
+      
+      <div className="border-t pt-4">
+        <h4 className="font-medium mb-3">Financial Summary</h4>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-xl font-bold text-primary">${settlement.approvedAmount.toLocaleString()}</p>
+            <p className="text-xs text-muted-foreground">Approved Amount</p>
+          </div>
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-xl font-bold text-success">${settlement.settlementAmount.toLocaleString()}</p>
+            <p className="text-xs text-muted-foreground">Settlement Amount</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Underwriting Application Detail View
+interface UnderwritingViewProps {
+  application: {
+    applicationNumber: string;
+    applicantName: string;
+    productType: string;
+    sumAssured: number;
+    status: string;
+    riskScore: number;
+    submittedDate: string;
+    underwriter: string;
+  } | null;
+}
+
+export const UnderwritingDetailView: React.FC<UnderwritingViewProps> = ({ application }) => {
+  if (!application) return null;
+
+  const getRiskColor = (score: number) => {
+    if (score >= 80) return 'text-success';
+    if (score >= 60) return 'text-warning';
+    return 'text-destructive';
+  };
+  
+  return (
+    <div className="space-y-6 py-4">
+      <div className="flex items-center gap-4">
+        <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+          <Shield className="w-8 h-8 text-primary" />
+        </div>
+        <div>
+          <h3 className="text-xl font-semibold">{application.applicationNumber}</h3>
+          <Badge className="mt-1 capitalize">{application.status.replace('_', ' ')}</Badge>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="flex items-center gap-3">
+          <User className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Applicant</p>
+            <p className="font-medium">{application.applicantName}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <FileText className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Product Type</p>
+            <p className="font-medium">{application.productType}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Calendar className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Submitted Date</p>
+            <p className="font-medium">{new Date(application.submittedDate).toLocaleDateString()}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <User className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-muted-foreground">Underwriter</p>
+            <p className="font-medium">{application.underwriter}</p>
+          </div>
+        </div>
+      </div>
+      
+      <div className="border-t pt-4">
+        <h4 className="font-medium mb-3">Assessment Details</h4>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className="text-xl font-bold text-primary">${application.sumAssured.toLocaleString()}</p>
+            <p className="text-xs text-muted-foreground">Sum Assured</p>
+          </div>
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            <p className={`text-xl font-bold ${getRiskColor(application.riskScore)}`}>{application.riskScore}</p>
+            <p className="text-xs text-muted-foreground">Risk Score</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // Fraud Case Detail View
 interface FraudCaseViewProps {
   fraudCase: {
