@@ -346,8 +346,8 @@ export const PolicyLifecycle: React.FC = () => {
                               <div className="flex items-center space-x-1">{getStatusIcon(policy.status)}<span className="capitalize">{policy.status}</span></div>
                             </Badge>
                           </TableCell>
-                          <TableCell className="font-medium">${policy.premiumAmount.toLocaleString()}</TableCell>
-                          <TableCell className="hidden lg:table-cell">${policy.coverageAmount.toLocaleString()}</TableCell>
+                          <TableCell className="font-medium">{formatCurrency(policy.premiumAmount)}</TableCell>
+                          <TableCell className="hidden lg:table-cell">{formatCurrency(policy.coverageAmount)}</TableCell>
                           <TableCell className="hidden lg:table-cell">
                             <Tooltip>
                               <TooltipTrigger><span className={cn('text-sm font-medium', due.color)}>{due.text}</span></TooltipTrigger>
