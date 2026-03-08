@@ -691,7 +691,7 @@ export const DashboardOverview: React.FC = () => {
                     <Progress value={(r.policies / 4250) * 100} className="h-1.5" />
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <span className="text-sm font-bold">{r.premium}</span>
+                    <span className="text-sm font-bold">{formatCurrency(r.premiumVal, true)}</span>
                     <div className="text-[10px] text-success font-medium">+{r.growth}%</div>
                   </div>
                 </div>
