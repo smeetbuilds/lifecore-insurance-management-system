@@ -1,5 +1,9 @@
 import { toast } from 'sonner';
 
+// HTML escape helper to prevent XSS in document.write exports
+const esc = (s: string): string =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
 // CSV Export
 export function exportToCSV<T extends Record<string, unknown>>(
   data: T[],
