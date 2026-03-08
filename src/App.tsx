@@ -17,6 +17,8 @@ import { UserProvider } from "@/contexts/UserContext";
 import Index from "./pages/Index";
 import { PolicyLifecycle } from "@/components/policy/PolicyLifecycle";
 import { PolicyRenewals } from "@/components/policy/PolicyRenewals";
+import { NewPolicyIssuance } from "@/components/policy/NewPolicyIssuance";
+import { PolicyEndorsements } from "@/components/policy/PolicyEndorsements";
 import { ClaimsProcessing } from "@/components/claims/ClaimsProcessing";
 import { CustomerManagement } from "@/components/crm/CustomerManagement";
 import { GeneralLedger } from "@/components/financials/GeneralLedger";
@@ -32,6 +34,9 @@ import { InsuranceAccounting } from "@/components/financials/InsuranceAccounting
 import { RegulatoryReports } from "@/components/financials/RegulatoryReports";
 import { AgentPortal } from "@/components/crm/AgentPortal";
 import { CustomerPortal } from "@/components/crm/CustomerPortal";
+import { CRMAnalytics } from "@/components/crm/CRMAnalytics";
+import { CommunicationCenter } from "@/components/crm/CommunicationCenter";
+import { TaskAutomation } from "@/components/crm/TaskAutomation";
 import { BusinessIntelligence } from "@/components/analytics/BusinessIntelligence";
 import { RegulatoryReporting } from "@/components/analytics/RegulatoryReporting";
 import { Settings } from "@/components/settings/Settings";
