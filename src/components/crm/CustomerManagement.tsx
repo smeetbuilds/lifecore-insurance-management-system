@@ -169,8 +169,8 @@ export const CustomerManagement: React.FC = () => {
           { label: 'Active', value: stats.active, icon: UserCheck, color: 'text-success', bg: 'bg-success/10' },
           { label: 'Premium', value: stats.premium, icon: Star, color: 'text-secondary', bg: 'bg-secondary/10' },
           { label: 'Prospects', value: stats.prospects, icon: Activity, color: 'text-warning', bg: 'bg-warning/10' },
-          { label: 'Avg LTV', value: `$${(stats.avgLtv / 1000).toFixed(0)}K`, icon: ArrowUpRight, color: 'text-success', bg: 'bg-success/10' },
-          { label: 'Total Premium', value: `$${(stats.totalPremium / 1000).toFixed(0)}K`, icon: Layers, color: 'text-primary', bg: 'bg-primary/10' },
+          { label: 'Avg LTV', value: formatCurrency(stats.avgLtv, true), icon: ArrowUpRight, color: 'text-success', bg: 'bg-success/10' },
+          { label: 'Total Premium', value: formatCurrency(stats.totalPremium, true), icon: Layers, color: 'text-primary', bg: 'bg-primary/10' },
         ].map((s) => (
           <Card key={s.label} className="card-enhanced group hover:shadow-floating transition-all">
             <CardContent className="p-3">
