@@ -1152,14 +1152,56 @@ export const GeneralLedger: React.FC = () => {
                   </div>
                 </div>
 
+                {/* Cross-module Navigation */}
+                <div className="p-3 rounded-lg border bg-muted/10">
+                  <p className="text-[10px] font-semibold text-muted-foreground mb-2">NAVIGATE TO RELATED</p>
+                  <div className="flex gap-2 flex-wrap">
+                    {(chartDrilldown.type === 'premium' || chartDrilldown.type === 'product' || chartDrilldown.type === 'channel') && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setChartDrilldown(null); navigate('/policy-admin/premium'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />Premium Management
+                      </Button>
+                    )}
+                    {chartDrilldown.type === 'expense' && chartDrilldown.label === 'Claims' && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setChartDrilldown(null); navigate('/claims/settlement'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />Claims Settlement
+                      </Button>
+                    )}
+                    {chartDrilldown.type === 'expense' && chartDrilldown.label === 'Commissions' && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setChartDrilldown(null); navigate('/crm/commissions'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />Commission Tracker
+                      </Button>
+                    )}
+                    {chartDrilldown.type === 'cashflow' && (
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => { setChartDrilldown(null); navigate('/financials/insurance'); }}>
+                        <ExternalLink className="w-3 h-3 mr-1" />Insurance Accounting
+                      </Button>
+                    )}
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => { setChartDrilldown(null); navigate('/analytics/executive'); }}>
+                      <ExternalLink className="w-3 h-3 mr-1" />Executive Dashboard
+                    </Button>
+                  </div>
+                </div>
+
                 {/* Actions */}
                 <div className="flex gap-2 flex-wrap">
-                  <Button size="sm" onClick={() => { toast({ title: 'Report Generated', description: `Detailed report for ${chartDrilldown.label} created.` }); setChartDrilldown(null); }}>
-                    <FileText className="w-3.5 h-3.5 mr-1" />Generate Report
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => exportToCSV(getRelatedTransactions(chartDrilldown.type) as any[], ledgerColumns, `${chartDrilldown.label}-transactions`)}>
-                    <Download className="w-3.5 h-3.5 mr-1" />Export Transactions
-                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button size="sm"><Download className="w-3.5 h-3.5 mr-1" />Export Data</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      <DropdownMenuLabel>Export Format</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={() => exportToCSV(getRelatedTransactions(chartDrilldown.type) as any[], ledgerColumns, `${chartDrilldown.label}-drilldown`)}>
+                        <FileText className="w-3.5 h-3.5 mr-2" />CSV
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => exportToExcel(getRelatedTransactions(chartDrilldown.type) as any[], ledgerColumns, `${chartDrilldown.label}-drilldown`)}>
+                        <Sheet className="w-3.5 h-3.5 mr-2" />Excel
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => exportToPDF(getRelatedTransactions(chartDrilldown.type) as any[], ledgerColumns, `${chartDrilldown.label} — Drill-down Report`, `${chartDrilldown.label}-drilldown`)}>
+                        <FileText className="w-3.5 h-3.5 mr-2" />PDF
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                   <Button size="sm" variant="outline" onClick={() => { setChartDrilldown(null); setAccountFilter(chartDrilldown.type === 'premium' ? 'premium' : chartDrilldown.type === 'expense' ? 'expense' : 'all'); }}>
                     <Filter className="w-3.5 h-3.5 mr-1" />Filter Ledger
                   </Button>
