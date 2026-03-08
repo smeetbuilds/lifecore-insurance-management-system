@@ -51,7 +51,7 @@ export function exportToPDF<T extends Record<string, unknown>>(
     }).join('')}</tr>`
   ).join('');
 
-  const html = `<!DOCTYPE html><html><head><title>${title}</title><style>
+  const html = `<!DOCTYPE html><html><head><title>${esc(title)}</title><style>
     @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
     body { font-family: 'Segoe UI', Arial, sans-serif; padding: 32px; color: #1a1a2e; }
     .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; border-bottom:3px solid #1a1a2e; padding-bottom:16px; }
