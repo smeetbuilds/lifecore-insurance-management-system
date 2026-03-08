@@ -373,9 +373,10 @@ export const CommunicationCenter: React.FC = () => {
 
       {/* Main Content */}
       <Tabs defaultValue="timeline" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-2 h-auto">
+        <TabsList className="grid w-full grid-cols-3 h-auto">
           <TabsTrigger value="timeline" className="text-xs sm:text-sm py-2">Activity Timeline</TabsTrigger>
           <TabsTrigger value="templates" className="text-xs sm:text-sm py-2">Email Templates</TabsTrigger>
+          <TabsTrigger value="analytics" className="text-xs sm:text-sm py-2">Analytics</TabsTrigger>
         </TabsList>
 
         <TabsContent value="timeline">
