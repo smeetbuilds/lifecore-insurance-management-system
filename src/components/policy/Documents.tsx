@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   FileText, 
   Search, 
@@ -15,7 +16,8 @@ import {
   CheckCircle,
   Plus,
   Edit,
-  Trash2
+  Trash2,
+  ExternalLink
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -145,6 +147,8 @@ export const Documents: React.FC = () => {
     handleEdit,
     handleDelete
   } = useEntityModals<Document>('Document', initialDocuments);
+
+  const navigate = useNavigate();
 
   const getTypeIcon = (type: string) => {
     switch (type) {
@@ -548,6 +552,25 @@ export const Documents: React.FC = () => {
         description="Complete document information"
       >
         <DocumentDetailView document={selectedItem} />
+        {selectedItem && (
+          <div className="mt-4 p-3 rounded-lg border bg-muted/10">
+            <p className="text-[10px] font-semibold text-muted-foreground mb-2">NAVIGATE TO RELATED</p>
+            <div className="flex gap-2 flex-wrap">
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/policy-admin/lifecycle'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Policy Lifecycle
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/policy-admin/underwriting'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Underwriting
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/claims/processing'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Claims
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/crm/customers'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Customer Profile
+              </Button>
+            </div>
+          </div>
+        )}
       </ViewModal>
 
       {/* Add/Edit Modal */}

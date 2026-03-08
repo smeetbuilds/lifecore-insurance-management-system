@@ -5,7 +5,7 @@ import {
   RotateCcw, Ban, DollarSign, Calendar, Bell, Calculator, Award,
   Shield, Download, ArrowUpRight, TrendingUp, ArrowRight, Trash2,
   Layers, Activity, AlertTriangle, Mail, Phone, Zap, ChevronRight,
-  Settings, ArrowDown, ArrowUp
+  Settings, ArrowDown, ArrowUp, ExternalLink
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { exportToCSV, exportToPDF, policyColumns } from '@/lib/exportUtils';
@@ -809,6 +809,28 @@ export const PolicyLifecycle: React.FC = () => {
                   </div>
                 </div>
 
+                {/* Cross-module Navigation */}
+                <div className="p-3 rounded-lg border bg-muted/10">
+                  <p className="text-[10px] font-semibold text-muted-foreground mb-2">NAVIGATE TO RELATED</p>
+                  <div className="flex gap-2 flex-wrap">
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedPolicy(null); navigate('/claims/processing'); }}>
+                      <ExternalLink className="w-3 h-3 mr-1" />Claims
+                    </Button>
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedPolicy(null); navigate('/policy-admin/premium'); }}>
+                      <ExternalLink className="w-3 h-3 mr-1" />Premium Management
+                    </Button>
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedPolicy(null); navigate('/policy-admin/documents'); }}>
+                      <ExternalLink className="w-3 h-3 mr-1" />Documents
+                    </Button>
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedPolicy(null); navigate('/financials/ledger'); }}>
+                      <ExternalLink className="w-3 h-3 mr-1" />General Ledger
+                    </Button>
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedPolicy(null); navigate('/crm/customer-360'); }}>
+                      <ExternalLink className="w-3 h-3 mr-1" />Customer 360°
+                    </Button>
+                  </div>
+                </div>
+
                 {/* Quick Actions */}
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" onClick={() => { toast({ title: 'Renewal Initiated', description: `Renewal for ${selectedPolicy.policyNumber} started.` }); setSelectedPolicy(null); }}>
@@ -822,9 +844,6 @@ export const PolicyLifecycle: React.FC = () => {
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => toast({ title: 'Email Sent', description: `Email sent to ${selectedPolicy.customerEmail}` })}>
                     <Mail className="w-3.5 h-3.5 mr-1" /> Email Customer
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => navigate('/crm/customer-360')}>
-                    <Eye className="w-3.5 h-3.5 mr-1" /> Customer 360°
                   </Button>
                 </div>
               </div>

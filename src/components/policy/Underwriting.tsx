@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   ClipboardCheck, Search, MoreHorizontal, Eye, Edit, CheckCircle, Clock,
-  AlertTriangle, XCircle, FileText, User, Activity, TrendingUp, Download, Plus, Trash2
+  AlertTriangle, XCircle, FileText, User, Activity, TrendingUp, Download, Plus, Trash2, ExternalLink
 } from 'lucide-react';
 import { exportToCSV, exportToPDF, underwritingColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -56,6 +57,8 @@ export const Underwriting: React.FC = () => {
     openViewModal, openAddModal, openEditModal, openDeleteModal,
     closeModal, handleAdd, handleEdit, handleDelete
   } = useEntityModals<Application>('Application', initialApplications);
+
+  const navigate = useNavigate();
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, string> = {
@@ -384,6 +387,28 @@ export const Underwriting: React.FC = () => {
       {/* View Modal */}
       <ViewModal open={modalType === 'view'} onOpenChange={closeModal} title="Application Details" description="Complete underwriting application information">
         <UnderwritingDetailView application={selectedItem} />
+        {selectedItem && (
+          <div className="mt-4 p-3 rounded-lg border bg-muted/10">
+            <p className="text-[10px] font-semibold text-muted-foreground mb-2">NAVIGATE TO RELATED</p>
+            <div className="flex gap-2 flex-wrap">
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/policy-admin/lifecycle'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Policy Lifecycle
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/policy-admin/premium'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Premium Management
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/policy-admin/documents'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Documents
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/claims/processing'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Claims
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/crm/customers'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Customer Profile
+              </Button>
+            </div>
+          </div>
+        )}
       </ViewModal>
 
       {/* Add/Edit Modal */}

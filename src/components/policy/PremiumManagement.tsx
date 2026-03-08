@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   DollarSign, 
   Search, 
@@ -14,7 +15,8 @@ import {
   Send,
   Edit,
   Trash2,
-  Plus
+  Plus,
+  ExternalLink
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useCurrency } from '@/contexts/CurrencyContext';
@@ -141,6 +143,8 @@ export const PremiumManagement: React.FC = () => {
     handleEdit,
     handleDelete
   } = useEntityModals<Premium>('Premium', initialPremiums);
+
+  const navigate = useNavigate();
 
   const getStatusBadge = (status: string) => {
     const variants = {
@@ -537,6 +541,28 @@ export const PremiumManagement: React.FC = () => {
         description="Complete premium payment information"
       >
         <PremiumDetailView premium={selectedItem} />
+        {selectedItem && (
+          <div className="mt-4 p-3 rounded-lg border bg-muted/10">
+            <p className="text-[10px] font-semibold text-muted-foreground mb-2">NAVIGATE TO RELATED</p>
+            <div className="flex gap-2 flex-wrap">
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/policy-admin/lifecycle'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Policy Lifecycle
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/policy-admin/renewal-tracker'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Renewal Tracker
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/financials/ledger'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />General Ledger
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/crm/customers'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Customer Profile
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/financials/insurance'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Insurance Accounting
+              </Button>
+            </div>
+          </div>
+        )}
       </ViewModal>
 
       {/* Add/Edit Modal */}
