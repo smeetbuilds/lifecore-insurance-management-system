@@ -61,6 +61,8 @@ const App = () => (
             <Route path="policy-admin/underwriting" element={<Underwriting />} />
             <Route path="policy-admin/documents" element={<Documents />} />
             <Route path="policy-admin/renewals" element={<PolicyRenewals />} />
+            <Route path="policy-admin/new-policy" element={<NewPolicyIssuance />} />
+            <Route path="policy-admin/endorsements" element={<PolicyEndorsements />} />
             
             {/* Claims Routes */}
             <Route path="claims/processing" element={<ClaimsProcessing />} />
