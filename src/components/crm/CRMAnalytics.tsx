@@ -4,6 +4,7 @@
  * https://aahavlabs.in | https://insurevisor-crm.aahavlabs.in
  */
 import React, { useState } from 'react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import {
   TrendingUp,
   TrendingDown,
