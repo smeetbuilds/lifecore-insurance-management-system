@@ -4,7 +4,7 @@ import {
   Calculator, TrendingUp, TrendingDown, DollarSign, FileText, Calendar,
   Download, Eye, Search, ArrowUpRight, ArrowDownRight, MoreHorizontal,
   Wallet, PieChart, BarChart3, RefreshCw, AlertCircle, CheckCircle, Filter,
-  Clock, CheckCheck, XCircle, Layers, Target, Users, CreditCard
+  Clock, CheckCheck, XCircle, Layers, Target, Users, CreditCard, ChevronRight
 } from 'lucide-react';
 import { exportToCSV, exportToPDF, ledgerColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
