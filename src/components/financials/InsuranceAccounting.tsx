@@ -4,7 +4,7 @@ import {
   Calculator, TrendingUp, TrendingDown, DollarSign, FileText, PieChart,
   BarChart3, Download, Calendar, Shield, AlertTriangle, CheckCircle,
   Eye, ArrowUpRight, Activity, Target, Layers, CreditCard, Users, Clock,
-  Wallet, RefreshCw, Zap
+  Wallet, RefreshCw, Zap, ChevronRight, Filter
 } from 'lucide-react';
 import { exportToCSV, exportToPDF, accountingColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -108,15 +108,54 @@ const reserveAdequacyRadar = [
   { metric: 'Commission', current: 98, required: 100, fullMark: 120 },
 ];
 
+// Chart drill-down types
+interface ChartDrilldown {
+  type: 'collection' | 'aging' | 'agent' | 'reserve';
+  label: string;
+  data: Record<string, unknown>;
+}
+
+// Mock agent transactions
+const agentTransactions = [
+  { id: '1', policyNumber: 'TL-2024-0145', customer: 'John Smith', premium: 2450, date: '2024-07-14', status: 'paid' },
+  { id: '2', policyNumber: 'WL-2024-0089', customer: 'Jane Doe', premium: 4200, date: '2024-07-13', status: 'paid' },
+  { id: '3', policyNumber: 'HI-2024-0234', customer: 'Bob Wilson', premium: 1890, date: '2024-07-12', status: 'pending' },
+  { id: '4', policyNumber: 'TL-2024-0167', customer: 'Alice Brown', premium: 3100, date: '2024-07-11', status: 'paid' },
+  { id: '5', policyNumber: 'AL-2024-0056', customer: 'Charlie Davis', premium: 890, date: '2024-07-10', status: 'overdue' },
+];
+
 export const InsuranceAccounting: React.FC = () => {
   const [periodFilter, setPeriodFilter] = useState('current-quarter');
   const [selectedAccount, setSelectedAccount] = useState<AccountEntry | null>(null);
+  const [chartDrilldown, setChartDrilldown] = useState<ChartDrilldown | null>(null);
   const { formatCurrency } = useCurrency();
 
   const totalReserves = mockAccounts.reduce((s, a) => s + a.currentBalance, 0);
   const totalPremiumCollected = premiumCollectionTrend.reduce((s, p) => s + p.total, 0);
   const avgCollectionRate = premiumCollectionTrend.reduce((s, p) => s + p.rate, 0) / premiumCollectionTrend.length;
   const totalOutstanding = agingAnalysis.reduce((s, a) => s + a.amount, 0) - agingAnalysis[0].amount;
+
+  // Chart click handlers
+  const handleCollectionClick = (data: any) => {
+    if (data?.activePayload?.[0]) {
+      const payload = data.activePayload[0].payload;
+      setChartDrilldown({ type: 'collection', label: payload.month, data: payload });
+    }
+  };
+
+  const handleAgingClick = (data: any) => {
+    if (data) {
+      setChartDrilldown({ type: 'aging', label: data.bucket, data: data });
+    }
+  };
+
+  const handleAgentClick = (agent: typeof collectionByAgent[0]) => {
+    setChartDrilldown({ type: 'agent', label: agent.agent, data: agent });
+  };
+
+  const handleReserveClick = (account: AccountEntry) => {
+    setSelectedAccount(account);
+  };
 
   return (
     <div className="space-y-4 sm:space-y-6 animate-fade-in">
@@ -187,9 +226,10 @@ export const InsuranceAccounting: React.FC = () => {
                 <CardDescription className="text-xs">Monthly collection by source with collection rate</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="h-[300px]">
+                <p className="text-[10px] text-muted-foreground mb-2 flex items-center gap-1"><Eye className="w-3 h-3" />Click on chart bars to drill down</p>
+                <div className="h-[280px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <ComposedChart data={premiumCollectionTrend}>
+                    <ComposedChart data={premiumCollectionTrend} onClick={handleCollectionClick} style={{ cursor: 'pointer' }}>
                       <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                       <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
                       <YAxis yAxisId="left" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => `${(v / 1000000).toFixed(1)}M`} />
@@ -215,7 +255,7 @@ export const InsuranceAccounting: React.FC = () => {
                 <div className="h-[140px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <RPieChart>
-                      <Pie data={agingAnalysis} cx="50%" cy="50%" innerRadius={35} outerRadius={60} paddingAngle={2} dataKey="pct">
+                      <Pie data={agingAnalysis} cx="50%" cy="50%" innerRadius={35} outerRadius={60} paddingAngle={2} dataKey="pct" onClick={handleAgingClick} style={{ cursor: 'pointer' }}>
                         {agingAnalysis.map((e, i) => <Cell key={i} fill={e.color} />)}
                       </Pie>
                       <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
@@ -224,14 +264,17 @@ export const InsuranceAccounting: React.FC = () => {
                 </div>
                 <div className="space-y-2 mt-2">
                   {agingAnalysis.map(a => (
-                    <div key={a.bucket} className="flex items-center justify-between">
+                    <div key={a.bucket} className="flex items-center justify-between cursor-pointer hover:bg-muted/50 p-1 rounded transition-colors" onClick={() => handleAgingClick(a)}>
                       <div className="flex items-center gap-2">
                         <div className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: a.color }} />
                         <span className="text-xs">{a.bucket}</span>
                       </div>
-                      <div className="text-right">
-                        <span className="text-xs font-medium">{formatCurrency(a.amount, true)}</span>
-                        <span className="text-[10px] text-muted-foreground ml-1">({a.pct}%)</span>
+                      <div className="flex items-center gap-2">
+                        <div className="text-right">
+                          <span className="text-xs font-medium">{formatCurrency(a.amount, true)}</span>
+                          <span className="text-[10px] text-muted-foreground ml-1">({a.pct}%)</span>
+                        </div>
+                        <ChevronRight className="w-3 h-3 text-muted-foreground" />
                       </div>
                     </div>
                   ))}
@@ -279,8 +322,15 @@ export const InsuranceAccounting: React.FC = () => {
                   </TableHeader>
                   <TableBody>
                     {collectionByAgent.map(agent => (
-                      <TableRow key={agent.agent}>
-                        <TableCell className="font-medium">{agent.agent}</TableCell>
+                      <TableRow key={agent.agent} className="cursor-pointer hover:bg-muted/30" onClick={() => handleAgentClick(agent)}>
+                        <TableCell className="font-medium">
+                          <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
+                              {agent.agent.split(' ').map(n => n[0]).join('')}
+                            </div>
+                            {agent.agent}
+                          </div>
+                        </TableCell>
                         <TableCell className="text-right">{formatCurrency(agent.collected, true)}</TableCell>
                         <TableCell className="text-right text-muted-foreground">{formatCurrency(agent.target, true)}</TableCell>
                         <TableCell>
@@ -720,6 +770,158 @@ export const InsuranceAccounting: React.FC = () => {
                     <Calculator className="w-3.5 h-3.5 mr-1" />Recalculate
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => toast({ title: 'Exported', description: 'Account details exported.' })}>
+                    <Download className="w-3.5 h-3.5 mr-1" />Export
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Chart Drill-down Dialog */}
+      <Dialog open={!!chartDrilldown} onOpenChange={open => { if (!open) setChartDrilldown(null); }}>
+        <DialogContent className="max-w-2xl">
+          {chartDrilldown && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2 flex-wrap">
+                  <Eye className="w-5 h-5 text-primary" />
+                  {chartDrilldown.type === 'collection' && `Collection Details — ${chartDrilldown.label}`}
+                  {chartDrilldown.type === 'aging' && `${chartDrilldown.label} Premiums`}
+                  {chartDrilldown.type === 'agent' && `Agent: ${chartDrilldown.label}`}
+                </DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 mt-3">
+                {/* Key Metrics */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {chartDrilldown.type === 'collection' && (
+                    <>
+                      <div className="p-3 rounded-lg bg-primary/10">
+                        <p className="text-[10px] text-muted-foreground">New Business</p>
+                        <p className="text-lg font-bold">{formatCurrency((chartDrilldown.data as any).newBusiness, true)}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-success/10">
+                        <p className="text-[10px] text-muted-foreground">Renewals</p>
+                        <p className="text-lg font-bold text-success">{formatCurrency((chartDrilldown.data as any).renewal, true)}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-warning/10">
+                        <p className="text-[10px] text-muted-foreground">Endorsements</p>
+                        <p className="text-lg font-bold text-warning">{formatCurrency((chartDrilldown.data as any).endorsement, true)}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-muted/30">
+                        <p className="text-[10px] text-muted-foreground">Collection Rate</p>
+                        <p className="text-lg font-bold text-primary">{(chartDrilldown.data as any).rate}%</p>
+                      </div>
+                    </>
+                  )}
+                  {chartDrilldown.type === 'aging' && (
+                    <>
+                      <div className="p-3 rounded-lg" style={{ backgroundColor: `${(chartDrilldown.data as any).color}20` }}>
+                        <p className="text-[10px] text-muted-foreground">Amount</p>
+                        <p className="text-xl font-bold">{formatCurrency((chartDrilldown.data as any).amount, true)}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-muted/30">
+                        <p className="text-[10px] text-muted-foreground">Share</p>
+                        <p className="text-xl font-bold">{(chartDrilldown.data as any).pct}%</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-muted/30">
+                        <p className="text-[10px] text-muted-foreground">Est. Policies</p>
+                        <p className="text-xl font-bold">{Math.round((chartDrilldown.data as any).amount / 25000)}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-muted/30">
+                        <p className="text-[10px] text-muted-foreground">Risk Level</p>
+                        <p className={cn('text-xl font-bold', (chartDrilldown.data as any).bucket === 'Current' ? 'text-success' : (chartDrilldown.data as any).bucket.includes('90') ? 'text-destructive' : 'text-warning')}>
+                          {(chartDrilldown.data as any).bucket === 'Current' ? 'Low' : (chartDrilldown.data as any).bucket.includes('90') ? 'High' : 'Medium'}
+                        </p>
+                      </div>
+                    </>
+                  )}
+                  {chartDrilldown.type === 'agent' && (
+                    <>
+                      <div className="p-3 rounded-lg bg-success/10">
+                        <p className="text-[10px] text-muted-foreground">Collected</p>
+                        <p className="text-lg font-bold text-success">{formatCurrency((chartDrilldown.data as any).collected, true)}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-muted/30">
+                        <p className="text-[10px] text-muted-foreground">Target</p>
+                        <p className="text-lg font-bold">{formatCurrency((chartDrilldown.data as any).target, true)}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-primary/10">
+                        <p className="text-[10px] text-muted-foreground">Achievement</p>
+                        <p className="text-lg font-bold text-primary">{(chartDrilldown.data as any).pct}%</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-muted/30">
+                        <p className="text-[10px] text-muted-foreground">Policies</p>
+                        <p className="text-lg font-bold">{(chartDrilldown.data as any).policies}</p>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* Related Transactions for Agent */}
+                {chartDrilldown.type === 'agent' && (
+                  <div className="border rounded-lg">
+                    <div className="p-3 border-b bg-muted/30">
+                      <h4 className="text-sm font-semibold flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-primary" />
+                        Recent Collections
+                      </h4>
+                    </div>
+                    <div className="max-h-[200px] overflow-y-auto">
+                      {agentTransactions.map(txn => (
+                        <div key={txn.id} className="flex items-center justify-between p-3 border-b last:border-0 hover:bg-muted/20 transition-colors">
+                          <div className="flex items-center gap-3">
+                            <div className={cn('p-1.5 rounded-lg', txn.status === 'paid' ? 'bg-success/10' : txn.status === 'pending' ? 'bg-warning/10' : 'bg-destructive/10')}>
+                              {txn.status === 'paid' ? <CheckCircle className="w-4 h-4 text-success" /> : txn.status === 'pending' ? <Clock className="w-4 h-4 text-warning" /> : <AlertTriangle className="w-4 h-4 text-destructive" />}
+                            </div>
+                            <div>
+                              <p className="text-sm font-medium">{txn.policyNumber}</p>
+                              <p className="text-xs text-muted-foreground">{txn.customer}</p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-sm font-medium">{formatCurrency(txn.premium)}</p>
+                            <p className="text-xs text-muted-foreground">{new Date(txn.date).toLocaleDateString()}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Recommended Actions for Aging */}
+                {chartDrilldown.type === 'aging' && (chartDrilldown.data as any).bucket !== 'Current' && (
+                  <div className="p-3 rounded-lg border border-warning/30 bg-warning/5">
+                    <h4 className="text-sm font-semibold text-warning flex items-center gap-2 mb-2">
+                      <AlertTriangle className="w-4 h-4" />
+                      Recommended Actions
+                    </h4>
+                    <ul className="text-xs text-muted-foreground space-y-1">
+                      <li>• Send automated payment reminders to affected policyholders</li>
+                      <li>• Review policies for potential grace period extensions</li>
+                      <li>• Escalate high-value policies to relationship managers</li>
+                      {(chartDrilldown.data as any).bucket.includes('90') && <li className="text-destructive">• Initiate lapse prevention workflow</li>}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Actions */}
+                <div className="flex gap-2 flex-wrap">
+                  <Button size="sm" onClick={() => { toast({ title: 'Report Generated', description: `Detailed report for ${chartDrilldown.label} created.` }); setChartDrilldown(null); }}>
+                    <FileText className="w-3.5 h-3.5 mr-1" />Generate Report
+                  </Button>
+                  {chartDrilldown.type === 'aging' && (chartDrilldown.data as any).bucket !== 'Current' && (
+                    <Button size="sm" variant="outline" onClick={() => toast({ title: 'Reminders Sent', description: 'Payment reminders have been sent.' })}>
+                      <RefreshCw className="w-3.5 h-3.5 mr-1" />Send Reminders
+                    </Button>
+                  )}
+                  {chartDrilldown.type === 'agent' && (
+                    <Button size="sm" variant="outline" onClick={() => toast({ title: 'Performance Review', description: `Scheduling review for ${chartDrilldown.label}` })}>
+                      <Users className="w-3.5 h-3.5 mr-1" />Schedule Review
+                    </Button>
+                  )}
+                  <Button size="sm" variant="outline" onClick={() => toast({ title: 'Exported', description: 'Data exported successfully.' })}>
                     <Download className="w-3.5 h-3.5 mr-1" />Export
                   </Button>
                 </div>

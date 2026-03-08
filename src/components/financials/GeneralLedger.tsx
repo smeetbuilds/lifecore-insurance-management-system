@@ -4,7 +4,7 @@ import {
   Calculator, TrendingUp, TrendingDown, DollarSign, FileText, Calendar,
   Download, Eye, Search, ArrowUpRight, ArrowDownRight, MoreHorizontal,
   Wallet, PieChart, BarChart3, RefreshCw, AlertCircle, CheckCircle, Filter,
-  Clock, CheckCheck, XCircle, Layers, Target, Users, CreditCard
+  Clock, CheckCheck, XCircle, Layers, Target, Users, CreditCard, ChevronRight
 } from 'lucide-react';
 import { exportToCSV, exportToPDF, ledgerColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -130,12 +130,31 @@ const reconciliationTrend = [
   { week: 'W4', matched: 94, pending: 4, discrepancy: 2 },
 ];
 
+// Chart drill-down types
+interface ChartDrilldown {
+  type: 'cashflow' | 'premium' | 'expense' | 'product' | 'channel';
+  label: string;
+  data: Record<string, unknown>;
+}
+
+// Related transactions for drill-down
+const getRelatedTransactions = (type: string, month?: string): Transaction[] => {
+  return mockTransactions.filter(t => {
+    if (type === 'premium') return t.type === 'premium';
+    if (type === 'claim') return t.type === 'claim';
+    if (type === 'commission') return t.type === 'commission';
+    if (type === 'expense') return t.type === 'expense' || t.type === 'commission';
+    return true;
+  });
+};
+
 export const GeneralLedger: React.FC = () => {
   const [periodFilter, setPeriodFilter] = useState('current-month');
   const [accountFilter, setAccountFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTxn, setSelectedTxn] = useState<Transaction | null>(null);
   const [selectedRecon, setSelectedRecon] = useState<ReconciliationItem | null>(null);
+  const [chartDrilldown, setChartDrilldown] = useState<ChartDrilldown | null>(null);
   const { formatCurrency } = useCurrency();
 
   const getTransactionIcon = (type: string) => {
@@ -189,6 +208,37 @@ export const GeneralLedger: React.FC = () => {
     pending: reconciliationItems.filter(r => r.status === 'pending').length,
     discrepancy: reconciliationItems.filter(r => r.status === 'discrepancy').length,
     totalDiff: reconciliationItems.reduce((s, r) => s + Math.abs(r.difference), 0),
+  };
+
+  // Chart click handlers
+  const handleCashflowClick = (data: any) => {
+    if (data?.activePayload?.[0]) {
+      const payload = data.activePayload[0].payload;
+      setChartDrilldown({ type: 'cashflow', label: payload.month, data: payload });
+    }
+  };
+
+  const handlePremiumChartClick = (data: any) => {
+    if (data?.activePayload?.[0]) {
+      const payload = data.activePayload[0].payload;
+      setChartDrilldown({ type: 'premium', label: payload.month, data: payload });
+    }
+  };
+
+  const handleExpenseClick = (data: any) => {
+    if (data) {
+      setChartDrilldown({ type: 'expense', label: data.name, data: data });
+    }
+  };
+
+  const handleProductClick = (product: typeof premiumByProduct[0]) => {
+    setChartDrilldown({ type: 'product', label: product.product, data: product });
+  };
+
+  const handleChannelClick = (data: any) => {
+    if (data) {
+      setChartDrilldown({ type: 'channel', label: data.name, data: data });
+    }
   };
 
   return (
@@ -496,9 +546,10 @@ export const GeneralLedger: React.FC = () => {
                 <CardDescription className="text-xs">Monthly collection vs due amounts</CardDescription>
               </CardHeader>
               <CardContent>
+                <p className="text-[10px] text-muted-foreground mb-2 flex items-center gap-1"><Eye className="w-3 h-3" />Click on chart bars to drill down</p>
                 <div className="h-[280px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <ComposedChart data={premiumCollectionData}>
+                    <ComposedChart data={premiumCollectionData} onClick={handlePremiumChartClick} style={{ cursor: 'pointer' }}>
                       <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                       <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
                       <YAxis yAxisId="left" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => `${(v / 1000000).toFixed(1)}M`} />
@@ -523,7 +574,7 @@ export const GeneralLedger: React.FC = () => {
                 <div className="h-[160px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <RPieChart>
-                      <Pie data={premiumByChannel} cx="50%" cy="50%" innerRadius={40} outerRadius={70} paddingAngle={3} dataKey="value">
+                      <Pie data={premiumByChannel} cx="50%" cy="50%" innerRadius={40} outerRadius={70} paddingAngle={3} dataKey="value" onClick={handleChannelClick} style={{ cursor: 'pointer' }}>
                         {premiumByChannel.map((e, i) => <Cell key={i} fill={e.color} />)}
                       </Pie>
                       <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
@@ -532,7 +583,7 @@ export const GeneralLedger: React.FC = () => {
                 </div>
                 <div className="space-y-1.5 mt-2">
                   {premiumByChannel.map(c => (
-                    <div key={c.name} className="flex items-center justify-between text-xs">
+                    <div key={c.name} className="flex items-center justify-between text-xs cursor-pointer hover:bg-muted/50 p-1 rounded transition-colors" onClick={() => handleChannelClick(c)}>
                       <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: c.color }} /><span className="text-muted-foreground">{c.name}</span></div>
                       <span className="font-medium">{c.value}%</span>
                     </div>
@@ -550,7 +601,7 @@ export const GeneralLedger: React.FC = () => {
             <CardContent>
               <div className="space-y-3">
                 {premiumByProduct.map(p => (
-                  <div key={p.product} className="flex items-center gap-4">
+                  <div key={p.product} className="flex items-center gap-4 p-2 rounded-lg hover:bg-muted/30 cursor-pointer transition-colors" onClick={() => handleProductClick(p)}>
                     <div className="w-24 text-sm font-medium">{p.product}</div>
                     <div className="flex-1">
                       <div className="flex justify-between text-xs mb-1">
@@ -562,6 +613,7 @@ export const GeneralLedger: React.FC = () => {
                     <Badge className={cn('text-[10px]', p.pct >= 95 ? 'bg-success/10 text-success' : p.pct >= 90 ? 'bg-warning/10 text-warning' : 'bg-destructive/10 text-destructive')}>
                       {p.pct >= 95 ? 'On Track' : p.pct >= 90 ? 'At Risk' : 'Behind'}
                     </Badge>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </div>
                 ))}
               </div>
@@ -938,6 +990,132 @@ export const GeneralLedger: React.FC = () => {
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => toast({ title: 'Export', description: 'Exporting reconciliation details...' })}>
                     <Download className="w-3.5 h-3.5 mr-1" />Export
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Chart Drill-down Dialog */}
+      <Dialog open={!!chartDrilldown} onOpenChange={open => { if (!open) setChartDrilldown(null); }}>
+        <DialogContent className="max-w-2xl">
+          {chartDrilldown && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2 flex-wrap">
+                  <Eye className="w-5 h-5 text-primary" />
+                  {chartDrilldown.type === 'cashflow' && `Cash Flow Details — ${chartDrilldown.label}`}
+                  {chartDrilldown.type === 'premium' && `Premium Collection — ${chartDrilldown.label}`}
+                  {chartDrilldown.type === 'expense' && `${chartDrilldown.label} Expenses`}
+                  {chartDrilldown.type === 'product' && `${chartDrilldown.label} Product Line`}
+                  {chartDrilldown.type === 'channel' && `${chartDrilldown.label} Channel`}
+                </DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 mt-3">
+                {/* Key Metrics */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {chartDrilldown.type === 'premium' && (
+                    <>
+                      <div className="p-3 rounded-lg bg-muted/30">
+                        <p className="text-[10px] text-muted-foreground">Collected</p>
+                        <p className="text-lg font-bold text-success">{formatCurrency((chartDrilldown.data as any).collected, true)}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-muted/30">
+                        <p className="text-[10px] text-muted-foreground">Due</p>
+                        <p className="text-lg font-bold">{formatCurrency((chartDrilldown.data as any).due, true)}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-muted/30">
+                        <p className="text-[10px] text-muted-foreground">Collection Rate</p>
+                        <p className="text-lg font-bold text-primary">{(chartDrilldown.data as any).rate}%</p>
+                      </div>
+                    </>
+                  )}
+                  {chartDrilldown.type === 'cashflow' && (
+                    <>
+                      <div className="p-3 rounded-lg bg-success/10">
+                        <p className="text-[10px] text-muted-foreground">Inflow</p>
+                        <p className="text-lg font-bold text-success">{formatCurrency((chartDrilldown.data as any).inflow, true)}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-destructive/10">
+                        <p className="text-[10px] text-muted-foreground">Outflow</p>
+                        <p className="text-lg font-bold text-destructive">{formatCurrency((chartDrilldown.data as any).outflow, true)}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-primary/10">
+                        <p className="text-[10px] text-muted-foreground">Net</p>
+                        <p className="text-lg font-bold text-primary">{formatCurrency((chartDrilldown.data as any).net, true)}</p>
+                      </div>
+                    </>
+                  )}
+                  {chartDrilldown.type === 'product' && (
+                    <>
+                      <div className="p-3 rounded-lg bg-muted/30">
+                        <p className="text-[10px] text-muted-foreground">Collected</p>
+                        <p className="text-lg font-bold">{formatCurrency((chartDrilldown.data as any).collected, true)}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-muted/30">
+                        <p className="text-[10px] text-muted-foreground">Target</p>
+                        <p className="text-lg font-bold">{formatCurrency((chartDrilldown.data as any).target, true)}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-muted/30">
+                        <p className="text-[10px] text-muted-foreground">Achievement</p>
+                        <p className={cn('text-lg font-bold', (chartDrilldown.data as any).pct >= 95 ? 'text-success' : 'text-warning')}>{(chartDrilldown.data as any).pct}%</p>
+                      </div>
+                    </>
+                  )}
+                  {(chartDrilldown.type === 'channel' || chartDrilldown.type === 'expense') && (
+                    <>
+                      <div className="p-3 rounded-lg bg-muted/30">
+                        <p className="text-[10px] text-muted-foreground">Share</p>
+                        <p className="text-lg font-bold">{(chartDrilldown.data as any).value}%</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-muted/30">
+                        <p className="text-[10px] text-muted-foreground">Estimated Amount</p>
+                        <p className="text-lg font-bold">{formatCurrency(totalPremiumCollected * (chartDrilldown.data as any).value / 100, true)}</p>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* Related Transactions */}
+                <div className="border rounded-lg">
+                  <div className="p-3 border-b bg-muted/30">
+                    <h4 className="text-sm font-semibold flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-primary" />
+                      Related Transactions
+                    </h4>
+                  </div>
+                  <div className="max-h-[200px] overflow-y-auto">
+                    {getRelatedTransactions(chartDrilldown.type === 'premium' ? 'premium' : chartDrilldown.type === 'expense' ? 'expense' : 'premium').slice(0, 5).map(txn => (
+                      <div key={txn.id} className="flex items-center justify-between p-3 border-b last:border-0 hover:bg-muted/20 cursor-pointer transition-colors" onClick={() => { setChartDrilldown(null); setSelectedTxn(txn); }}>
+                        <div className="flex items-center gap-3">
+                          <div className="p-1.5 rounded-lg bg-muted">{getTransactionIcon(txn.type)}</div>
+                          <div>
+                            <p className="text-sm font-medium">{txn.reference}</p>
+                            <p className="text-xs text-muted-foreground truncate max-w-[200px]">{txn.description}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          {txn.credit > 0 && <p className="text-sm font-medium text-success">+{formatCurrency(txn.credit)}</p>}
+                          {txn.debit > 0 && <p className="text-sm font-medium text-destructive">-{formatCurrency(txn.debit)}</p>}
+                          <p className="text-xs text-muted-foreground">{new Date(txn.date).toLocaleDateString()}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="flex gap-2 flex-wrap">
+                  <Button size="sm" onClick={() => { toast({ title: 'Report Generated', description: `Detailed report for ${chartDrilldown.label} created.` }); setChartDrilldown(null); }}>
+                    <FileText className="w-3.5 h-3.5 mr-1" />Generate Report
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => exportToCSV(getRelatedTransactions(chartDrilldown.type) as any[], ledgerColumns, `${chartDrilldown.label}-transactions`)}>
+                    <Download className="w-3.5 h-3.5 mr-1" />Export Transactions
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => { setChartDrilldown(null); setAccountFilter(chartDrilldown.type === 'premium' ? 'premium' : chartDrilldown.type === 'expense' ? 'expense' : 'all'); }}>
+                    <Filter className="w-3.5 h-3.5 mr-1" />Filter Ledger
                   </Button>
                 </div>
               </div>

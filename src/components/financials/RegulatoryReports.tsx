@@ -3,7 +3,7 @@ import {
   FileText, Search, MoreHorizontal, Eye, Download, Upload, CheckCircle,
   Clock, AlertTriangle, Calendar, Send, Shield, Activity, BarChart3,
   Bell, ChevronRight, RefreshCw, Target, Zap, TrendingUp, TrendingDown,
-  PieChart
+  PieChart, Users, Filter
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -86,10 +86,18 @@ const complianceScoreHistory = [
   { month: 'Jun', score: 94 },
 ];
 
+// Chart drill-down types
+interface ChartDrilldown {
+  type: 'submission' | 'reportType' | 'regulator' | 'timeline';
+  label: string;
+  data: Record<string, unknown>;
+}
+
 export const RegulatoryReports: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedReport, setSelectedReport] = useState<Report | null>(null);
+  const [chartDrilldown, setChartDrilldown] = useState<ChartDrilldown | null>(null);
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, string> = {
@@ -146,6 +154,28 @@ export const RegulatoryReports: React.FC = () => {
   const currentComplianceScore = complianceScoreHistory[complianceScoreHistory.length - 1].score;
   const previousComplianceScore = complianceScoreHistory[complianceScoreHistory.length - 2].score;
   const scoreTrend = currentComplianceScore - previousComplianceScore;
+
+  // Chart click handlers
+  const handleSubmissionClick = (data: any) => {
+    if (data?.activePayload?.[0]) {
+      const payload = data.activePayload[0].payload;
+      setChartDrilldown({ type: 'submission', label: payload.month, data: payload });
+    }
+  };
+
+  const handleReportTypeClick = (data: any) => {
+    if (data) {
+      setChartDrilldown({ type: 'reportType', label: data.name, data: data });
+    }
+  };
+
+  const handleRegulatorClick = (regulator: typeof reportsByRegulator[0]) => {
+    setChartDrilldown({ type: 'regulator', label: regulator.regulator, data: regulator });
+  };
+
+  const handleTimelineClick = (month: typeof complianceTimeline[0]) => {
+    setChartDrilldown({ type: 'timeline', label: month.month, data: month });
+  };
 
   return (
     <div className="space-y-4 sm:space-y-6 animate-fade-in">
@@ -418,9 +448,10 @@ export const RegulatoryReports: React.FC = () => {
                 <CardDescription className="text-xs">Monthly report submissions with on-time rate</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="h-[300px]">
+                <p className="text-[10px] text-muted-foreground mb-2 flex items-center gap-1"><Eye className="w-3 h-3" />Click on chart bars to drill down</p>
+                <div className="h-[280px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <ComposedChart data={submissionTrend}>
+                    <ComposedChart data={submissionTrend} onClick={handleSubmissionClick} style={{ cursor: 'pointer' }}>
                       <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                       <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
                       <YAxis yAxisId="left" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
@@ -502,7 +533,7 @@ export const RegulatoryReports: React.FC = () => {
               <CardContent>
                 <div className="space-y-3">
                   {reportsByRegulator.map(r => (
-                    <div key={r.regulator} className="flex items-center gap-4">
+                    <div key={r.regulator} className="flex items-center gap-4 cursor-pointer hover:bg-muted/30 p-2 rounded-lg transition-colors" onClick={() => handleRegulatorClick(r)}>
                       <div className="w-32 text-sm font-medium truncate">{r.regulator}</div>
                       <div className="flex-1">
                         <div className="flex justify-between text-xs mb-1">
@@ -511,6 +542,7 @@ export const RegulatoryReports: React.FC = () => {
                         </div>
                         <Progress value={r.rate} className="h-2" />
                       </div>
+                      <ChevronRight className="w-4 h-4 text-muted-foreground" />
                     </div>
                   ))}
                 </div>
@@ -529,7 +561,7 @@ export const RegulatoryReports: React.FC = () => {
             <CardContent>
               <div className="space-y-3">
                 {complianceTimeline.map(month => (
-                  <div key={month.month} className="flex items-center gap-4 p-3 rounded-lg border hover:bg-muted/30 transition-colors">
+                  <div key={month.month} className="flex items-center gap-4 p-3 rounded-lg border hover:bg-muted/30 transition-colors cursor-pointer" onClick={() => handleTimelineClick(month)}>
                     <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                       <span className="text-sm font-bold text-primary">{month.month}</span>
                     </div>
@@ -544,6 +576,7 @@ export const RegulatoryReports: React.FC = () => {
                       </div>
                     </div>
                     <Progress value={(month.submitted / Math.max(month.due, 1)) * 100} className="w-20 h-2" />
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </div>
                 ))}
               </div>
@@ -707,6 +740,170 @@ export const RegulatoryReports: React.FC = () => {
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => toast({ title: 'Reminder Set', description: `Deadline reminder set for ${selectedReport.reportName}.` })}>
                     <Bell className="w-3.5 h-3.5 mr-1" />Set Reminder
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Chart Drill-down Dialog */}
+      <Dialog open={!!chartDrilldown} onOpenChange={open => { if (!open) setChartDrilldown(null); }}>
+        <DialogContent className="max-w-2xl">
+          {chartDrilldown && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2 flex-wrap">
+                  <Eye className="w-5 h-5 text-primary" />
+                  {chartDrilldown.type === 'submission' && `Submission Details — ${chartDrilldown.label}`}
+                  {chartDrilldown.type === 'reportType' && `${chartDrilldown.label} Reports`}
+                  {chartDrilldown.type === 'regulator' && `${chartDrilldown.label}`}
+                  {chartDrilldown.type === 'timeline' && `${chartDrilldown.label} Deadlines`}
+                </DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 mt-3">
+                {/* Key Metrics */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {chartDrilldown.type === 'submission' && (
+                    <>
+                      <div className="p-3 rounded-lg bg-success/10">
+                        <p className="text-[10px] text-muted-foreground">On Time</p>
+                        <p className="text-xl font-bold text-success">{(chartDrilldown.data as any).onTime}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-warning/10">
+                        <p className="text-[10px] text-muted-foreground">Late</p>
+                        <p className="text-xl font-bold text-warning">{(chartDrilldown.data as any).late}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-destructive/10">
+                        <p className="text-[10px] text-muted-foreground">Missed</p>
+                        <p className="text-xl font-bold text-destructive">{(chartDrilldown.data as any).missed}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-primary/10">
+                        <p className="text-[10px] text-muted-foreground">On-Time Rate</p>
+                        <p className="text-xl font-bold text-primary">{(chartDrilldown.data as any).rate}%</p>
+                      </div>
+                    </>
+                  )}
+                  {chartDrilldown.type === 'reportType' && (
+                    <>
+                      <div className="p-3 rounded-lg" style={{ backgroundColor: `${(chartDrilldown.data as any).color}20` }}>
+                        <p className="text-[10px] text-muted-foreground">Share</p>
+                        <p className="text-xl font-bold">{(chartDrilldown.data as any).value}%</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-muted/30">
+                        <p className="text-[10px] text-muted-foreground">Est. Reports</p>
+                        <p className="text-xl font-bold">{Math.round(stats.total * (chartDrilldown.data as any).value / 100)}</p>
+                      </div>
+                    </>
+                  )}
+                  {chartDrilldown.type === 'regulator' && (
+                    <>
+                      <div className="p-3 rounded-lg bg-muted/30">
+                        <p className="text-[10px] text-muted-foreground">Total Reports</p>
+                        <p className="text-xl font-bold">{(chartDrilldown.data as any).reports}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-success/10">
+                        <p className="text-[10px] text-muted-foreground">Submitted</p>
+                        <p className="text-xl font-bold text-success">{(chartDrilldown.data as any).submitted}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-warning/10">
+                        <p className="text-[10px] text-muted-foreground">Pending</p>
+                        <p className="text-xl font-bold text-warning">{(chartDrilldown.data as any).reports - (chartDrilldown.data as any).submitted}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-primary/10">
+                        <p className="text-[10px] text-muted-foreground">Compliance</p>
+                        <p className="text-xl font-bold text-primary">{(chartDrilldown.data as any).rate}%</p>
+                      </div>
+                    </>
+                  )}
+                  {chartDrilldown.type === 'timeline' && (
+                    <>
+                      <div className="p-3 rounded-lg bg-muted/30">
+                        <p className="text-[10px] text-muted-foreground">Due</p>
+                        <p className="text-xl font-bold">{(chartDrilldown.data as any).due}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-success/10">
+                        <p className="text-[10px] text-muted-foreground">Submitted</p>
+                        <p className="text-xl font-bold text-success">{(chartDrilldown.data as any).submitted}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-destructive/10">
+                        <p className="text-[10px] text-muted-foreground">Overdue</p>
+                        <p className="text-xl font-bold text-destructive">{(chartDrilldown.data as any).overdue}</p>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* Related Reports */}
+                {(chartDrilldown.type === 'regulator' || chartDrilldown.type === 'timeline') && (
+                  <div className="border rounded-lg">
+                    <div className="p-3 border-b bg-muted/30">
+                      <h4 className="text-sm font-semibold flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-primary" />
+                        Related Reports
+                      </h4>
+                    </div>
+                    <div className="max-h-[200px] overflow-y-auto">
+                      {mockReports
+                        .filter(r => chartDrilldown.type === 'regulator' 
+                          ? r.regulator === chartDrilldown.label 
+                          : true)
+                        .slice(0, 5)
+                        .map(report => (
+                          <div key={report.id} className="flex items-center justify-between p-3 border-b last:border-0 hover:bg-muted/20 cursor-pointer transition-colors" onClick={() => { setChartDrilldown(null); setSelectedReport(report); }}>
+                            <div className="flex items-center gap-3">
+                              <div className={cn('p-1.5 rounded-lg', getStatusBadge(report.status))}>
+                                {getStatusIcon(report.status)}
+                              </div>
+                              <div>
+                                <p className="text-sm font-medium">{report.reportName}</p>
+                                <p className="text-xs text-muted-foreground">{report.reportType} • {report.frequency}</p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <Badge className={cn(getStatusBadge(report.status), 'text-[10px]')}>{report.status.replace('_', ' ')}</Badge>
+                              <p className="text-xs text-muted-foreground mt-1">Due: {new Date(report.dueDate).toLocaleDateString()}</p>
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Recommendations */}
+                {chartDrilldown.type === 'submission' && ((chartDrilldown.data as any).late > 0 || (chartDrilldown.data as any).missed > 0) && (
+                  <div className="p-3 rounded-lg border border-warning/30 bg-warning/5">
+                    <h4 className="text-sm font-semibold text-warning flex items-center gap-2 mb-2">
+                      <AlertTriangle className="w-4 h-4" />
+                      Improvement Recommendations
+                    </h4>
+                    <ul className="text-xs text-muted-foreground space-y-1">
+                      <li>• Set up automated reminders 2 weeks before deadlines</li>
+                      <li>• Review data collection processes for bottlenecks</li>
+                      <li>• Consider assigning dedicated compliance officers</li>
+                      {(chartDrilldown.data as any).missed > 0 && <li className="text-destructive">• Prioritize missed reports for immediate remediation</li>}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Actions */}
+                <div className="flex gap-2 flex-wrap">
+                  <Button size="sm" onClick={() => { toast({ title: 'Report Generated', description: `Detailed compliance report for ${chartDrilldown.label} created.` }); setChartDrilldown(null); }}>
+                    <FileText className="w-3.5 h-3.5 mr-1" />Generate Report
+                  </Button>
+                  {chartDrilldown.type === 'regulator' && (
+                    <Button size="sm" variant="outline" onClick={() => toast({ title: 'Contact Info', description: `Opening contact details for ${chartDrilldown.label}` })}>
+                      <Users className="w-3.5 h-3.5 mr-1" />View Contacts
+                    </Button>
+                  )}
+                  {chartDrilldown.type === 'timeline' && (
+                    <Button size="sm" variant="outline" onClick={() => toast({ title: 'Reminders Set', description: 'Deadline reminders have been configured.' })}>
+                      <Bell className="w-3.5 h-3.5 mr-1" />Set Reminders
+                    </Button>
+                  )}
+                  <Button size="sm" variant="outline" onClick={() => { setChartDrilldown(null); setStatusFilter('all'); }}>
+                    <Filter className="w-3.5 h-3.5 mr-1" />View All Reports
                   </Button>
                 </div>
               </div>
