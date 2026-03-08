@@ -122,6 +122,7 @@ const emptyPremium: Omit<Premium, 'id'> = {
 };
 
 export const PremiumManagement: React.FC = () => {
+  const { formatCurrency } = useCurrency();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [formData, setFormData] = useState<Omit<Premium, 'id'>>(emptyPremium);
