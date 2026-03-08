@@ -81,12 +81,14 @@ const AppRoutes = () => (
       <Route path="policy-admin/endorsements" element={<PolicyEndorsements />} />
       <Route path="policy-admin/calculator" element={<PremiumCalculator />} />
       <Route path="policy-admin/doc-generator" element={<PolicyDocumentGenerator />} />
+      <Route path="policy-admin/renewal-tracker" element={<RenewalTracker />} />
       
       {/* Claims Routes */}
       <Route path="claims/processing" element={<ClaimsProcessing />} />
       <Route path="claims/investigation" element={<Investigation />} />
       <Route path="claims/settlement" element={<Settlement />} />
       <Route path="claims/fraud" element={<FraudDetection />} />
+      <Route path="claims/timeline" element={<ClaimsTimeline />} />
       
       {/* Financials Routes */}
       <Route path="financials/ledger" element={<GeneralLedger />} />
