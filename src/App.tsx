@@ -145,7 +145,9 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <UserProvider>
-          <AppRoutes />
+          <CurrencyProvider>
+            <AppRoutes />
+          </CurrencyProvider>
         </UserProvider>
       </BrowserRouter>
     </TooltipProvider>
