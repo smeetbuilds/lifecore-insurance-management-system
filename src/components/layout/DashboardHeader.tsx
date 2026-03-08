@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, User, LogOut, Settings, X } from 'lucide-react';
-import { useCurrency } from '@/contexts/CurrencyContext';
+import { Search, User, LogOut, Settings, X, Check } from 'lucide-react';
+import { useCurrency, currencies } from '@/contexts/CurrencyContext';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,7 +36,7 @@ const DynamicIcon = ({ name, className }: { name: string; className?: string }) 
 export const DashboardHeader: React.FC = () => {
   const navigate = useNavigate();
   const { user, logout } = useUser();
-  const { currency, formatCurrency } = useCurrency();
+  const { currency, setCurrency, formatCurrency } = useCurrency();
   const { 
     query, 
     setQuery, 
@@ -151,15 +151,29 @@ export const DashboardHeader: React.FC = () => {
 
       {/* Right Section */}
       <div className="flex items-center gap-0.5 sm:gap-1.5 lg:gap-3">
-        {/* Currency Indicator */}
-        <Badge
-          variant="outline"
-          className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-muted/50 border-border cursor-default"
-          title={currency.name}
-        >
-          <span>{currency.symbol}</span>
-          <span className="text-muted-foreground">{currency.code}</span>
-        </Badge>
+        {/* Currency Switcher */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="sm" className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 h-7 text-xs font-medium bg-muted/50 border border-border rounded-md hover:bg-muted" title="Switch currency">
+              <span>{currency.symbol}</span>
+              <span className="text-muted-foreground">{currency.code}</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuLabel className="text-xs">Currency</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            {currencies.map((c) => (
+              <DropdownMenuItem key={c.code} className="cursor-pointer flex items-center justify-between" onClick={() => setCurrency(c.code)}>
+                <span className="flex items-center gap-2">
+                  <span className="w-5 text-center font-medium">{c.symbol}</span>
+                  <span>{c.code}</span>
+                  <span className="text-muted-foreground text-xs">– {c.name}</span>
+                </span>
+                {currency.code === c.code && <Check className="h-3.5 w-3.5 text-primary" />}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
         {/* Notifications */}
         <NotificationCenter />
 
