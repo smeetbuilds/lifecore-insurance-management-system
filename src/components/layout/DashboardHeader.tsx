@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Search, User, LogOut, Settings, X, Check } from 'lucide-react';
+import React from 'react';
+import { User, LogOut, Settings, Check } from 'lucide-react';
 import { useCurrency, currencies } from '@/contexts/CurrencyContext';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
