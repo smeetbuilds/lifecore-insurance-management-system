@@ -43,6 +43,7 @@ const navigationItems = [{
   group: 'Core Modules',
   subItems: [
     { title: 'Claims Processing', url: '/claims/processing' },
+    { title: 'Claims Timeline', url: '/claims/timeline' },
     { title: 'Investigation', url: '/claims/investigation' },
     { title: 'Settlement', url: '/claims/settlement' },
     { title: 'Fraud Detection', url: '/claims/fraud' }
