@@ -14,8 +14,10 @@ import {
   Activity,
   Edit,
   Trash2,
-  Plus
+  Plus,
+  Download
 } from 'lucide-react';
+import { exportToCSV, exportToPDF, fraudColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

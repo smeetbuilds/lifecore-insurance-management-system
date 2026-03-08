@@ -12,8 +12,10 @@ import {
   Award,
   Target,
   Plus,
-  Trash2
+  Trash2,
+  Download
 } from 'lucide-react';
+import { exportToCSV, exportToPDF, agentColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
