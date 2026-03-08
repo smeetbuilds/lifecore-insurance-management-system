@@ -148,10 +148,10 @@ export const QuickActions: React.FC<QuickActionsProps> = ({
   return (
     <>
       {/* Floating Action Button - Mobile Only */}
-      <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-50 lg:hidden">
+      <div className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+5rem)] right-3 sm:bottom-6 sm:right-6 z-50 lg:hidden">
         {/* FAB Menu Items */}
         <div
-          className={`absolute bottom-16 right-0 flex flex-col-reverse gap-3 transition-all duration-300 ${
+          className={`absolute bottom-14 sm:bottom-16 right-0 flex flex-col-reverse gap-2 sm:gap-3 transition-all duration-300 ${
             fabOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
           }`}
         >
@@ -163,12 +163,12 @@ export const QuickActions: React.FC<QuickActionsProps> = ({
                 transitionDelay: fabOpen ? `${index * 50}ms` : '0ms'
               }}
             >
-              <span className="bg-card px-3 py-1.5 rounded-full text-xs font-medium shadow-lg border">
+              <span className="bg-card px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-medium shadow-lg border whitespace-nowrap">
                 {action.label}
               </span>
               <Button
                 size="icon"
-                className={`w-12 h-12 rounded-full shadow-lg ${action.color}`}
+                className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full shadow-lg ${action.color}`}
                 onClick={action.action}
               >
                 {action.icon}
@@ -180,12 +180,12 @@ export const QuickActions: React.FC<QuickActionsProps> = ({
         {/* Main FAB Button */}
         <Button
           size="icon"
-          className={`w-14 h-14 rounded-full shadow-xl transition-all duration-300 ${
+          className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-xl transition-all duration-300 ${
             fabOpen ? 'bg-destructive hover:bg-destructive/90 rotate-45' : 'bg-primary hover:bg-primary-hover'
           }`}
           onClick={() => setFabOpen(!fabOpen)}
         >
-          {fabOpen ? <X className="w-6 h-6" /> : <Plus className="w-6 h-6" />}
+          {fabOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Plus className="w-5 h-5 sm:w-6 sm:h-6" />}
         </Button>
       </div>
 

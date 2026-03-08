@@ -41,16 +41,16 @@ export const MetricCard: React.FC<MetricCardProps> = ({
 
   return (
     <Card className={cn('card-enhanced group', variants[variant], className)}>
-      <CardContent className="p-responsive">
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex-1">
-            <p className="text-sm font-medium text-muted-foreground mb-1">{title}</p>
-            <div className="flex items-baseline gap-2">
-              <p className="text-responsive-xl font-bold text-foreground">{value}</p>
+      <CardContent className="p-3 sm:p-4 md:p-6">
+        <div className="flex items-start justify-between mb-2 sm:mb-4">
+          <div className="flex-1 min-w-0">
+            <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-0.5 sm:mb-1 truncate">{title}</p>
+            <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
+              <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold text-foreground">{value}</p>
               {trend && (
                 <span 
                   className={cn(
-                    'text-sm font-semibold px-2 py-1 rounded-full',
+                    'text-[10px] sm:text-sm font-semibold px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full',
                     trend.isPositive 
                       ? 'text-success bg-success/10' 
                       : 'text-destructive bg-destructive/10'
@@ -61,16 +61,16 @@ export const MetricCard: React.FC<MetricCardProps> = ({
               )}
             </div>
             {subtitle && (
-              <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 sm:mt-1 truncate">{subtitle}</p>
             )}
           </div>
           <div className={cn(
-            'p-3 rounded-xl transition-all duration-200 group-hover:scale-110',
+            'p-2 sm:p-3 rounded-lg sm:rounded-xl transition-all duration-200 group-hover:scale-110 flex-shrink-0 hidden sm:flex',
             variant === 'success' ? 'bg-success/10' : 
             variant === 'warning' ? 'bg-warning/10' :
             variant === 'destructive' ? 'bg-destructive/10' : 'bg-primary/10'
           )}>
-            <Icon className={cn('w-6 h-6', iconVariants[variant])} />
+            <Icon className={cn('w-5 h-5 sm:w-6 sm:h-6', iconVariants[variant])} />
           </div>
         </div>
         
