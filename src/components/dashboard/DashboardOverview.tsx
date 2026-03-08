@@ -673,11 +673,11 @@ export const DashboardOverview: React.FC = () => {
           <CardContent>
             <div className="space-y-3">
               {[
-                { region: 'North America', policies: 4250, premium: '$8.2M', growth: 12 },
-                { region: 'Europe', policies: 3100, premium: '$5.8M', growth: 8 },
-                { region: 'Asia Pacific', policies: 2800, premium: '$4.1M', growth: 22 },
-                { region: 'Latin America', policies: 1500, premium: '$2.3M', growth: 15 },
-                { region: 'Middle East & Africa', policies: 1197, premium: '$1.9M', growth: 5 },
+                { region: 'North America', policies: 4250, premiumVal: 8200000, growth: 12 },
+                { region: 'Europe', policies: 3100, premiumVal: 5800000, growth: 8 },
+                { region: 'Asia Pacific', policies: 2800, premiumVal: 4100000, growth: 22 },
+                { region: 'Latin America', policies: 1500, premiumVal: 2300000, growth: 15 },
+                { region: 'Middle East & Africa', policies: 1197, premiumVal: 1900000, growth: 5 },
               ].map((r, i) => (
                 <div key={i} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/30 transition-colors">
                   <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
