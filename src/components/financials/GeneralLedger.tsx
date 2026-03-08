@@ -574,7 +574,7 @@ export const GeneralLedger: React.FC = () => {
                 <div className="h-[160px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <RPieChart>
-                      <Pie data={premiumByChannel} cx="50%" cy="50%" innerRadius={40} outerRadius={70} paddingAngle={3} dataKey="value">
+                      <Pie data={premiumByChannel} cx="50%" cy="50%" innerRadius={40} outerRadius={70} paddingAngle={3} dataKey="value" onClick={handleChannelClick} style={{ cursor: 'pointer' }}>
                         {premiumByChannel.map((e, i) => <Cell key={i} fill={e.color} />)}
                       </Pie>
                       <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
@@ -583,7 +583,7 @@ export const GeneralLedger: React.FC = () => {
                 </div>
                 <div className="space-y-1.5 mt-2">
                   {premiumByChannel.map(c => (
-                    <div key={c.name} className="flex items-center justify-between text-xs">
+                    <div key={c.name} className="flex items-center justify-between text-xs cursor-pointer hover:bg-muted/50 p-1 rounded transition-colors" onClick={() => handleChannelClick(c)}>
                       <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: c.color }} /><span className="text-muted-foreground">{c.name}</span></div>
                       <span className="font-medium">{c.value}%</span>
                     </div>
