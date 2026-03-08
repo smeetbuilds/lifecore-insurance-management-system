@@ -552,6 +552,25 @@ export const Documents: React.FC = () => {
         description="Complete document information"
       >
         <DocumentDetailView document={selectedItem} />
+        {selectedItem && (
+          <div className="mt-4 p-3 rounded-lg border bg-muted/10">
+            <p className="text-[10px] font-semibold text-muted-foreground mb-2">NAVIGATE TO RELATED</p>
+            <div className="flex gap-2 flex-wrap">
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/policy-admin/lifecycle'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Policy Lifecycle
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/policy-admin/underwriting'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Underwriting
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/claims/processing'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Claims
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/crm/customers'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Customer Profile
+              </Button>
+            </div>
+          </div>
+        )}
       </ViewModal>
 
       {/* Add/Edit Modal */}
