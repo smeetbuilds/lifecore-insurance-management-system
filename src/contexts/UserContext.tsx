@@ -92,6 +92,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem('insurevisor_auth');
     localStorage.removeItem('insurevisor_user');
     localStorage.removeItem('insurevisor_session_expires');
+    localStorage.removeItem('insurevisor_integrity');
     toast.success('Logged out successfully');
   }, []);
 
