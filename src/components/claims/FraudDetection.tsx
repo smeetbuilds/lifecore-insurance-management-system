@@ -481,76 +481,123 @@ export const FraudDetection: React.FC = () => {
           </CardContent>
         </Card>
 
-        {/* Fraud Analytics */}
-        <Card>
-          <CardHeader className="pb-3 sm:pb-6">
-            <CardTitle className="text-base sm:text-lg">Fraud Analytics</CardTitle>
-            <CardDescription className="text-xs sm:text-sm">
-              Detection patterns and trends
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 sm:space-y-6">
-            <div className="space-y-2 sm:space-y-3">
-              <div className="flex justify-between text-xs sm:text-sm">
-                <span className="font-medium">Detection Accuracy</span>
-                <span className="text-muted-foreground">94%</span>
-              </div>
-              <Progress value={94} className="h-2" />
-            </div>
-            
-            <div className="space-y-2 sm:space-y-3">
-              <div className="flex justify-between text-xs sm:text-sm">
-                <span className="font-medium">False Positive Rate</span>
-                <span className="text-muted-foreground">6%</span>
-              </div>
-              <Progress value={6} className="h-2" />
-            </div>
-            
-            <div className="space-y-2 sm:space-y-3">
-              <div className="flex justify-between text-xs sm:text-sm">
-                <span className="font-medium">Cases Resolved</span>
-                <span className="text-muted-foreground">89%</span>
-              </div>
-              <Progress value={89} className="h-2" />
-            </div>
-
-            <div className="pt-3 sm:pt-4 border-t">
-              <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Common Fraud Types</h4>
+        {/* Fraud Analytics + Risk Heatmap */}
+        <div className="space-y-4 sm:space-y-6">
+          <Card>
+            <CardHeader className="pb-3 sm:pb-6">
+              <CardTitle className="text-base sm:text-lg">Fraud Analytics</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">Detection patterns and trends</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 sm:space-y-6">
               <div className="space-y-2 sm:space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs sm:text-sm">Document Forgery</span>
-                  <Badge variant="secondary" className="text-xs">42%</Badge>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs sm:text-sm">Staged Incidents</span>
-                  <Badge variant="secondary" className="text-xs">28%</Badge>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs sm:text-sm">Identity Fraud</span>
-                  <Badge variant="secondary" className="text-xs">18%</Badge>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs sm:text-sm">Inflated Claims</span>
-                  <Badge variant="secondary" className="text-xs">12%</Badge>
+                <div className="flex justify-between text-xs sm:text-sm"><span className="font-medium">Detection Accuracy</span><span className="text-muted-foreground">94%</span></div>
+                <Progress value={94} className="h-2" />
+              </div>
+              <div className="space-y-2 sm:space-y-3">
+                <div className="flex justify-between text-xs sm:text-sm"><span className="font-medium">False Positive Rate</span><span className="text-muted-foreground">6%</span></div>
+                <Progress value={6} className="h-2" />
+              </div>
+              <div className="space-y-2 sm:space-y-3">
+                <div className="flex justify-between text-xs sm:text-sm"><span className="font-medium">Cases Resolved</span><span className="text-muted-foreground">89%</span></div>
+                <Progress value={89} className="h-2" />
+              </div>
+              <div className="pt-3 sm:pt-4 border-t">
+                <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Common Fraud Types</h4>
+                <div className="space-y-2 sm:space-y-3">
+                  {[
+                    { type: 'Document Forgery', pct: 42 },
+                    { type: 'Staged Incidents', pct: 28 },
+                    { type: 'Identity Fraud', pct: 18 },
+                    { type: 'Inflated Claims', pct: 12 },
+                  ].map((f, i) => (
+                    <div key={i}>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-xs sm:text-sm">{f.type}</span>
+                        <Badge variant="secondary" className="text-xs">{f.pct}%</Badge>
+                      </div>
+                      <Progress value={f.pct} className="h-1" />
+                    </div>
+                  ))}
                 </div>
               </div>
-            </div>
+            </CardContent>
+          </Card>
 
-            <div className="pt-3 sm:pt-4 border-t">
-              <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Quick Actions</h4>
-              <div className="space-y-2">
-                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
-                  <FileText className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
-                  Fraud Report
-                </Button>
-                <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
-                  <UserX className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
-                  Blacklist Management
-                </Button>
+          {/* Risk Heatmap */}
+          <Card>
+            <CardHeader className="pb-3 sm:pb-6">
+              <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-destructive" />
+                Risk Heatmap
+              </CardTitle>
+              <CardDescription className="text-xs sm:text-sm">Claim type vs risk level distribution</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-4 gap-1 text-[10px] sm:text-xs">
+                <div className="font-medium text-muted-foreground" />
+                {['Low', 'Medium', 'High'].map(l => <div key={l} className="text-center font-medium text-muted-foreground">{l}</div>)}
+                {[
+                  { type: 'Death Benefit', vals: [2, 5, 8] },
+                  { type: 'Disability', vals: [4, 7, 3] },
+                  { type: 'Maturity', vals: [6, 2, 1] },
+                  { type: 'Accident', vals: [1, 4, 9] },
+                ].map((row) => (
+                  <React.Fragment key={row.type}>
+                    <div className="font-medium text-muted-foreground truncate py-2">{row.type}</div>
+                    {row.vals.map((v, j) => (
+                      <div key={j} className={`rounded-md flex items-center justify-center py-2 font-bold transition-colors cursor-pointer hover:scale-105 ${
+                        v >= 7 ? 'bg-destructive/20 text-destructive' : v >= 4 ? 'bg-warning/20 text-warning' : 'bg-success/20 text-success'
+                      }`}>{v}</div>
+                    ))}
+                  </React.Fragment>
+                ))}
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+
+          {/* Alert Feed */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                <Activity className="w-4 h-4 text-warning animate-pulse" />
+                Live Alerts
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {[
+                { msg: 'High-risk claim detected: CLM-2024-0165', severity: 'high', time: '2 min ago' },
+                { msg: 'Duplicate claim pattern found across 3 policies', severity: 'medium', time: '15 min ago' },
+                { msg: 'Blacklisted entity match: ID-4521', severity: 'high', time: '1 hr ago' },
+                { msg: 'Unusual claim frequency spike in Region 3', severity: 'low', time: '3 hrs ago' },
+              ].map((alert, i) => (
+                <div key={i} className="flex items-start gap-2 p-2 rounded-lg border hover:bg-muted/30 transition-colors cursor-pointer">
+                  <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${
+                    alert.severity === 'high' ? 'bg-destructive animate-pulse' : alert.severity === 'medium' ? 'bg-warning' : 'bg-muted-foreground'
+                  }`} />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs sm:text-sm font-medium truncate">{alert.msg}</p>
+                    <p className="text-[10px] text-muted-foreground">{alert.time}</p>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+          {/* Quick Actions */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm sm:text-base">Quick Actions</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                <FileText className="w-3 h-3 sm:w-4 sm:h-4 mr-2" /> Fraud Report
+              </Button>
+              <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm">
+                <UserX className="w-3 h-3 sm:w-4 sm:h-4 mr-2" /> Blacklist Management
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
       {/* View Modal */}
