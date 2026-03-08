@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { exportToCSV, exportToPDF, policyColumns } from '@/lib/exportUtils';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -62,6 +63,7 @@ const productMix = [
 ];
 
 export const PolicyLifecycle: React.FC = () => {
+  const { formatCurrency } = useCurrency();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [productFilter, setProductFilter] = useState<string>('all');
@@ -140,7 +142,7 @@ export const PolicyLifecycle: React.FC = () => {
           { label: 'Pending UW', value: '234', icon: Clock, color: 'text-warning', bg: 'bg-warning/10', change: '-12%' },
           { label: 'Due Renewal', value: '567', icon: Bell, color: 'text-secondary', bg: 'bg-secondary/10', change: '+8%' },
           { label: 'Grace Period', value: '89', icon: AlertCircle, color: 'text-destructive', bg: 'bg-destructive/10', change: '-3%' },
-          { label: 'Premium/Mo', value: `$${(totalPremium / 1000).toFixed(0)}K`, icon: DollarSign, color: 'text-primary', bg: 'bg-primary/10', change: '+7.4%' },
+          { label: 'Premium/Mo', value: formatCurrency(totalPremium, true), icon: DollarSign, color: 'text-primary', bg: 'bg-primary/10', change: '+7.4%' },
         ].map((stat) => (
           <Card key={stat.label} className="card-enhanced group hover:shadow-floating transition-all">
             <CardContent className="p-3">
@@ -296,8 +298,8 @@ export const PolicyLifecycle: React.FC = () => {
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <div><span className="text-muted-foreground">Product:</span><p className="font-medium">{policy.productType}</p></div>
-                        <div><span className="text-muted-foreground">Premium:</span><p className="font-medium">${policy.premiumAmount.toLocaleString()}</p></div>
-                        <div><span className="text-muted-foreground">Coverage:</span><p className="font-medium">${policy.coverageAmount.toLocaleString()}</p></div>
+                        <div><span className="text-muted-foreground">Premium:</span><p className="font-medium">{formatCurrency(policy.premiumAmount)}</p></div>
+                        <div><span className="text-muted-foreground">Coverage:</span><p className="font-medium">{formatCurrency(policy.coverageAmount)}</p></div>
                         <div><span className="text-muted-foreground">Due:</span><p className={cn('font-medium', due.color)}>{due.text}</p></div>
                       </div>
                       <div className="flex justify-end mt-3">
@@ -344,8 +346,8 @@ export const PolicyLifecycle: React.FC = () => {
                               <div className="flex items-center space-x-1">{getStatusIcon(policy.status)}<span className="capitalize">{policy.status}</span></div>
                             </Badge>
                           </TableCell>
-                          <TableCell className="font-medium">${policy.premiumAmount.toLocaleString()}</TableCell>
-                          <TableCell className="hidden lg:table-cell">${policy.coverageAmount.toLocaleString()}</TableCell>
+                          <TableCell className="font-medium">{formatCurrency(policy.premiumAmount)}</TableCell>
+                          <TableCell className="hidden lg:table-cell">{formatCurrency(policy.coverageAmount)}</TableCell>
                           <TableCell className="hidden lg:table-cell">
                             <Tooltip>
                               <TooltipTrigger><span className={cn('text-sm font-medium', due.color)}>{due.text}</span></TooltipTrigger>

@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 interface QuoteResult {
   basePremium: number;
@@ -42,6 +43,7 @@ const riders = [
 ];
 
 export const PremiumCalculator: React.FC = () => {
+  const { formatCurrency: fc } = useCurrency();
   const [age, setAge] = useState(30);
   const [gender, setGender] = useState('male');
   const [smoker, setSmoker] = useState(false);
@@ -114,7 +116,7 @@ export const PremiumCalculator: React.FC = () => {
     toast({ title: 'Quote Sent', description: 'Premium quotation has been sent to the customer.' });
   };
 
-  const formatCurrency = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+  const formatCurrency = (n: number) => fc(n);
   const freqLabel = { monthly: '/mo', quarterly: '/qtr', 'semi-annual': '/half-yr', annual: '/yr' };
 
   return (

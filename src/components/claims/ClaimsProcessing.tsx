@@ -57,6 +57,7 @@ import {
 import { useEntityModals } from '@/hooks/useEntityModals';
 import { claimSchema, validateFormData } from '@/lib/validationSchemas';
 import { toast } from '@/hooks/use-toast';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 interface Claim {
   id: string;
@@ -132,6 +133,8 @@ export const ClaimsProcessing: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [formData, setFormData] = useState<Omit<Claim, 'id'>>(emptyClaim);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
+  const { formatCurrency } = useCurrency();
 
   const {
     items: claims,
@@ -396,7 +399,7 @@ export const ClaimsProcessing: React.FC = () => {
                     </div>
                     <div>
                       <span className="text-muted-foreground">Amount:</span>
-                      <p className="font-medium">${claim.claimAmount.toLocaleString()}</p>
+                      <p className="font-medium">{formatCurrency(claim.claimAmount)}</p>
                     </div>
                   </div>
                   <div className="flex justify-end mt-3">
@@ -456,7 +459,7 @@ export const ClaimsProcessing: React.FC = () => {
                           </div>
                         </Badge>
                       </TableCell>
-                      <TableCell>${claim.claimAmount.toLocaleString()}</TableCell>
+                      <TableCell>{formatCurrency(claim.claimAmount)}</TableCell>
                       <TableCell>
                         <Badge className={getPriorityBadge(claim.priority)}>
                           {claim.priority.toUpperCase()}

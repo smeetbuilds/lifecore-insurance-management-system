@@ -17,6 +17,7 @@ import {
   Trash2
 } from 'lucide-react';
 import { exportToCSV, exportToPDF, settlementColumns } from '@/lib/exportUtils';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -64,6 +65,7 @@ const emptySettlement: Omit<SettlementType, 'id'> = {
 };
 
 export const Settlement: React.FC = () => {
+  const { formatCurrency } = useCurrency();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [formData, setFormData] = useState<Omit<SettlementType, 'id'>>(emptySettlement);
@@ -183,7 +185,7 @@ export const Settlement: React.FC = () => {
 
       {/* Quick Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-        <Card><CardContent className="p-3 sm:p-4"><div className="flex items-center justify-between"><div><p className="text-xs sm:text-sm text-muted-foreground">Total Settled</p><p className="text-lg sm:text-2xl font-bold text-success">${(settlements.filter(s => s.status === 'paid').reduce((sum, s) => sum + s.settlementAmount, 0) / 1000).toFixed(0)}K</p></div><DollarSign className="w-6 h-6 sm:w-8 sm:h-8 text-success hidden sm:block" /></div></CardContent></Card>
+        <Card><CardContent className="p-3 sm:p-4"><div className="flex items-center justify-between"><div><p className="text-xs sm:text-sm text-muted-foreground">Total Settled</p><p className="text-lg sm:text-2xl font-bold text-success">{formatCurrency(settlements.filter(s => s.status === 'paid').reduce((sum, s) => sum + s.settlementAmount, 0), true)}</p></div><DollarSign className="w-6 h-6 sm:w-8 sm:h-8 text-success hidden sm:block" /></div></CardContent></Card>
         <Card><CardContent className="p-3 sm:p-4"><div className="flex items-center justify-between"><div><p className="text-xs sm:text-sm text-muted-foreground">Pending</p><p className="text-lg sm:text-2xl font-bold text-warning">{settlements.filter(s => s.status === 'pending_approval').length}</p></div><Clock className="w-6 h-6 sm:w-8 sm:h-8 text-warning hidden sm:block" /></div></CardContent></Card>
         <Card><CardContent className="p-3 sm:p-4"><div className="flex items-center justify-between"><div><p className="text-xs sm:text-sm text-muted-foreground">Processing</p><p className="text-lg sm:text-2xl font-bold text-secondary">{settlements.filter(s => s.status === 'processing').length}</p></div><CreditCard className="w-6 h-6 sm:w-8 sm:h-8 text-secondary hidden sm:block" /></div></CardContent></Card>
         <Card><CardContent className="p-3 sm:p-4"><div className="flex items-center justify-between"><div><p className="text-xs sm:text-sm text-muted-foreground">Avg. Time</p><p className="text-lg sm:text-2xl font-bold">3.5d</p></div><TrendingUp className="w-6 h-6 sm:w-8 sm:h-8 text-primary hidden sm:block" /></div></CardContent></Card>
@@ -231,8 +233,8 @@ export const Settlement: React.FC = () => {
                     </Badge>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div><span className="text-muted-foreground">Approved:</span><p className="font-medium">${settlement.approvedAmount.toLocaleString()}</p></div>
-                    <div><span className="text-muted-foreground">Settlement:</span><p className="font-bold">${settlement.settlementAmount.toLocaleString()}</p></div>
+                    <div><span className="text-muted-foreground">Approved:</span><p className="font-medium">{formatCurrency(settlement.approvedAmount)}</p></div>
+                    <div><span className="text-muted-foreground">Settlement:</span><p className="font-bold">{formatCurrency(settlement.settlementAmount)}</p></div>
                     <div><span className="text-muted-foreground">Method:</span><p className="font-medium flex items-center gap-1"><CreditCard className="w-3 h-3" />{settlement.paymentMethod}</p></div>
                     <div><span className="text-muted-foreground">Date:</span><p className="font-medium">{new Date(settlement.approvedDate).toLocaleDateString()}</p></div>
                   </div>
@@ -270,8 +272,8 @@ export const Settlement: React.FC = () => {
                     <TableRow key={settlement.id}>
                       <TableCell className="font-medium">{settlement.claimNumber}</TableCell>
                       <TableCell>{settlement.claimantName}</TableCell>
-                      <TableCell className="hidden xl:table-cell">${settlement.approvedAmount.toLocaleString()}</TableCell>
-                      <TableCell className="font-bold">${settlement.settlementAmount.toLocaleString()}</TableCell>
+                      <TableCell className="hidden xl:table-cell">{formatCurrency(settlement.approvedAmount)}</TableCell>
+                      <TableCell className="font-bold">{formatCurrency(settlement.settlementAmount)}</TableCell>
                       <TableCell>
                         <Badge className={getStatusBadge(settlement.status)}>
                           <div className="flex items-center space-x-1">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, User, LogOut, Settings, X } from 'lucide-react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +36,7 @@ const DynamicIcon = ({ name, className }: { name: string; className?: string }) 
 export const DashboardHeader: React.FC = () => {
   const navigate = useNavigate();
   const { user, logout } = useUser();
+  const { formatCurrency } = useCurrency();
   const { 
     query, 
     setQuery, 
@@ -160,7 +162,7 @@ export const DashboardHeader: React.FC = () => {
           </div>
           <div className="w-px h-8 bg-border"></div>
           <div className="text-center">
-            <div className="text-sm font-bold text-success">$2.3M</div>
+            <div className="text-sm font-bold text-success">{formatCurrency(2300000, true)}</div>
             <div className="text-xs text-muted-foreground">Premium</div>
           </div>
         </div>

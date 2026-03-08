@@ -17,6 +17,7 @@ import { ViewModal, FormModal, DeleteModal, UnderwritingDetailView, FormField } 
 import { useEntityModals } from '@/hooks/useEntityModals';
 import { underwritingSchema, validateFormData } from '@/lib/validationSchemas';
 import { toast } from '@/hooks/use-toast';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 interface Application {
   id: string;
@@ -44,6 +45,7 @@ const emptyApplication: Omit<Application, 'id'> = {
 };
 
 export const Underwriting: React.FC = () => {
+  const { formatCurrency } = useCurrency();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [formData, setFormData] = useState<Omit<Application, 'id'>>(emptyApplication);
@@ -210,7 +212,7 @@ export const Underwriting: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div><span className="text-muted-foreground">Product:</span><p className="font-medium">{app.productType}</p></div>
-                    <div><span className="text-muted-foreground">Sum Assured:</span><p className="font-medium">${app.sumAssured.toLocaleString()}</p></div>
+                    <div><span className="text-muted-foreground">Sum Assured:</span><p className="font-medium">{formatCurrency(app.sumAssured)}</p></div>
                     <div><span className="text-muted-foreground">Risk Score:</span><p className={`font-bold ${getRiskColor(app.riskScore)}`}>{app.riskScore}</p></div>
                     <div><span className="text-muted-foreground">Underwriter:</span><p className="font-medium">{app.underwriter}</p></div>
                   </div>
@@ -251,7 +253,7 @@ export const Underwriting: React.FC = () => {
                         <div className="flex items-center space-x-2"><User className="w-4 h-4 text-muted-foreground" /><span>{app.applicantName}</span></div>
                       </TableCell>
                       <TableCell className="hidden xl:table-cell">{app.productType}</TableCell>
-                      <TableCell>${app.sumAssured.toLocaleString()}</TableCell>
+                      <TableCell>{formatCurrency(app.sumAssured)}</TableCell>
                       <TableCell><span className={`font-bold ${getRiskColor(app.riskScore)}`}>{app.riskScore}</span></TableCell>
                       <TableCell>
                         <Badge className={getStatusBadge(app.status)}>

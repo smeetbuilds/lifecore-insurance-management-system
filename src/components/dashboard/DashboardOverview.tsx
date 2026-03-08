@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { MetricCard } from './MetricCard';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
@@ -62,10 +63,10 @@ const upcomingTasks = [
 ];
 
 const topAgents = [
-  { name: 'Sarah Johnson', policies: 187, premium: '$412K', avatar: 'SJ', growth: 12, streak: 5 },
-  { name: 'Mike Chen', policies: 156, premium: '$378K', avatar: 'MC', growth: 8, streak: 3 },
-  { name: 'Lisa Rodriguez', policies: 143, premium: '$345K', avatar: 'LR', growth: 15, streak: 7 },
-  { name: 'David Park', policies: 128, premium: '$298K', avatar: 'DP', growth: -3, streak: 0 },
+  { name: 'Sarah Johnson', policies: 187, premiumVal: 412000, avatar: 'SJ', growth: 12, streak: 5 },
+  { name: 'Mike Chen', policies: 156, premiumVal: 378000, avatar: 'MC', growth: 8, streak: 3 },
+  { name: 'Lisa Rodriguez', policies: 143, premiumVal: 345000, avatar: 'LR', growth: 15, streak: 7 },
+  { name: 'David Park', policies: 128, premiumVal: 298000, avatar: 'DP', growth: -3, streak: 0 },
 ];
 
 const monthlyTargets = [
@@ -110,6 +111,7 @@ export const DashboardOverview: React.FC = () => {
   const [liveTime, setLiveTime] = useState(new Date());
   const navigate = useNavigate();
   const { user } = useUser();
+  const { formatCurrency, currency } = useCurrency();
 
   // Live clock
   useEffect(() => {
@@ -119,7 +121,7 @@ export const DashboardOverview: React.FC = () => {
 
   const metrics = [
     { title: 'Total Policies Active', value: '12,847', subtitle: 'Across all product lines', icon: FileText, trend: { value: 3.2, isPositive: true }, variant: 'default' as const, spark: sparklineData.policies, sparkColor: 'hsl(213, 68%, 29%)' },
-    { title: 'Monthly Premium Income', value: '$2.3M', subtitle: 'Current month collection', icon: DollarSign, trend: { value: 8.1, isPositive: true }, variant: 'success' as const, spark: sparklineData.revenue, sparkColor: 'hsl(142, 71%, 45%)' },
+    { title: 'Monthly Premium Income', value: formatCurrency(2300000, true), subtitle: 'Current month collection', icon: DollarSign, trend: { value: 8.1, isPositive: true }, variant: 'success' as const, spark: sparklineData.revenue, sparkColor: 'hsl(142, 71%, 45%)' },
     { title: 'Pending Claims', value: '247', subtitle: 'Requiring attention', icon: Shield, trend: { value: -12.5, isPositive: true }, variant: 'warning' as const, spark: sparklineData.claims, sparkColor: 'hsl(34, 100%, 55%)' },
     { title: 'Active Customers', value: '8,924', subtitle: 'Registered customers', icon: Users, trend: { value: 5.7, isPositive: true }, variant: 'default' as const, spark: sparklineData.customers, sparkColor: 'hsl(213, 68%, 50%)' },
   ];
@@ -132,9 +134,9 @@ export const DashboardOverview: React.FC = () => {
   ];
 
   const recentActivities = [
-    { id: 1, type: 'policy', title: 'New Policy Issued', description: 'Term Life - John Smith - $500K', time: '2 hours ago', status: 'success' },
+    { id: 1, type: 'policy', title: 'New Policy Issued', description: `Term Life - John Smith - ${formatCurrency(500000, true)}`, time: '2 hours ago', status: 'success' },
     { id: 2, type: 'claim', title: 'Claim Investigation', description: 'Auto Accident - Policy #TL-2024-0156', time: '4 hours ago', status: 'warning' },
-    { id: 3, type: 'payment', title: 'Premium Payment Received', description: 'Monthly premium - $2,847.50', time: '6 hours ago', status: 'success' },
+    { id: 3, type: 'payment', title: 'Premium Payment Received', description: `Monthly premium - ${formatCurrency(2847)}`, time: '6 hours ago', status: 'success' },
     { id: 4, type: 'underwriting', title: 'Medical Review Required', description: 'Whole Life Application - Sarah Johnson', time: '8 hours ago', status: 'pending' },
     { id: 5, type: 'renewal', title: 'Policy Renewed', description: 'UL-2023-0234 - Robert Wilson', time: '10 hours ago', status: 'success' },
     { id: 6, type: 'customer', title: 'New Customer Registered', description: 'Emily Rodriguez - Premium Segment', time: '12 hours ago', status: 'success' },
@@ -284,8 +286,8 @@ export const DashboardOverview: React.FC = () => {
                     <span className="text-xs font-medium text-muted-foreground">{t.label}</span>
                   </div>
                   <div className="text-lg sm:text-xl font-bold">
-                    {t.unit ? `${t.unit === '$M' ? '$' : ''}${t.current}M` : t.current}
-                    <span className="text-xs font-normal text-muted-foreground ml-1">/ {t.unit ? `$${t.target}M` : t.target}</span>
+                    {t.unit ? formatCurrency(t.current * 1000000, true) : t.current}
+                    <span className="text-xs font-normal text-muted-foreground ml-1">/ {t.unit ? formatCurrency(t.target * 1000000, true) : t.target}</span>
                   </div>
                   <Progress value={Math.min(pct, 100)} className="h-1.5" />
                   <div className="flex items-center justify-between">
@@ -344,8 +346,8 @@ export const DashboardOverview: React.FC = () => {
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                   <XAxis dataKey="month" className="text-xs" tick={{ fill: 'hsl(213, 20%, 45%)', fontSize: 11 }} />
-                  <YAxis className="text-xs" tick={{ fill: 'hsl(213, 20%, 45%)', fontSize: 11 }} tickFormatter={(v) => `$${(v / 1000000).toFixed(1)}M`} />
-                  <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} formatter={(value: number) => [`$${(value / 1000).toFixed(0)}K`]} />
+                  <YAxis className="text-xs" tick={{ fill: 'hsl(213, 20%, 45%)', fontSize: 11 }} tickFormatter={(v) => formatCurrency(v, true)} />
+                  <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} formatter={(value: number) => [formatCurrency(value, true)]} />
                   <Area type="monotone" dataKey="premium" stroke="hsl(213, 68%, 29%)" fill="url(#premiumGrad)" strokeWidth={2} name="Premium" />
                   <Area type="monotone" dataKey="claims" stroke="hsl(0, 84%, 60%)" fill="url(#claimsGrad)" strokeWidth={2} name="Claims" />
                   <Area type="monotone" dataKey="profit" stroke="hsl(142, 71%, 45%)" fill="url(#profitGrad)" strokeWidth={2} name="Profit" />
@@ -571,7 +573,7 @@ export const DashboardOverview: React.FC = () => {
                   <p className="text-xs text-muted-foreground">{agent.policies} policies</p>
                 </div>
                 <div className="text-right">
-                  <span className="text-sm font-bold text-success">{agent.premium}</span>
+                  <span className="text-sm font-bold text-success">{formatCurrency(agent.premiumVal, true)}</span>
                   <div className={cn('text-[10px] font-medium', agent.growth >= 0 ? 'text-success' : 'text-destructive')}>
                     {agent.growth >= 0 ? '+' : ''}{agent.growth}%
                   </div>
@@ -671,11 +673,11 @@ export const DashboardOverview: React.FC = () => {
           <CardContent>
             <div className="space-y-3">
               {[
-                { region: 'North America', policies: 4250, premium: '$8.2M', growth: 12 },
-                { region: 'Europe', policies: 3100, premium: '$5.8M', growth: 8 },
-                { region: 'Asia Pacific', policies: 2800, premium: '$4.1M', growth: 22 },
-                { region: 'Latin America', policies: 1500, premium: '$2.3M', growth: 15 },
-                { region: 'Middle East & Africa', policies: 1197, premium: '$1.9M', growth: 5 },
+                { region: 'North America', policies: 4250, premiumVal: 8200000, growth: 12 },
+                { region: 'Europe', policies: 3100, premiumVal: 5800000, growth: 8 },
+                { region: 'Asia Pacific', policies: 2800, premiumVal: 4100000, growth: 22 },
+                { region: 'Latin America', policies: 1500, premiumVal: 2300000, growth: 15 },
+                { region: 'Middle East & Africa', policies: 1197, premiumVal: 1900000, growth: 5 },
               ].map((r, i) => (
                 <div key={i} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/30 transition-colors">
                   <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
@@ -689,7 +691,7 @@ export const DashboardOverview: React.FC = () => {
                     <Progress value={(r.policies / 4250) * 100} className="h-1.5" />
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <span className="text-sm font-bold">{r.premium}</span>
+                    <span className="text-sm font-bold">{formatCurrency(r.premiumVal, true)}</span>
                     <div className="text-[10px] text-success font-medium">+{r.growth}%</div>
                   </div>
                 </div>

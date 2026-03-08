@@ -57,6 +57,7 @@ import {
 import { useEntityModals } from '@/hooks/useEntityModals';
 import { fraudCaseSchema, validateFormData } from '@/lib/validationSchemas';
 import { toast } from '@/hooks/use-toast';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 interface FraudCase {
   id: string;
@@ -119,6 +120,7 @@ const emptyFraudCase: Omit<FraudCase, 'id'> = {
 };
 
 export const FraudDetection: React.FC = () => {
+  const { formatCurrency } = useCurrency();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [formData, setFormData] = useState<Omit<FraudCase, 'id'>>(emptyFraudCase);
@@ -378,7 +380,7 @@ export const FraudDetection: React.FC = () => {
                     </div>
                     <div>
                       <span className="text-muted-foreground">Amount:</span>
-                      <p className="font-medium">${fc.claimAmount.toLocaleString()}</p>
+                      <p className="font-medium">{formatCurrency(fc.claimAmount)}</p>
                     </div>
                   </div>
                   <div className="flex justify-end mt-3">
@@ -435,7 +437,7 @@ export const FraudDetection: React.FC = () => {
                         </span>
                       </TableCell>
                       <TableCell className="hidden xl:table-cell">{fc.fraudType}</TableCell>
-                      <TableCell>${fc.claimAmount.toLocaleString()}</TableCell>
+                      <TableCell>{formatCurrency(fc.claimAmount)}</TableCell>
                       <TableCell>
                         <Badge className={getStatusBadge(fc.status)}>
                           <div className="flex items-center space-x-1">

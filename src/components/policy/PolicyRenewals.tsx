@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { RefreshCw, Bell, Calendar, CheckCircle, AlertTriangle, Clock, DollarSign, Eye, Edit, Trash2, Plus, MoreHorizontal } from 'lucide-react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -102,6 +103,7 @@ const emptyRenewal: Omit<RenewalPolicy, 'id'> = {
 };
 
 export const PolicyRenewals: React.FC = () => {
+  const { formatCurrency } = useCurrency();
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [formData, setFormData] = useState<Omit<RenewalPolicy, 'id'>>(emptyRenewal);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -304,7 +306,7 @@ export const PolicyRenewals: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Revenue</p>
-                <p className="text-lg sm:text-2xl font-bold text-primary">$48.2K</p>
+                <p className="text-lg sm:text-2xl font-bold text-primary">{formatCurrency(48200, true)}</p>
               </div>
               <DollarSign className="w-6 h-6 sm:w-8 sm:h-8 text-primary hidden sm:block" />
             </div>
@@ -359,11 +361,11 @@ export const PolicyRenewals: React.FC = () => {
                 <div className="grid grid-cols-2 gap-2 text-xs mb-3">
                   <div>
                     <span className="text-muted-foreground">Current:</span>
-                    <p className="font-medium">${renewal.currentPremium.toLocaleString()}</p>
+                    <p className="font-medium">{formatCurrency(renewal.currentPremium)}</p>
                   </div>
                   <div>
                     <span className="text-muted-foreground">Renewal:</span>
-                    <p className="font-medium">${renewal.renewalPremium.toLocaleString()}</p>
+                    <p className="font-medium">{formatCurrency(renewal.renewalPremium)}</p>
                   </div>
                   <div>
                     <span className="text-muted-foreground">Days Left:</span>
@@ -434,8 +436,8 @@ export const PolicyRenewals: React.FC = () => {
                       </div>
                     </TableCell>
                     <TableCell>{renewal.customerName}</TableCell>
-                    <TableCell>${renewal.currentPremium.toLocaleString()}</TableCell>
-                    <TableCell>${renewal.renewalPremium.toLocaleString()}</TableCell>
+                    <TableCell>{formatCurrency(renewal.currentPremium)}</TableCell>
+                    <TableCell>{formatCurrency(renewal.renewalPremium)}</TableCell>
                     <TableCell>
                       <span className={getPremiumChangeColor(renewal.currentPremium, renewal.renewalPremium)}>
                         {calculatePremiumChange(renewal.currentPremium, renewal.renewalPremium)}

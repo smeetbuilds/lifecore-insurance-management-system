@@ -17,6 +17,7 @@ import {
   Plus
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -121,6 +122,7 @@ const emptyPremium: Omit<Premium, 'id'> = {
 };
 
 export const PremiumManagement: React.FC = () => {
+  const { formatCurrency } = useCurrency();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [formData, setFormData] = useState<Omit<Premium, 'id'>>(emptyPremium);
@@ -344,7 +346,7 @@ export const PremiumManagement: React.FC = () => {
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
                       <span className="text-muted-foreground">Amount:</span>
-                      <p className="font-medium">${premium.premiumAmount.toLocaleString()}</p>
+                      <p className="font-medium">{formatCurrency(premium.premiumAmount)}</p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Due Date:</span>
@@ -407,7 +409,7 @@ export const PremiumManagement: React.FC = () => {
                     <TableRow key={premium.id}>
                       <TableCell className="font-medium">{premium.policyNumber}</TableCell>
                       <TableCell>{premium.customerName}</TableCell>
-                      <TableCell>${premium.premiumAmount.toLocaleString()}</TableCell>
+                      <TableCell>{formatCurrency(premium.premiumAmount)}</TableCell>
                       <TableCell>
                         <div className="flex items-center space-x-2">
                           <Calendar className="w-4 h-4 text-muted-foreground" />
