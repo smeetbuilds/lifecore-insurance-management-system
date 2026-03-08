@@ -267,8 +267,8 @@ export const CustomerManagement: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs mb-3">
                   <div><span className="text-muted-foreground">Policies:</span><p className="font-medium">{customer.totalPolicies}</p></div>
-                  <div><span className="text-muted-foreground">Premium:</span><p className="font-medium">${customer.totalPremium.toLocaleString()}</p></div>
-                  <div><span className="text-muted-foreground">LTV:</span><p className="font-medium">${customer.lifetimeValue.toLocaleString()}</p></div>
+                  <div><span className="text-muted-foreground">Premium:</span><p className="font-medium">{formatCurrency(customer.totalPremium)}</p></div>
+                  <div><span className="text-muted-foreground">LTV:</span><p className="font-medium">{formatCurrency(customer.lifetimeValue)}</p></div>
                   <div><span className="text-muted-foreground">Last Contact:</span><p className="font-medium">{daysSince(customer.lastContact)}</p></div>
                 </div>
                 <div className="flex justify-between items-center">
