@@ -224,10 +224,9 @@ export const useGlobalSearch = () => {
 
   const categories: { value: SearchCategory; label: string; count: number }[] = useMemo(() => {
     if (!query.trim()) return [];
-    const lowerQuery = query.toLowerCase();
+    const q = query.trim();
     const allItems = searchableItems.filter(item =>
-      item.title.toLowerCase().includes(lowerQuery) ||
-      item.description.toLowerCase().includes(lowerQuery)
+      fuzzyScore(q, item.title) !== -1 || fuzzyScore(q, item.description) !== -1
     );
     const counts: Record<string, number> = {};
     allItems.forEach(item => { counts[item.category] = (counts[item.category] || 0) + 1; });
