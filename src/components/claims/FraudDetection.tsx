@@ -380,7 +380,7 @@ export const FraudDetection: React.FC = () => {
                     </div>
                     <div>
                       <span className="text-muted-foreground">Amount:</span>
-                      <p className="font-medium">${fc.claimAmount.toLocaleString()}</p>
+                      <p className="font-medium">{formatCurrency(fc.claimAmount)}</p>
                     </div>
                   </div>
                   <div className="flex justify-end mt-3">
