@@ -255,7 +255,7 @@ export const InsuranceAccounting: React.FC = () => {
                 <div className="h-[140px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <RPieChart>
-                      <Pie data={agingAnalysis} cx="50%" cy="50%" innerRadius={35} outerRadius={60} paddingAngle={2} dataKey="pct">
+                      <Pie data={agingAnalysis} cx="50%" cy="50%" innerRadius={35} outerRadius={60} paddingAngle={2} dataKey="pct" onClick={handleAgingClick} style={{ cursor: 'pointer' }}>
                         {agingAnalysis.map((e, i) => <Cell key={i} fill={e.color} />)}
                       </Pie>
                       <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
@@ -264,14 +264,17 @@ export const InsuranceAccounting: React.FC = () => {
                 </div>
                 <div className="space-y-2 mt-2">
                   {agingAnalysis.map(a => (
-                    <div key={a.bucket} className="flex items-center justify-between">
+                    <div key={a.bucket} className="flex items-center justify-between cursor-pointer hover:bg-muted/50 p-1 rounded transition-colors" onClick={() => handleAgingClick(a)}>
                       <div className="flex items-center gap-2">
                         <div className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: a.color }} />
                         <span className="text-xs">{a.bucket}</span>
                       </div>
-                      <div className="text-right">
-                        <span className="text-xs font-medium">{formatCurrency(a.amount, true)}</span>
-                        <span className="text-[10px] text-muted-foreground ml-1">({a.pct}%)</span>
+                      <div className="flex items-center gap-2">
+                        <div className="text-right">
+                          <span className="text-xs font-medium">{formatCurrency(a.amount, true)}</span>
+                          <span className="text-[10px] text-muted-foreground ml-1">({a.pct}%)</span>
+                        </div>
+                        <ChevronRight className="w-3 h-3 text-muted-foreground" />
                       </div>
                     </div>
                   ))}
