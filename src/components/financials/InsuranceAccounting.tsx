@@ -86,6 +86,7 @@ const mockAccounts: AccountEntry[] = [
 
 export const InsuranceAccounting: React.FC = () => {
   const [periodFilter, setPeriodFilter] = useState('current-quarter');
+  const { formatCurrency } = useCurrency();
 
   return (
     <div className="space-y-4 sm:space-y-6">
