@@ -1,52 +1,31 @@
 import React, { useState } from 'react';
 import { 
-  DollarSign, 
-  FileText, 
-  Shield, 
-  Users, 
-  TrendingUp, 
-  AlertTriangle,
-  CheckCircle,
-  Clock,
-  ArrowUpRight,
-  ArrowDownRight,
-  Activity,
-  Target,
-  Briefcase,
-  Calendar,
-  BarChart3,
-  PieChart
+  DollarSign, FileText, Shield, Users, TrendingUp, AlertTriangle,
+  CheckCircle, Clock, ArrowUpRight, ArrowDownRight, Activity, Target,
+  Calendar, BarChart3, PieChart, Zap, Plus, UserPlus, FileCheck,
+  Wallet, PhoneCall, ArrowRight, Sparkles
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { MetricCard } from './MetricCard';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
+import { useUser } from '@/contexts/UserContext';
 import {
-  AreaChart,
-  Area,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart as RePieChart,
-  Pie,
-  Cell
+  AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
+  ResponsiveContainer, PieChart as RePieChart, Pie, Cell, LineChart, Line, Legend
 } from 'recharts';
 
 const revenueData = [
-  { month: 'Jan', premium: 1800000, claims: 620000 },
-  { month: 'Feb', premium: 1950000, claims: 580000 },
-  { month: 'Mar', premium: 2100000, claims: 710000 },
-  { month: 'Apr', premium: 2050000, claims: 650000 },
-  { month: 'May', premium: 2200000, claims: 690000 },
-  { month: 'Jun', premium: 2300000, claims: 720000 },
-  { month: 'Jul', premium: 2450000, claims: 680000 },
+  { month: 'Jan', premium: 1800000, claims: 620000, profit: 1180000 },
+  { month: 'Feb', premium: 1950000, claims: 580000, profit: 1370000 },
+  { month: 'Mar', premium: 2100000, claims: 710000, profit: 1390000 },
+  { month: 'Apr', premium: 2050000, claims: 650000, profit: 1400000 },
+  { month: 'May', premium: 2200000, claims: 690000, profit: 1510000 },
+  { month: 'Jun', premium: 2300000, claims: 720000, profit: 1580000 },
+  { month: 'Jul', premium: 2450000, claims: 680000, profit: 1770000 },
 ];
 
 const policyDistribution = [
@@ -74,48 +53,46 @@ const upcomingTasks = [
 ];
 
 const topAgents = [
-  { name: 'Sarah Johnson', policies: 187, premium: '$412K', avatar: 'SJ' },
-  { name: 'Mike Chen', policies: 156, premium: '$378K', avatar: 'MC' },
-  { name: 'Lisa Rodriguez', policies: 143, premium: '$345K', avatar: 'LR' },
-  { name: 'David Park', policies: 128, premium: '$298K', avatar: 'DP' },
+  { name: 'Sarah Johnson', policies: 187, premium: '$412K', avatar: 'SJ', growth: 12 },
+  { name: 'Mike Chen', policies: 156, premium: '$378K', avatar: 'MC', growth: 8 },
+  { name: 'Lisa Rodriguez', policies: 143, premium: '$345K', avatar: 'LR', growth: 15 },
+  { name: 'David Park', policies: 128, premium: '$298K', avatar: 'DP', growth: -3 },
+];
+
+const monthlyTargets = [
+  { label: 'New Policies', current: 342, target: 400, icon: FileText },
+  { label: 'Premium Collection', current: 2.3, target: 2.8, unit: '$M', icon: Wallet },
+  { label: 'Claims Resolved', current: 156, target: 200, icon: CheckCircle },
+  { label: 'New Customers', current: 89, target: 120, icon: UserPlus },
+];
+
+const weeklyTrend = [
+  { day: 'Mon', policies: 12, claims: 5, customers: 3 },
+  { day: 'Tue', policies: 18, claims: 8, customers: 7 },
+  { day: 'Wed', policies: 15, claims: 4, customers: 5 },
+  { day: 'Thu', policies: 22, claims: 6, customers: 9 },
+  { day: 'Fri', policies: 28, claims: 10, customers: 11 },
+  { day: 'Sat', policies: 8, claims: 2, customers: 4 },
+  { day: 'Sun', policies: 5, claims: 1, customers: 2 },
 ];
 
 export const DashboardOverview: React.FC = () => {
   const [chartPeriod, setChartPeriod] = useState('7d');
+  const navigate = useNavigate();
+  const { user } = useUser();
 
   const metrics = [
-    {
-      title: 'Total Policies Active',
-      value: '12,847',
-      subtitle: 'Across all product lines',
-      icon: FileText,
-      trend: { value: 3.2, isPositive: true },
-      variant: 'default' as const
-    },
-    {
-      title: 'Monthly Premium Income',
-      value: '$2.3M',
-      subtitle: 'Current month collection',
-      icon: DollarSign,
-      trend: { value: 8.1, isPositive: true },
-      variant: 'success' as const
-    },
-    {
-      title: 'Pending Claims',
-      value: '247',
-      subtitle: 'Requiring attention',
-      icon: Shield,
-      trend: { value: -12.5, isPositive: true },
-      variant: 'warning' as const
-    },
-    {
-      title: 'Active Customers',
-      value: '8,924',
-      subtitle: 'Registered customers',
-      icon: Users,
-      trend: { value: 5.7, isPositive: true },
-      variant: 'default' as const
-    }
+    { title: 'Total Policies Active', value: '12,847', subtitle: 'Across all product lines', icon: FileText, trend: { value: 3.2, isPositive: true }, variant: 'default' as const },
+    { title: 'Monthly Premium Income', value: '$2.3M', subtitle: 'Current month collection', icon: DollarSign, trend: { value: 8.1, isPositive: true }, variant: 'success' as const },
+    { title: 'Pending Claims', value: '247', subtitle: 'Requiring attention', icon: Shield, trend: { value: -12.5, isPositive: true }, variant: 'warning' as const },
+    { title: 'Active Customers', value: '8,924', subtitle: 'Registered customers', icon: Users, trend: { value: 5.7, isPositive: true }, variant: 'default' as const },
+  ];
+
+  const quickActions = [
+    { label: 'New Policy', icon: Plus, color: 'bg-primary text-primary-foreground', path: '/policy-admin/new-policy' },
+    { label: 'File Claim', icon: FileCheck, color: 'bg-warning text-warning-foreground', path: '/claims/processing' },
+    { label: 'Add Customer', icon: UserPlus, color: 'bg-success text-success-foreground', path: '/crm/customers' },
+    { label: 'Call Center', icon: PhoneCall, color: 'bg-secondary text-secondary-foreground', path: '/crm/communications' },
   ];
 
   const recentActivities = [
@@ -137,12 +114,12 @@ export const DashboardOverview: React.FC = () => {
   };
 
   const getStatusBadge = (status: string) => {
-    const variants = {
+    const variants: Record<string, string> = {
       success: 'bg-success/10 text-success border-success/20',
       warning: 'bg-warning/10 text-warning border-warning/20',
-      pending: 'bg-muted text-muted-foreground border-border'
+      pending: 'bg-muted text-muted-foreground border-border',
     };
-    return variants[status as keyof typeof variants] || variants.pending;
+    return variants[status] || variants.pending;
   };
 
   const getPriorityColor = (priority: string) => {
@@ -154,43 +131,109 @@ export const DashboardOverview: React.FC = () => {
     }
   };
 
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good Morning';
+    if (hour < 17) return 'Good Afternoon';
+    return 'Good Evening';
+  };
+
   return (
-    <div className="space-y-responsive animate-fade-in">
-      {/* Page Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 mb-4 sm:mb-8">
-        <div className="space-y-0.5 sm:space-y-1">
-          <h1 className="text-h1 text-foreground">Dashboard Overview</h1>
-          <p className="text-responsive-md text-muted-foreground">
-            Monitor your insurance operations and key performance indicators
-          </p>
+    <div className="space-y-4 sm:space-y-6 animate-fade-in">
+      {/* Welcome Banner */}
+      <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-primary to-primary/80 text-primary-foreground p-4 sm:p-6 md:p-8">
+        <div className="relative z-10">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold flex items-center gap-2">
+                {getGreeting()}, {user.name.split(' ')[0]}
+                <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-secondary animate-pulse" />
+              </h1>
+              <p className="text-primary-foreground/80 text-sm sm:text-base mt-1">
+                Here's what's happening with your insurance operations today.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground animate-pulse">
+                <Activity className="w-3 h-3 mr-1" />
+                Live
+              </Badge>
+              <Badge variant="outline" className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-xs">
+                {new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+              </Badge>
+            </div>
+          </div>
+
+          {/* Quick Action Buttons */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-4 sm:mt-6">
+            {quickActions.map((action) => (
+              <Button
+                key={action.label}
+                variant="secondary"
+                className="bg-primary-foreground/15 hover:bg-primary-foreground/25 text-primary-foreground border-0 h-auto py-3 flex flex-col items-center gap-1.5 backdrop-blur-sm transition-all hover:scale-[1.02]"
+                onClick={() => navigate(action.path)}
+              >
+                <action.icon className="w-5 h-5" />
+                <span className="text-xs font-medium">{action.label}</span>
+              </Button>
+            ))}
+          </div>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <Badge 
-            variant="outline" 
-            className="bg-success/10 text-success border-success/20 animate-pulse"
-          >
-            <Activity className="w-3 h-3 mr-1" />
-            Live
-          </Badge>
-          <Badge variant="secondary" className="text-xs">
-            Updated: {new Date().toLocaleTimeString()}
-          </Badge>
-        </div>
+        {/* Decorative elements */}
+        <div className="absolute top-0 right-0 w-64 h-64 bg-primary-foreground/5 rounded-full -translate-y-1/2 translate-x-1/3" />
+        <div className="absolute bottom-0 left-1/4 w-32 h-32 bg-primary-foreground/5 rounded-full translate-y-1/2" />
       </div>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-responsive animate-slide-up">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 md:gap-4 animate-slide-up">
         {metrics.map((metric, index) => (
-          <MetricCard 
-            key={index} 
-            {...metric} 
-            className="hover:shadow-floating transition-all duration-300"
-          />
+          <MetricCard key={index} {...metric} className="hover:shadow-floating transition-all duration-300" />
         ))}
       </div>
 
-      {/* Revenue Chart + Claims Pipeline */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-responsive">
+      {/* Monthly Targets */}
+      <Card className="card-enhanced">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-3">
+            <div className="p-2 bg-secondary/10 rounded-lg">
+              <Target className="w-5 h-5 text-secondary" />
+            </div>
+            <div>
+              <span className="text-base sm:text-lg">Monthly Targets</span>
+              <p className="text-xs text-muted-foreground font-normal mt-0.5">Track your progress this month</p>
+            </div>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+            {monthlyTargets.map((t, i) => {
+              const pct = Math.round(((t.unit ? t.current : t.current) / t.target) * 100);
+              return (
+                <div key={i} className="p-3 rounded-lg bg-muted/30 border space-y-2 hover-lift">
+                  <div className="flex items-center gap-2">
+                    <t.icon className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-xs font-medium text-muted-foreground">{t.label}</span>
+                  </div>
+                  <div className="text-lg sm:text-xl font-bold">
+                    {t.unit ? `${t.unit === '$M' ? '$' : ''}${t.current}M` : t.current}
+                    <span className="text-xs font-normal text-muted-foreground ml-1">/ {t.unit ? `$${t.target}M` : t.target}</span>
+                  </div>
+                  <Progress value={Math.min(pct, 100)} className="h-1.5" />
+                  <div className="flex items-center justify-between">
+                    <span className={cn('text-xs font-semibold', pct >= 80 ? 'text-success' : pct >= 50 ? 'text-warning' : 'text-destructive')}>
+                      {pct}%
+                    </span>
+                    {pct >= 80 ? <CheckCircle className="w-3.5 h-3.5 text-success" /> : <Clock className="w-3.5 h-3.5 text-muted-foreground" />}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Revenue Chart + Policy Distribution */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
         <Card className="xl:col-span-2 card-enhanced">
           <CardHeader className="pb-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -199,19 +242,13 @@ export const DashboardOverview: React.FC = () => {
                   <BarChart3 className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <span className="text-responsive-lg">Revenue vs Claims</span>
-                  <p className="text-sm text-muted-foreground font-normal mt-0.5">Premium income & claim payouts</p>
+                  <span className="text-base sm:text-lg">Revenue vs Claims</span>
+                  <p className="text-xs text-muted-foreground font-normal mt-0.5">Premium income & claim payouts</p>
                 </div>
               </CardTitle>
               <div className="flex gap-1">
                 {['7d', '30d', '90d', '1y'].map(period => (
-                  <Button
-                    key={period}
-                    variant={chartPeriod === period ? 'default' : 'ghost'}
-                    size="sm"
-                    className="text-xs h-7 px-2"
-                    onClick={() => setChartPeriod(period)}
-                  >
+                  <Button key={period} variant={chartPeriod === period ? 'default' : 'ghost'} size="sm" className="text-xs h-7 px-2" onClick={() => setChartPeriod(period)}>
                     {period}
                   </Button>
                 ))}
@@ -233,45 +270,28 @@ export const DashboardOverview: React.FC = () => {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                  <XAxis dataKey="month" className="text-xs" tick={{ fill: 'hsl(213, 20%, 45%)' }} />
-                  <YAxis className="text-xs" tick={{ fill: 'hsl(213, 20%, 45%)' }} tickFormatter={(v) => `$${(v / 1000000).toFixed(1)}M`} />
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: 'hsl(var(--card))', 
-                      border: '1px solid hsl(var(--border))',
-                      borderRadius: '8px',
-                      fontSize: '12px'
-                    }}
-                    formatter={(value: number) => [`$${(value / 1000).toFixed(0)}K`]}
-                  />
+                  <XAxis dataKey="month" className="text-xs" tick={{ fill: 'hsl(213, 20%, 45%)', fontSize: 11 }} />
+                  <YAxis className="text-xs" tick={{ fill: 'hsl(213, 20%, 45%)', fontSize: 11 }} tickFormatter={(v) => `$${(v / 1000000).toFixed(1)}M`} />
+                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} formatter={(value: number) => [`$${(value / 1000).toFixed(0)}K`]} />
                   <Area type="monotone" dataKey="premium" stroke="hsl(213, 68%, 29%)" fill="url(#premiumGrad)" strokeWidth={2} name="Premium" />
                   <Area type="monotone" dataKey="claims" stroke="hsl(0, 84%, 60%)" fill="url(#claimsGrad)" strokeWidth={2} name="Claims" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
             <div className="flex items-center justify-center gap-6 mt-2 text-xs text-muted-foreground">
-              <div className="flex items-center gap-1.5">
-                <div className="w-3 h-1 rounded-full bg-primary" />
-                Premium Income
-              </div>
-              <div className="flex items-center gap-1.5">
-                <div className="w-3 h-1 rounded-full bg-destructive" />
-                Claims Paid
-              </div>
+              <div className="flex items-center gap-1.5"><div className="w-3 h-1 rounded-full bg-primary" />Premium Income</div>
+              <div className="flex items-center gap-1.5"><div className="w-3 h-1 rounded-full bg-destructive" />Claims Paid</div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Policy Distribution Pie */}
         <Card className="card-enhanced">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-3">
-              <div className="p-2 bg-secondary/10 rounded-lg">
-                <PieChart className="w-5 h-5 text-secondary" />
-              </div>
+              <div className="p-2 bg-secondary/10 rounded-lg"><PieChart className="w-5 h-5 text-secondary" /></div>
               <div>
-                <span className="text-responsive-lg">Policy Mix</span>
-                <p className="text-sm text-muted-foreground font-normal mt-0.5">By product type</p>
+                <span className="text-base sm:text-lg">Policy Mix</span>
+                <p className="text-xs text-muted-foreground font-normal mt-0.5">By product type</p>
               </div>
             </CardTitle>
           </CardHeader>
@@ -279,27 +299,10 @@ export const DashboardOverview: React.FC = () => {
             <div className="h-[160px] sm:h-[180px] md:h-[200px]">
               <ResponsiveContainer width="100%" height="100%">
                 <RePieChart>
-                  <Pie
-                    data={policyDistribution}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={50}
-                    outerRadius={80}
-                    paddingAngle={3}
-                    dataKey="value"
-                  >
-                    {policyDistribution.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
+                  <Pie data={policyDistribution} cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={3} dataKey="value">
+                    {policyDistribution.map((entry, index) => (<Cell key={`cell-${index}`} fill={entry.color} />))}
                   </Pie>
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: 'hsl(var(--card))', 
-                      border: '1px solid hsl(var(--border))',
-                      borderRadius: '8px',
-                      fontSize: '12px'
-                    }}
-                  />
+                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
                 </RePieChart>
               </ResponsiveContainer>
             </div>
@@ -316,15 +319,46 @@ export const DashboardOverview: React.FC = () => {
         </Card>
       </div>
 
-      {/* Claims Pipeline + Upcoming Tasks + Top Agents */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-responsive">
+      {/* Weekly Trend + Claims Pipeline + Tasks */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
+        {/* Weekly Trend Chart */}
+        <Card className="card-enhanced">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-3">
+              <div className="p-2 bg-success/10 rounded-lg"><Zap className="w-5 h-5 text-success" /></div>
+              <div>
+                <span className="text-base sm:text-lg">This Week</span>
+                <p className="text-xs text-muted-foreground font-normal mt-0.5">Daily activity breakdown</p>
+              </div>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[180px] sm:h-[200px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={weeklyTrend} margin={{ top: 5, right: 5, left: -15, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                  <XAxis dataKey="day" tick={{ fontSize: 10, fill: 'hsl(213, 20%, 45%)' }} />
+                  <YAxis tick={{ fontSize: 10, fill: 'hsl(213, 20%, 45%)' }} />
+                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '11px' }} />
+                  <Bar dataKey="policies" fill="hsl(213, 68%, 29%)" radius={[4, 4, 0, 0]} name="Policies" />
+                  <Bar dataKey="claims" fill="hsl(34, 100%, 55%)" radius={[4, 4, 0, 0]} name="Claims" />
+                  <Bar dataKey="customers" fill="hsl(142, 71%, 45%)" radius={[4, 4, 0, 0]} name="Customers" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="flex items-center justify-center gap-4 mt-2 text-xs text-muted-foreground flex-wrap">
+              <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded bg-primary" />Policies</div>
+              <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded bg-secondary" />Claims</div>
+              <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded bg-success" />Customers</div>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Claims Pipeline */}
         <Card className="card-enhanced">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-3">
-              <div className="p-2 bg-warning/10 rounded-lg">
-                <Shield className="w-5 h-5 text-warning" />
-              </div>
+              <div className="p-2 bg-warning/10 rounded-lg"><Shield className="w-5 h-5 text-warning" /></div>
               <div>
                 <span className="text-base sm:text-lg">Claims Pipeline</span>
                 <p className="text-xs text-muted-foreground font-normal mt-0.5">Current status breakdown</p>
@@ -346,12 +380,13 @@ export const DashboardOverview: React.FC = () => {
                 </div>
               </div>
             ))}
-            <div className="pt-2 border-t">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Total Claims</span>
-                <span className="font-bold">247</span>
-              </div>
+            <div className="pt-2 border-t flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">Total Claims</span>
+              <span className="font-bold">247</span>
             </div>
+            <Button variant="ghost" size="sm" className="w-full text-xs text-primary" onClick={() => navigate('/claims/processing')}>
+              View All Claims <ArrowRight className="w-3 h-3 ml-1" />
+            </Button>
           </CardContent>
         </Card>
 
@@ -359,9 +394,7 @@ export const DashboardOverview: React.FC = () => {
         <Card className="card-enhanced">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-3">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <Calendar className="w-5 h-5 text-primary" />
-              </div>
+              <div className="p-2 bg-primary/10 rounded-lg"><Calendar className="w-5 h-5 text-primary" /></div>
               <div>
                 <span className="text-base sm:text-lg">Upcoming Tasks</span>
                 <p className="text-xs text-muted-foreground font-normal mt-0.5">Action items for your team</p>
@@ -370,11 +403,7 @@ export const DashboardOverview: React.FC = () => {
           </CardHeader>
           <CardContent className="space-y-2">
             {upcomingTasks.map((task, index) => (
-              <div 
-                key={task.id}
-                className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-all cursor-pointer group animate-fade-in"
-                style={{ animationDelay: `${index * 60}ms` }}
-              >
+              <div key={task.id} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-all cursor-pointer group animate-fade-in" style={{ animationDelay: `${index * 60}ms` }}>
                 <div className="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0 group-hover:scale-150 transition-transform" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate group-hover:text-primary transition-colors">{task.title}</p>
@@ -385,20 +414,20 @@ export const DashboardOverview: React.FC = () => {
                 </Badge>
               </div>
             ))}
-            <Button variant="ghost" size="sm" className="w-full mt-2 text-xs text-primary">
-              View All Tasks
-              <ArrowUpRight className="w-3 h-3 ml-1" />
+            <Button variant="ghost" size="sm" className="w-full mt-2 text-xs text-primary" onClick={() => navigate('/crm/tasks')}>
+              View All Tasks <ArrowRight className="w-3 h-3 ml-1" />
             </Button>
           </CardContent>
         </Card>
+      </div>
 
-        {/* Top Performing Agents */}
+      {/* Top Agents + Performance + Activities */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
+        {/* Top Agents */}
         <Card className="card-enhanced">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-3">
-              <div className="p-2 bg-success/10 rounded-lg">
-                <Target className="w-5 h-5 text-success" />
-              </div>
+              <div className="p-2 bg-success/10 rounded-lg"><Target className="w-5 h-5 text-success" /></div>
               <div>
                 <span className="text-base sm:text-lg">Top Agents</span>
                 <p className="text-xs text-muted-foreground font-normal mt-0.5">This month's leaders</p>
@@ -409,13 +438,8 @@ export const DashboardOverview: React.FC = () => {
             {topAgents.map((agent, index) => (
               <div key={agent.name} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/30 transition-colors animate-fade-in" style={{ animationDelay: `${index * 80}ms` }}>
                 <div className="relative">
-                  <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
-                    {agent.avatar}
-                  </div>
-                  <div className={cn(
-                    'absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold',
-                    index === 0 ? 'bg-secondary text-secondary-foreground' : 'bg-muted text-muted-foreground'
-                  )}>
+                  <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">{agent.avatar}</div>
+                  <div className={cn('absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold', index === 0 ? 'bg-secondary text-secondary-foreground' : 'bg-muted text-muted-foreground')}>
                     {index + 1}
                   </div>
                 </div>
@@ -423,67 +447,52 @@ export const DashboardOverview: React.FC = () => {
                   <p className="text-sm font-medium truncate">{agent.name}</p>
                   <p className="text-xs text-muted-foreground">{agent.policies} policies</p>
                 </div>
-                <span className="text-sm font-bold text-success">{agent.premium}</span>
+                <div className="text-right">
+                  <span className="text-sm font-bold text-success">{agent.premium}</span>
+                  <div className={cn('text-[10px] font-medium', agent.growth >= 0 ? 'text-success' : 'text-destructive')}>
+                    {agent.growth >= 0 ? '+' : ''}{agent.growth}%
+                  </div>
+                </div>
               </div>
             ))}
+            <Button variant="ghost" size="sm" className="w-full text-xs text-primary" onClick={() => navigate('/crm/agents')}>
+              View All Agents <ArrowRight className="w-3 h-3 ml-1" />
+            </Button>
           </CardContent>
         </Card>
-      </div>
 
-      {/* Performance Indicators + Recent Activities */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-responsive">
         {/* Performance Indicators */}
-        <Card className="xl:col-span-2 card-enhanced">
+        <Card className="xl:col-span-1 card-enhanced">
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-3">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <TrendingUp className="w-5 h-5 text-primary" />
-              </div>
+              <div className="p-2 bg-primary/10 rounded-lg"><TrendingUp className="w-5 h-5 text-primary" /></div>
               <div>
-                <span className="text-responsive-lg">Performance Indicators</span>
-                <p className="text-sm text-muted-foreground font-normal mt-1">
-                  Key operational metrics and targets
-                </p>
+                <span className="text-base sm:text-lg">Performance</span>
+                <p className="text-xs text-muted-foreground font-normal mt-0.5">Key operational metrics</p>
               </div>
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-4">
             {[
-              { label: 'Claims Processing Efficiency', value: 87, target: 85, color: 'success' },
-              { label: 'Policy Renewal Rate', value: 92, target: 90, color: 'success' },
-              { label: 'Customer Satisfaction', value: 94, target: 88, color: 'success' },
-              { label: 'Underwriting Turnaround', value: 76, target: 80, color: 'warning' },
-              { label: 'First Contact Resolution', value: 88, target: 85, color: 'success' },
+              { label: 'Claims Efficiency', value: 87, target: 85 },
+              { label: 'Renewal Rate', value: 92, target: 90 },
+              { label: 'Customer Satisfaction', value: 94, target: 88 },
+              { label: 'UW Turnaround', value: 76, target: 80 },
+              { label: 'FCR', value: 88, target: 85 },
             ].map((metric, index) => (
-              <div key={index} className="space-y-3 group">
+              <div key={index} className="space-y-1.5 group">
                 <div className="flex justify-between items-center">
-                  <span className="font-medium text-responsive-md">{metric.label}</span>
-                  <div className="text-right flex items-center gap-2">
-                    <span className={cn(
-                      'font-bold text-sm',
-                      metric.value >= metric.target ? 'text-success' : 'text-warning'
-                    )}>
+                  <span className="text-xs sm:text-sm font-medium">{metric.label}</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className={cn('font-bold text-xs', metric.value >= metric.target ? 'text-success' : 'text-warning')}>
                       {metric.value}%
                     </span>
-                    {metric.value >= metric.target ? (
-                      <ArrowUpRight className="w-3.5 h-3.5 text-success" />
-                    ) : (
-                      <ArrowDownRight className="w-3.5 h-3.5 text-warning" />
-                    )}
-                    <span className="text-muted-foreground text-xs">
-                      Target: {metric.target}%
-                    </span>
+                    {metric.value >= metric.target ? <ArrowUpRight className="w-3 h-3 text-success" /> : <ArrowDownRight className="w-3 h-3 text-warning" />}
                   </div>
                 </div>
                 <div className="relative">
-                  <Progress 
-                    value={metric.value} 
-                    className="h-2 bg-muted transition-all duration-300 group-hover:h-3" 
-                  />
-                  <div 
-                    className="absolute top-0 w-0.5 h-2 bg-destructive/60 transition-all duration-300 group-hover:h-3"
-                    style={{ left: `${metric.target}%` }}
-                  />
+                  <Progress value={metric.value} className="h-1.5" />
+                  <div className="absolute top-0 w-0.5 h-1.5 bg-destructive/60" style={{ left: `${metric.target}%` }} />
                 </div>
               </div>
             ))}
@@ -492,54 +501,31 @@ export const DashboardOverview: React.FC = () => {
 
         {/* Recent Activities */}
         <Card className="card-enhanced">
-          <CardHeader className="pb-4">
+          <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-3">
-              <div className="p-2 bg-secondary/10 rounded-lg">
-                <Clock className="w-5 h-5 text-secondary" />
-              </div>
+              <div className="p-2 bg-secondary/10 rounded-lg"><Clock className="w-5 h-5 text-secondary" /></div>
               <div>
-                <span className="text-responsive-lg">Recent Activities</span>
-                <p className="text-sm text-muted-foreground font-normal mt-1">
-                  Latest system activities
-                </p>
+                <span className="text-base sm:text-lg">Recent Activities</span>
+                <p className="text-xs text-muted-foreground font-normal mt-0.5">Latest system activities</p>
               </div>
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-2">
             {recentActivities.map((activity, index) => (
-              <div 
-                key={activity.id} 
-                className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-muted/30 transition-all duration-200 cursor-pointer group animate-fade-in"
-                style={{ animationDelay: `${index * 80}ms` }}
-              >
+              <div key={activity.id} className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted/30 transition-all cursor-pointer group animate-fade-in" style={{ animationDelay: `${index * 80}ms` }}>
                 <div className="mt-0.5 p-1.5 rounded-lg bg-card border group-hover:scale-110 transition-transform">
                   {getStatusIcon(activity.status)}
                 </div>
                 <div className="flex-1 min-w-0 space-y-0.5">
-                  <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
-                    {activity.title}
-                  </p>
-                  <p className="text-xs text-muted-foreground line-clamp-1">
-                    {activity.description}
-                  </p>
+                  <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors truncate">{activity.title}</p>
+                  <p className="text-xs text-muted-foreground truncate">{activity.description}</p>
                   <div className="flex items-center justify-between">
-                    <p className="text-[10px] text-muted-foreground">
-                      {activity.time}
-                    </p>
-                    <Badge 
-                      variant="outline" 
-                      className={cn('text-[10px] py-0', getStatusBadge(activity.status))}
-                    >
-                      {activity.status}
-                    </Badge>
+                    <p className="text-[10px] text-muted-foreground">{activity.time}</p>
+                    <Badge variant="outline" className={cn('text-[10px] py-0', getStatusBadge(activity.status))}>{activity.status}</Badge>
                   </div>
                 </div>
               </div>
             ))}
-            <Button variant="ghost" size="sm" className="w-full mt-1 text-xs text-primary">
-              View All Activity
-              <ArrowUpRight className="w-3 h-3 ml-1" />
-            </Button>
           </CardContent>
         </Card>
       </div>
