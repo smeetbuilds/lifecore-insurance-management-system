@@ -233,8 +233,8 @@ export const Settlement: React.FC = () => {
                     </Badge>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div><span className="text-muted-foreground">Approved:</span><p className="font-medium">${settlement.approvedAmount.toLocaleString()}</p></div>
-                    <div><span className="text-muted-foreground">Settlement:</span><p className="font-bold">${settlement.settlementAmount.toLocaleString()}</p></div>
+                    <div><span className="text-muted-foreground">Approved:</span><p className="font-medium">{formatCurrency(settlement.approvedAmount)}</p></div>
+                    <div><span className="text-muted-foreground">Settlement:</span><p className="font-bold">{formatCurrency(settlement.settlementAmount)}</p></div>
                     <div><span className="text-muted-foreground">Method:</span><p className="font-medium flex items-center gap-1"><CreditCard className="w-3 h-3" />{settlement.paymentMethod}</p></div>
                     <div><span className="text-muted-foreground">Date:</span><p className="font-medium">{new Date(settlement.approvedDate).toLocaleDateString()}</p></div>
                   </div>
