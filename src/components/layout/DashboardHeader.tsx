@@ -208,11 +208,11 @@ export const DashboardHeader: React.FC = () => {
           <DropdownMenuTrigger asChild>
             <Button 
               variant="ghost" 
-              className="flex items-center gap-1 sm:gap-2 px-1 sm:px-2 h-9 sm:h-10 hover:bg-muted/50 focus-enhanced"
+              className="flex items-center gap-1 sm:gap-2 px-1 sm:px-2 h-8 sm:h-9 md:h-10 hover:bg-muted/50 focus-enhanced"
             >
-              <Avatar className="w-7 h-7 sm:w-8 sm:h-8 border-2 border-primary/20">
+              <Avatar className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 border-2 border-primary/20">
                 <AvatarImage src={user.avatar} alt={user.name} />
-                <AvatarFallback className="bg-gradient-primary text-primary-foreground text-xs sm:text-sm font-medium">
+                <AvatarFallback className="bg-gradient-primary text-primary-foreground text-[10px] sm:text-xs md:text-sm font-medium">
                   {user.initials}
                 </AvatarFallback>
               </Avatar>
