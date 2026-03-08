@@ -82,6 +82,7 @@ const navigationItems = [{
   subItems: [
     { title: 'Executive Dashboard', url: '/analytics/executive' },
     { title: 'Business Intelligence', url: '/analytics/bi' },
+    { title: 'Agent Performance', url: '/analytics/agent-performance' },
     { title: 'Regulatory Reporting', url: '/analytics/regulatory' }
   ]
 }, {
