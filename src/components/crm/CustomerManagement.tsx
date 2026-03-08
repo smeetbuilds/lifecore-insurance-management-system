@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Users, Plus, Search, Filter, MoreHorizontal, Eye, Edit, Phone, Mail,
   MapPin, TrendingUp, FileText, Trash2, Download, Star, UserCheck,
-  Activity, ArrowUpRight, Layers
+  Activity, ArrowUpRight, Layers, ExternalLink
 } from 'lucide-react';
 import { exportToCSV, exportToPDF, customerExportColumns } from '@/lib/exportUtils';
 import { useCurrency } from '@/contexts/CurrencyContext';
