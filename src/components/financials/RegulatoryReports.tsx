@@ -100,6 +100,7 @@ export const RegulatoryReports: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedReport, setSelectedReport] = useState<Report | null>(null);
   const [chartDrilldown, setChartDrilldown] = useState<ChartDrilldown | null>(null);
+  const navigate = useNavigate();
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, string> = {

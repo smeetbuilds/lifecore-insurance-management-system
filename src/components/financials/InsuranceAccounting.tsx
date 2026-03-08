@@ -130,6 +130,7 @@ export const InsuranceAccounting: React.FC = () => {
   const [selectedAccount, setSelectedAccount] = useState<AccountEntry | null>(null);
   const [chartDrilldown, setChartDrilldown] = useState<ChartDrilldown | null>(null);
   const { formatCurrency } = useCurrency();
+  const navigate = useNavigate();
 
   const totalReserves = mockAccounts.reduce((s, a) => s + a.currentBalance, 0);
   const totalPremiumCollected = premiumCollectionTrend.reduce((s, p) => s + p.total, 0);
