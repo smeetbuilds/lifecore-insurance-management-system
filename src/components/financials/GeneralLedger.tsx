@@ -385,7 +385,7 @@ export const GeneralLedger: React.FC = () => {
               <h4 className="font-medium mb-2 sm:mb-3 text-sm">Quick Actions</h4>
               <div className="space-y-2">
                 <Button variant="outline" size="sm" className="w-full justify-start text-xs sm:text-sm"
-                  onClick={() => exportToPDF(filteredTransactions as any[], ledgerColumns, 'Profit & Loss Report', 'pnl-report')}>
+                  onClick={() => exportToPDF(mockTransactions as any[], ledgerColumns, 'Profit & Loss Report', 'pnl-report')}>
                   <FileText className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                   Generate P&L Report
                 </Button>
