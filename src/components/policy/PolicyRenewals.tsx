@@ -306,7 +306,7 @@ export const PolicyRenewals: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Revenue</p>
-                <p className="text-lg sm:text-2xl font-bold text-primary">$48.2K</p>
+                <p className="text-lg sm:text-2xl font-bold text-primary">{formatCurrency(48200, true)}</p>
               </div>
               <DollarSign className="w-6 h-6 sm:w-8 sm:h-8 text-primary hidden sm:block" />
             </div>
