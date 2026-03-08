@@ -241,9 +241,28 @@ interface ResultItemProps {
   isActive: boolean;
   onSelect: (item: any) => void;
   index: number;
+  query?: string;
 }
 
-const ResultItem: React.FC<ResultItemProps> = ({ item, isActive, onSelect, index }) => (
+const HighlightedText: React.FC<{ text: string; query: string; className?: string }> = ({ text, query, className }) => {
+  if (!query.trim()) return <span className={className}>{text}</span>;
+  const indices = new Set(fuzzyMatchIndices(query, text));
+  if (indices.size === 0) return <span className={className}>{text}</span>;
+
+  return (
+    <span className={className}>
+      {text.split('').map((char, i) =>
+        indices.has(i) ? (
+          <mark key={i} className="bg-primary/25 text-foreground rounded-sm px-px">{char}</mark>
+        ) : (
+          <span key={i}>{char}</span>
+        )
+      )}
+    </span>
+  );
+};
+
+const ResultItem: React.FC<ResultItemProps> = ({ item, isActive, onSelect, index, query = '' }) => (
   <button
     data-active={isActive}
     onClick={() => onSelect(item)}
@@ -259,8 +278,8 @@ const ResultItem: React.FC<ResultItemProps> = ({ item, isActive, onSelect, index
       <DynamicIcon name={item.icon} className={cn("w-4 h-4", isActive ? "text-primary" : "text-muted-foreground")} />
     </div>
     <div className="flex-1 min-w-0">
-      <div className="text-sm font-medium truncate">{item.title}</div>
-      <div className="text-xs text-muted-foreground truncate">{item.description}</div>
+      <HighlightedText text={item.title} query={query} className="text-sm font-medium truncate block" />
+      <HighlightedText text={item.description} query={query} className="text-xs text-muted-foreground truncate block" />
     </div>
     {isActive && (
       <CornerDownLeft className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
