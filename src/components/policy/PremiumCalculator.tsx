@@ -43,6 +43,7 @@ const riders = [
 ];
 
 export const PremiumCalculator: React.FC = () => {
+  const { formatCurrency: fc } = useCurrency();
   const [age, setAge] = useState(30);
   const [gender, setGender] = useState('male');
   const [smoker, setSmoker] = useState(false);
