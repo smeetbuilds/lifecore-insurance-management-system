@@ -1,6 +1,50 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+// Fuzzy match: returns a score (lower = better match), or -1 for no match.
+// Supports typos by allowing skipped characters with a penalty.
+function fuzzyScore(query: string, target: string): number {
+  const q = query.toLowerCase();
+  const t = target.toLowerCase();
+
+  // Exact substring match gets best score
+  if (t.includes(q)) return 0;
+
+  let qi = 0;
+  let score = 0;
+  let lastMatchIdx = -1;
+
+  for (let ti = 0; ti < t.length && qi < q.length; ti++) {
+    if (t[ti] === q[qi]) {
+      // Bonus for consecutive matches
+      score += (lastMatchIdx === ti - 1) ? 0 : 1;
+      lastMatchIdx = ti;
+      qi++;
+    }
+  }
+
+  // All query chars must be found in order
+  if (qi === q.length) {
+    return score;
+  }
+
+  // Allow 1-char typo for queries >= 3 chars: try removing each query char
+  if (q.length >= 3) {
+    for (let skip = 0; skip < q.length; skip++) {
+      const reduced = q.slice(0, skip) + q.slice(skip + 1);
+      if (t.includes(reduced)) return 2; // slight penalty for typo
+      // Also try subsequence match on reduced query
+      let rqi = 0;
+      for (let ti = 0; ti < t.length && rqi < reduced.length; ti++) {
+        if (t[ti] === reduced[rqi]) rqi++;
+      }
+      if (rqi === reduced.length) return 3;
+    }
+  }
+
+  return -1; // no match
+}
+
 export interface SearchResult {
   id: string;
   title: string;
@@ -79,15 +123,26 @@ export const useGlobalSearch = () => {
   const results = useMemo(() => {
     if (!query.trim()) return [];
     
-    const lowerQuery = query.toLowerCase();
-    return searchableItems
-      .filter(item => {
-        const matchesQuery = item.title.toLowerCase().includes(lowerQuery) ||
-          item.description.toLowerCase().includes(lowerQuery);
+    const q = query.trim();
+    const scored = searchableItems
+      .map(item => {
         const matchesCategory = activeCategory === 'all' || item.category === activeCategory;
-        return matchesQuery && matchesCategory;
+        if (!matchesCategory) return null;
+        const titleScore = fuzzyScore(q, item.title);
+        const descScore = fuzzyScore(q, item.description);
+        const bestScore = titleScore === -1 && descScore === -1
+          ? -1
+          : Math.min(
+              titleScore === -1 ? Infinity : titleScore,
+              descScore === -1 ? Infinity : descScore + 0.5 // prefer title matches
+            );
+        if (bestScore === -1) return null;
+        return { item, score: bestScore };
       })
-      .slice(0, 10);
+      .filter(Boolean) as { item: SearchResult; score: number }[];
+
+    scored.sort((a, b) => a.score - b.score);
+    return scored.map(s => s.item).slice(0, 10);
   }, [query, activeCategory]);
 
   const groupedResults = useMemo(() => {
@@ -169,10 +224,9 @@ export const useGlobalSearch = () => {
 
   const categories: { value: SearchCategory; label: string; count: number }[] = useMemo(() => {
     if (!query.trim()) return [];
-    const lowerQuery = query.toLowerCase();
+    const q = query.trim();
     const allItems = searchableItems.filter(item =>
-      item.title.toLowerCase().includes(lowerQuery) ||
-      item.description.toLowerCase().includes(lowerQuery)
+      fuzzyScore(q, item.title) !== -1 || fuzzyScore(q, item.description) !== -1
     );
     const counts: Record<string, number> = {};
     allItems.forEach(item => { counts[item.category] = (counts[item.category] || 0) + 1; });
