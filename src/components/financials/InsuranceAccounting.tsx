@@ -108,15 +108,54 @@ const reserveAdequacyRadar = [
   { metric: 'Commission', current: 98, required: 100, fullMark: 120 },
 ];
 
+// Chart drill-down types
+interface ChartDrilldown {
+  type: 'collection' | 'aging' | 'agent' | 'reserve';
+  label: string;
+  data: Record<string, unknown>;
+}
+
+// Mock agent transactions
+const agentTransactions = [
+  { id: '1', policyNumber: 'TL-2024-0145', customer: 'John Smith', premium: 2450, date: '2024-07-14', status: 'paid' },
+  { id: '2', policyNumber: 'WL-2024-0089', customer: 'Jane Doe', premium: 4200, date: '2024-07-13', status: 'paid' },
+  { id: '3', policyNumber: 'HI-2024-0234', customer: 'Bob Wilson', premium: 1890, date: '2024-07-12', status: 'pending' },
+  { id: '4', policyNumber: 'TL-2024-0167', customer: 'Alice Brown', premium: 3100, date: '2024-07-11', status: 'paid' },
+  { id: '5', policyNumber: 'AL-2024-0056', customer: 'Charlie Davis', premium: 890, date: '2024-07-10', status: 'overdue' },
+];
+
 export const InsuranceAccounting: React.FC = () => {
   const [periodFilter, setPeriodFilter] = useState('current-quarter');
   const [selectedAccount, setSelectedAccount] = useState<AccountEntry | null>(null);
+  const [chartDrilldown, setChartDrilldown] = useState<ChartDrilldown | null>(null);
   const { formatCurrency } = useCurrency();
 
   const totalReserves = mockAccounts.reduce((s, a) => s + a.currentBalance, 0);
   const totalPremiumCollected = premiumCollectionTrend.reduce((s, p) => s + p.total, 0);
   const avgCollectionRate = premiumCollectionTrend.reduce((s, p) => s + p.rate, 0) / premiumCollectionTrend.length;
   const totalOutstanding = agingAnalysis.reduce((s, a) => s + a.amount, 0) - agingAnalysis[0].amount;
+
+  // Chart click handlers
+  const handleCollectionClick = (data: any) => {
+    if (data?.activePayload?.[0]) {
+      const payload = data.activePayload[0].payload;
+      setChartDrilldown({ type: 'collection', label: payload.month, data: payload });
+    }
+  };
+
+  const handleAgingClick = (data: any) => {
+    if (data) {
+      setChartDrilldown({ type: 'aging', label: data.bucket, data: data });
+    }
+  };
+
+  const handleAgentClick = (agent: typeof collectionByAgent[0]) => {
+    setChartDrilldown({ type: 'agent', label: agent.agent, data: agent });
+  };
+
+  const handleReserveClick = (account: AccountEntry) => {
+    setSelectedAccount(account);
+  };
 
   return (
     <div className="space-y-4 sm:space-y-6 animate-fade-in">
