@@ -36,7 +36,7 @@ const DynamicIcon = ({ name, className }: { name: string; className?: string }) 
 export const DashboardHeader: React.FC = () => {
   const navigate = useNavigate();
   const { user, logout } = useUser();
-  const { currency, formatCurrency } = useCurrency();
+  const { currency, setCurrency, formatCurrency } = useCurrency();
   const { 
     query, 
     setQuery, 
