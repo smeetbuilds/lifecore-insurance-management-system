@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/command';
 import { useGlobalSearch } from '@/hooks/useGlobalSearch';
 import { useUser } from '@/contexts/UserContext';
+import { NotificationCenter } from '@/components/notifications/NotificationCenter';
 import { icons } from 'lucide-react';
 
 const DynamicIcon = ({ name, className }: { name: string; className?: string }) => {
