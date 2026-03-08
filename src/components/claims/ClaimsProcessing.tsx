@@ -134,6 +134,8 @@ export const ClaimsProcessing: React.FC = () => {
   const [formData, setFormData] = useState<Omit<Claim, 'id'>>(emptyClaim);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
+  const { formatCurrency } = useCurrency();
+
   const {
     items: claims,
     modalType,
