@@ -148,3 +148,55 @@ export const crmAnalyticsColumns = {
     { key: 'commission', label: 'Commission ($)' },
   ],
 };
+
+export const settlementColumns = [
+  { key: 'claimNumber', label: 'Claim Number' },
+  { key: 'claimantName', label: 'Claimant' },
+  { key: 'approvedAmount', label: 'Approved Amount' },
+  { key: 'settlementAmount', label: 'Settlement Amount' },
+  { key: 'status', label: 'Status' },
+  { key: 'paymentMethod', label: 'Payment Method' },
+  { key: 'approvedDate', label: 'Approved Date' },
+  { key: 'paymentDate', label: 'Payment Date' },
+];
+
+export const fraudColumns = [
+  { key: 'claimNumber', label: 'Claim Number' },
+  { key: 'claimantName', label: 'Claimant' },
+  { key: 'riskScore', label: 'Risk Score' },
+  { key: 'fraudType', label: 'Fraud Type' },
+  { key: 'status', label: 'Status' },
+  { key: 'detectedDate', label: 'Detected Date' },
+  { key: 'claimAmount', label: 'Claim Amount' },
+];
+
+export const underwritingColumns = [
+  { key: 'applicationNumber', label: 'Application #' },
+  { key: 'applicantName', label: 'Applicant' },
+  { key: 'productType', label: 'Product' },
+  { key: 'sumAssured', label: 'Sum Assured' },
+  { key: 'status', label: 'Status' },
+  { key: 'riskScore', label: 'Risk Score' },
+  { key: 'submittedDate', label: 'Submitted' },
+  { key: 'underwriter', label: 'Underwriter' },
+];
+
+export const accountingColumns = [
+  { key: 'account', label: 'Account' },
+  { key: 'category', label: 'Category' },
+  { key: 'currentBalance', label: 'Current Balance' },
+  { key: 'previousBalance', label: 'Previous Balance' },
+  { key: 'change', label: 'Change (%)' },
+];
+
+export const agentColumns = [
+  { key: 'name', label: 'Agent Name' },
+  { key: 'email', label: 'Email' },
+  { key: 'phone', label: 'Phone' },
+  { key: 'region', label: 'Region' },
+  { key: 'tier', label: 'Tier' },
+  { key: 'totalPolicies', label: 'Policies' },
+  { key: 'totalPremium', label: 'Total Premium' },
+  { key: 'commissionEarned', label: 'Commission' },
+  { key: 'status', label: 'Status' },
+];
