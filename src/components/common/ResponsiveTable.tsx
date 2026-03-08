@@ -196,7 +196,7 @@ export const ResponsiveTable: React.FC<ResponsiveTableProps> = ({
       </div>
 
       {/* Mobile Cards */}
-      <div className="md:hidden space-y-3">
+      <div className="md:hidden space-y-2 sm:space-y-3">
         {paginatedData.map((row, index) => (
           <Card 
             key={index} 
@@ -207,16 +207,16 @@ export const ResponsiveTable: React.FC<ResponsiveTableProps> = ({
             style={{ animationDelay: `${index * 50}ms` }}
             onClick={() => onRowClick?.(row)}
           >
-            <CardContent className="p-4 space-y-2.5">
+            <CardContent className="p-3 sm:p-4 space-y-2">
               {columns.map((column, colIndex) => (
                 <div key={column.key} className={cn(
-                  "flex justify-between items-center",
-                  colIndex === 0 && "pb-2 border-b mb-1"
+                  "flex justify-between items-center gap-2",
+                  colIndex === 0 && "pb-1.5 border-b mb-0.5"
                 )}>
-                  <span className="text-xs font-medium text-muted-foreground">
+                  <span className="text-[11px] sm:text-xs font-medium text-muted-foreground flex-shrink-0">
                     {column.label}
                   </span>
-                  <span className={cn("text-sm font-medium text-foreground", colIndex === 0 && "font-semibold")}>
+                  <span className={cn("text-xs sm:text-sm font-medium text-foreground text-right", colIndex === 0 && "font-semibold")}>
                     {column.render 
                       ? column.render(row[column.key], row)
                       : row[column.key]
