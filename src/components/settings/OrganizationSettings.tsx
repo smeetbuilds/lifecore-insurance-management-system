@@ -32,6 +32,9 @@ const initialMembers: TeamMember[] = [
 ];
 
 export const OrganizationSettings: React.FC<AppearanceSettingsProps> = ({ onClose }) => {
+  const { currency, setCurrency } = useCurrency();
+  const { user } = useUser();
+  const isAdmin = user.role === 'Administrator';
   const [companyName, setCompanyName] = useState('InsureVisor Inc.');
   const [companyEmail, setCompanyEmail] = useState('contact@insurevisor.com');
   const [companyPhone, setCompanyPhone] = useState('+1 (555) 123-4567');
