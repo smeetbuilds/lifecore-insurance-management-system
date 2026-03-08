@@ -1,17 +1,14 @@
 import React, { useState } from 'react';
-import { FileText, Download, Printer, Eye, Shield, Award, Calendar, User, Building2, IndianRupee, CheckCircle } from 'lucide-react';
+import { FileText, Download, Printer, Award, Plus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
 import jsPDF from 'jspdf';
+import { CustomPolicyForm } from './CustomPolicyForm';
 
 interface PolicyData {
   policyNumber: string;
@@ -341,47 +338,57 @@ export const PolicyDocumentGenerator: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-        {samplePolicies.map(policy => (
-          <Card key={policy.policyNumber} className="card-enhanced hover-lift">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-xs">{policy.product}</Badge>
-                <Badge variant="outline" className="text-[10px]">{policy.policyNumber}</Badge>
-              </div>
-              <CardTitle className="text-base mt-2">{policy.holderName}</CardTitle>
-              <CardDescription className="text-xs">{policy.planName}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div><span className="text-muted-foreground">Sum Assured</span><p className="font-semibold text-success">{formatCurrency(policy.sumAssured)}</p></div>
-                <div><span className="text-muted-foreground">Premium</span><p className="font-semibold">{formatCurrency(policy.premium)}/{policy.premiumMode}</p></div>
-                <div><span className="text-muted-foreground">Term</span><p className="font-medium">{policy.policyTerm} Years</p></div>
-                <div><span className="text-muted-foreground">Nominee</span><p className="font-medium">{policy.nominee}</p></div>
-              </div>
+      <Tabs defaultValue="samples" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="samples"><FileText className="w-4 h-4 mr-1.5" /> Sample Policies</TabsTrigger>
+          <TabsTrigger value="custom"><Plus className="w-4 h-4 mr-1.5" /> Custom Entry</TabsTrigger>
+        </TabsList>
 
-              {policy.riders.length > 0 && (
-                <div className="flex flex-wrap gap-1">
-                  {policy.riders.map(r => (
-                    <Badge key={r} variant="secondary" className="text-[10px]">{r}</Badge>
-                  ))}
-                </div>
-              )}
+        <TabsContent value="samples">
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+            {samplePolicies.map(policy => (
+              <Card key={policy.policyNumber} className="card-enhanced hover-lift">
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between">
+                    <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-xs">{policy.product}</Badge>
+                    <Badge variant="outline" className="text-[10px]">{policy.policyNumber}</Badge>
+                  </div>
+                  <CardTitle className="text-base mt-2">{policy.holderName}</CardTitle>
+                  <CardDescription className="text-xs">{policy.planName}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div><span className="text-muted-foreground">Sum Assured</span><p className="font-semibold text-success">{formatCurrency(policy.sumAssured)}</p></div>
+                    <div><span className="text-muted-foreground">Premium</span><p className="font-semibold">{formatCurrency(policy.premium)}/{policy.premiumMode}</p></div>
+                    <div><span className="text-muted-foreground">Term</span><p className="font-medium">{policy.policyTerm} Years</p></div>
+                    <div><span className="text-muted-foreground">Nominee</span><p className="font-medium">{policy.nominee}</p></div>
+                  </div>
+                  {policy.riders.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {policy.riders.map(r => (
+                        <Badge key={r} variant="secondary" className="text-[10px]">{r}</Badge>
+                      ))}
+                    </div>
+                  )}
+                  <Separator />
+                  <div className="flex gap-2">
+                    <Button size="sm" className="flex-1 text-xs h-9" onClick={() => handleGenerate(policy, 'bond')}>
+                      <FileText className="w-3.5 h-3.5 mr-1" /> Policy Bond
+                    </Button>
+                    <Button size="sm" variant="outline" className="flex-1 text-xs h-9" onClick={() => handleGenerate(policy, 'certificate')}>
+                      <Award className="w-3.5 h-3.5 mr-1" /> Certificate
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
 
-              <Separator />
-
-              <div className="flex gap-2">
-                <Button size="sm" className="flex-1 text-xs h-9" onClick={() => handleGenerate(policy, 'bond')}>
-                  <FileText className="w-3.5 h-3.5 mr-1" /> Policy Bond
-                </Button>
-                <Button size="sm" variant="outline" className="flex-1 text-xs h-9" onClick={() => handleGenerate(policy, 'certificate')}>
-                  <Award className="w-3.5 h-3.5 mr-1" /> Certificate
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+        <TabsContent value="custom">
+          <CustomPolicyForm onGenerate={handleGenerate} />
+        </TabsContent>
+      </Tabs>
 
       {/* Preview Dialog */}
       <Dialog open={!!previewUrl} onOpenChange={(open) => { if (!open) { setPreviewUrl(null); setPreviewType(null); } }}>
