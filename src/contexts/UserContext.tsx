@@ -24,6 +24,18 @@ interface UserContextType {
 
 const SESSION_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
 const ACTIVITY_EVENTS = ['mousedown', 'keydown', 'scroll', 'touchstart'];
+// Simple integrity token to prevent trivial localStorage manipulation
+const INTEGRITY_SEED = 'iv_s3cur1ty_2024';
+const computeIntegrity = (data: string): string => {
+  let hash = 0;
+  const str = INTEGRITY_SEED + data;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash |= 0;
+  }
+  return hash.toString(36);
+};
 
 const defaultUser: User = {
   id: '1',
@@ -44,11 +56,28 @@ const generateInitials = (name: string) => {
 
 export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User>(() => {
-    const stored = localStorage.getItem('insurevisor_user');
-    return stored ? JSON.parse(stored) : defaultUser;
+    try {
+      const stored = localStorage.getItem('insurevisor_user');
+      const storedHash = localStorage.getItem('insurevisor_integrity');
+      if (stored && storedHash && computeIntegrity(stored) === storedHash) {
+        return JSON.parse(stored);
+      }
+      // Clear tampered data
+      localStorage.removeItem('insurevisor_user');
+      localStorage.removeItem('insurevisor_auth');
+      localStorage.removeItem('insurevisor_integrity');
+    } catch { /* ignore parse errors */ }
+    return defaultUser;
   });
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return localStorage.getItem('insurevisor_auth') === 'true';
+    const authFlag = localStorage.getItem('insurevisor_auth') === 'true';
+    const stored = localStorage.getItem('insurevisor_user');
+    const storedHash = localStorage.getItem('insurevisor_integrity');
+    // Only trust auth if integrity check passes
+    if (authFlag && stored && storedHash) {
+      return computeIntegrity(stored) === storedHash;
+    }
+    return false;
   });
   const [sessionExpiresAt, setSessionExpiresAt] = useState<number | null>(() => {
     const stored = localStorage.getItem('insurevisor_session_expires');
@@ -63,6 +92,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem('insurevisor_auth');
     localStorage.removeItem('insurevisor_user');
     localStorage.removeItem('insurevisor_session_expires');
+    localStorage.removeItem('insurevisor_integrity');
     toast.success('Logged out successfully');
   }, []);
 
@@ -112,7 +142,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (updates.name) {
         updated.initials = generateInitials(updates.name);
       }
-      localStorage.setItem('insurevisor_user', JSON.stringify(updated));
+      const serialized = JSON.stringify(updated);
+      localStorage.setItem('insurevisor_user', serialized);
+      localStorage.setItem('insurevisor_integrity', computeIntegrity(serialized));
       return updated;
     });
     toast.success('Profile updated successfully');
@@ -127,12 +159,14 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       initials: generateInitials(credentials.name),
     };
     const expiry = Date.now() + SESSION_TIMEOUT_MS;
+    const serialized = JSON.stringify(newUser);
     setUser(newUser);
     setIsAuthenticated(true);
     setSessionExpiresAt(expiry);
-    localStorage.setItem('insurevisor_user', JSON.stringify(newUser));
+    localStorage.setItem('insurevisor_user', serialized);
     localStorage.setItem('insurevisor_auth', 'true');
     localStorage.setItem('insurevisor_session_expires', String(expiry));
+    localStorage.setItem('insurevisor_integrity', computeIntegrity(serialized));
   }, []);
 
   const can = useCallback((permission: Permission): boolean => {

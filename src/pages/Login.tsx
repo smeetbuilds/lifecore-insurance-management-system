@@ -14,10 +14,10 @@ import { useUser } from '@/contexts/UserContext';
 import { toast } from 'sonner';
 
 const demoAccounts = [
-  { email: 'admin@insurevisor.com', password: 'admin123', role: 'Administrator', name: 'Rajesh Kumar' },
-  { email: 'underwriter@insurevisor.com', password: 'uw123', role: 'Senior Underwriter', name: 'Priya Sharma' },
-  { email: 'agent@insurevisor.com', password: 'agent123', role: 'Insurance Agent', name: 'Amit Patel' },
-  { email: 'claims@insurevisor.com', password: 'claims123', role: 'Claims Manager', name: 'Sneha Reddy' },
+  { role: 'Administrator', name: 'Rajesh Kumar' },
+  { role: 'Senior Underwriter', name: 'Priya Sharma' },
+  { role: 'Insurance Agent', name: 'Amit Patel' },
+  { role: 'Claims Manager', name: 'Sneha Reddy' },
 ];
 
 const Login: React.FC = () => {
@@ -54,12 +54,7 @@ const Login: React.FC = () => {
     // Simulate API call
     await new Promise(r => setTimeout(r, 1200));
 
-    const demo = demoAccounts.find(a => a.email === email && a.password === password);
-    if (demo) {
-      login({ name: demo.name, email: demo.email, role: demo.role });
-      toast.success(`Welcome back, ${demo.name}!`, { description: `Logged in as ${demo.role}` });
-      navigate('/');
-    } else if (email.includes('@') && password.length >= 4) {
+    if (email.includes('@') && password.length >= 4) {
       // Accept any valid-looking credentials for demo
       const name = email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
       login({ name, email, role: 'Insurance Agent' });
@@ -101,10 +96,9 @@ const Login: React.FC = () => {
 
   const handleDemoLogin = async (account: typeof demoAccounts[0]) => {
     setIsLoading(true);
-    setEmail(account.email);
-    setPassword(account.password);
     await new Promise(r => setTimeout(r, 800));
-    login({ name: account.name, email: account.email, role: account.role });
+    const demoEmail = `${account.name.toLowerCase().replace(/\s+/g, '.')}@insurevisor.com`;
+    login({ name: account.name, email: demoEmail, role: account.role });
     toast.success(`Welcome, ${account.name}!`, { description: `Demo: ${account.role}` });
     navigate('/');
     setIsLoading(false);
@@ -267,7 +261,7 @@ const Login: React.FC = () => {
                       <div className="grid grid-cols-2 gap-2">
                         {demoAccounts.map((account) => (
                           <button
-                            key={account.email}
+                            key={account.name}
                             onClick={() => handleDemoLogin(account)}
                             disabled={isLoading}
                             className="flex items-center gap-2 p-2.5 rounded-lg border bg-muted/30 hover:bg-muted/60 transition-all text-left group disabled:opacity-50"
