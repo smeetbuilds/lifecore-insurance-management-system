@@ -44,6 +44,10 @@ import { BusinessIntelligence } from "@/components/analytics/BusinessIntelligenc
 import { RegulatoryReporting } from "@/components/analytics/RegulatoryReporting";
 import { PremiumCalculator } from "@/components/policy/PremiumCalculator";
 import { PolicyDocumentGenerator } from "@/components/policy/PolicyDocumentGenerator";
+import { RenewalTracker } from "@/components/policy/RenewalTracker";
+import { ClaimsTimeline } from "@/components/claims/ClaimsTimeline";
+import { CommunicationTemplates } from "@/components/crm/CommunicationTemplates";
+import { AgentPerformance } from "@/components/analytics/AgentPerformance";
 import { Settings } from "@/components/settings/Settings";
 import NotFound from "./pages/NotFound";
 
