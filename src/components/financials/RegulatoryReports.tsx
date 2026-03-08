@@ -732,15 +732,44 @@ export const RegulatoryReports: React.FC = () => {
                   </div>
                 </div>
 
+                {/* Cross-module Navigation */}
+                <div className="p-3 rounded-lg border bg-muted/10">
+                  <p className="text-[10px] font-semibold text-muted-foreground mb-2">NAVIGATE TO RELATED</p>
+                  <div className="flex gap-2 flex-wrap">
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedReport(null); navigate('/financials/ledger'); }}>
+                      <ExternalLink className="w-3 h-3 mr-1" />General Ledger
+                    </Button>
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedReport(null); navigate('/financials/insurance'); }}>
+                      <ExternalLink className="w-3 h-3 mr-1" />Insurance Accounting
+                    </Button>
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => { setSelectedReport(null); navigate('/analytics/regulatory'); }}>
+                      <ExternalLink className="w-3 h-3 mr-1" />Regulatory Analytics
+                    </Button>
+                  </div>
+                </div>
+
                 <div className="flex gap-2 flex-wrap">
                   {selectedReport.status !== 'submitted' && (
                     <Button size="sm" onClick={() => { toast({ title: 'Submitted', description: `${selectedReport.reportName} submitted to ${selectedReport.regulator}.` }); setSelectedReport(null); }}>
                       <Send className="w-3.5 h-3.5 mr-1" />Submit
                     </Button>
                   )}
-                  <Button size="sm" variant="outline" onClick={() => toast({ title: 'Downloaded', description: `${selectedReport.reportName} downloaded.` })}>
-                    <Download className="w-3.5 h-3.5 mr-1" />Download
-                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button size="sm" variant="outline"><Download className="w-3.5 h-3.5 mr-1" />Download</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      <DropdownMenuItem onClick={() => exportToCSV([selectedReport] as any[], regulatoryReportColumns, `report-${selectedReport.reportName}`)}>
+                        <FileText className="w-3.5 h-3.5 mr-2" />CSV
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => exportToExcel([selectedReport] as any[], regulatoryReportColumns, `report-${selectedReport.reportName}`)}>
+                        <Sheet className="w-3.5 h-3.5 mr-2" />Excel
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => exportToPDF([selectedReport] as any[], regulatoryReportColumns, selectedReport.reportName, `report-${selectedReport.reportName}`)}>
+                        <FileText className="w-3.5 h-3.5 mr-2" />PDF
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                   <Button size="sm" variant="outline" onClick={() => toast({ title: 'Reminder Set', description: `Deadline reminder set for ${selectedReport.reportName}.` })}>
                     <Bell className="w-3.5 h-3.5 mr-1" />Set Reminder
                   </Button>
