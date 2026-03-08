@@ -116,7 +116,7 @@ export const PremiumCalculator: React.FC = () => {
     toast({ title: 'Quote Sent', description: 'Premium quotation has been sent to the customer.' });
   };
 
-  const formatCurrency = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+  const formatCurrency = (n: number) => fc(n);
   const freqLabel = { monthly: '/mo', quarterly: '/qtr', 'semi-annual': '/half-yr', annual: '/yr' };
 
   return (
