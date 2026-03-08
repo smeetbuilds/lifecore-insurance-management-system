@@ -150,46 +150,7 @@ export const DashboardHeader: React.FC = () => {
       {/* Right Section */}
       <div className="flex items-center gap-0.5 sm:gap-1.5 lg:gap-3">
         {/* Notifications */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="relative h-8 w-8 sm:h-9 sm:w-9 md:h-10 md:w-10 p-0 hover:bg-muted/50 focus-enhanced"
-            >
-              <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
-              <Badge 
-                variant="destructive" 
-                className="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 p-0 flex items-center justify-center text-[8px] sm:text-[10px] md:text-xs animate-pulse"
-              >
-                3
-              </Badge>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-80 shadow-elevated">
-            <DropdownMenuLabel>Notifications</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="flex flex-col items-start gap-1 py-3 cursor-pointer" onClick={() => navigate('/claims/processing')}>
-              <div className="font-medium text-sm">New claim submitted</div>
-              <div className="text-xs text-muted-foreground">CLM-2024-003 requires review</div>
-              <div className="text-xs text-muted-foreground">2 minutes ago</div>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="flex flex-col items-start gap-1 py-3 cursor-pointer" onClick={() => navigate('/policy-admin/renewals')}>
-              <div className="font-medium text-sm">Policy renewal due</div>
-              <div className="text-xs text-muted-foreground">POL-2024-001 expires in 7 days</div>
-              <div className="text-xs text-muted-foreground">1 hour ago</div>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="flex flex-col items-start gap-1 py-3 cursor-pointer" onClick={() => navigate('/crm/customers')}>
-              <div className="font-medium text-sm">New customer registered</div>
-              <div className="text-xs text-muted-foreground">Emily Rodriguez joined the platform</div>
-              <div className="text-xs text-muted-foreground">3 hours ago</div>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-center justify-center text-primary cursor-pointer" onClick={() => navigate('/settings')}>
-              View all notifications
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <NotificationCenter />
 
         {/* Quick Stats - Hidden on mobile */}
         <div className="hidden xl:flex items-center gap-4 px-4 py-2 bg-card/50 backdrop-blur-sm rounded-xl border shadow-sm">
