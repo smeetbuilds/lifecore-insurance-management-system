@@ -15,7 +15,8 @@ import {
   Send,
   Edit,
   Trash2,
-  Plus
+  Plus,
+  ExternalLink
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useCurrency } from '@/contexts/CurrencyContext';
