@@ -399,7 +399,7 @@ export const ClaimsProcessing: React.FC = () => {
                     </div>
                     <div>
                       <span className="text-muted-foreground">Amount:</span>
-                      <p className="font-medium">${claim.claimAmount.toLocaleString()}</p>
+                      <p className="font-medium">{formatCurrency(claim.claimAmount)}</p>
                     </div>
                   </div>
                   <div className="flex justify-end mt-3">
