@@ -14,8 +14,10 @@ import {
   Activity,
   Edit,
   Trash2,
-  Plus
+  Plus,
+  Download
 } from 'lucide-react';
+import { exportToCSV, exportToPDF, fraudColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -235,7 +237,27 @@ export const FraudDetection: React.FC = () => {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="sm:size-default w-full sm:w-auto">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="sm:size-default w-full sm:w-auto">
+                <Download className="w-4 h-4 mr-2" />
+                <span className="hidden sm:inline">Export</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Export Fraud Cases</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => exportToCSV(filteredCases as unknown as Record<string, unknown>[], fraudColumns, 'fraud-cases')}>
+                Export as CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportToPDF(filteredCases as unknown as Record<string, unknown>[], fraudColumns, 'Fraud Detection Report', 'fraud-cases')}>
+                Export as PDF
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button variant="outline" size="sm" className="sm:size-default w-full sm:w-auto"
+            onClick={() => toast({ title: "Analysis Running", description: "AI fraud detection scan initiated across all pending claims. Results will be available shortly." })}
+          >
             <ShieldAlert className="w-4 h-4 mr-2" />
             <span className="hidden sm:inline">Run Analysis</span>
           </Button>

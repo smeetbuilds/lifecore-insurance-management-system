@@ -14,6 +14,7 @@ import {
   Download,
   Send
 } from 'lucide-react';
+import { exportToCSV, exportToPDF, settlementColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -42,6 +43,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
+import { toast } from '@/hooks/use-toast';
 
 interface Settlement {
   id: string;
@@ -141,11 +143,30 @@ export const Settlement: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" className="sm:size-default">
-            <Download className="w-4 h-4 sm:mr-2" />
-            <span className="hidden sm:inline">Export</span>
-          </Button>
-          <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm">
+                <Download className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Export</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Export Settlements</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => exportToCSV(filteredSettlements as unknown as Record<string, unknown>[], settlementColumns, 'settlements')}>
+                Export as CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportToPDF(filteredSettlements as unknown as Record<string, unknown>[], settlementColumns, 'Settlement Report', 'settlements')}>
+                Export as PDF
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground"
+            onClick={() => {
+              const pendingCount = filteredSettlements.filter(s => s.status === 'approved').length;
+              toast({ title: "Batch Processing", description: `Processing ${pendingCount} approved settlements for payment...` });
+            }}
+          >
             <Send className="w-4 h-4 sm:mr-2" />
             <span className="hidden sm:inline">Process Batch</span>
           </Button>

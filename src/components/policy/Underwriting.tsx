@@ -12,8 +12,10 @@ import {
   FileText,
   User,
   Activity,
-  TrendingUp
+  TrendingUp,
+  Download
 } from 'lucide-react';
+import { exportToCSV, exportToPDF, underwritingColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -42,6 +44,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
+import { toast } from '@/hooks/use-toast';
 
 interface Application {
   id: string;
@@ -157,10 +160,35 @@ export const Underwriting: React.FC = () => {
             Risk assessment, application review, and policy approval workflows
           </p>
         </div>
-        <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto">
-          <ClipboardCheck className="w-4 h-4 mr-2" />
-          Start Review
-        </Button>
+        <div className="flex gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm">
+                <Download className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Export</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Export Applications</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => exportToCSV(filteredApplications as unknown as Record<string, unknown>[], underwritingColumns, 'underwriting')}>
+                Export as CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportToPDF(filteredApplications as unknown as Record<string, unknown>[], underwritingColumns, 'Underwriting Report', 'underwriting')}>
+                Export as PDF
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button size="sm" className="sm:size-default bg-primary hover:bg-primary-hover text-primary-foreground w-full sm:w-auto"
+            onClick={() => {
+              const pendingCount = filteredApplications.filter(a => a.status === 'pending').length;
+              toast({ title: "Review Queue", description: `${pendingCount} pending applications ready for review. Starting with the oldest submission.` });
+            }}
+          >
+            <ClipboardCheck className="w-4 h-4 mr-2" />
+            Start Review
+          </Button>
+        </div>
       </div>
 
       {/* Quick Stats */}

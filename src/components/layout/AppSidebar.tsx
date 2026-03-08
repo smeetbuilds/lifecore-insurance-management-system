@@ -26,8 +26,11 @@ const navigationItems = [{
   group: 'Core Modules',
   subItems: [
     { title: 'Policy Lifecycle', url: '/policy-admin/lifecycle' },
+    { title: 'New Policy', url: '/policy-admin/new-policy' },
+    { title: 'Endorsements', url: '/policy-admin/endorsements' },
     { title: 'Premium Management', url: '/policy-admin/premium' },
     { title: 'Underwriting', url: '/policy-admin/underwriting' },
+    { title: 'Renewals', url: '/policy-admin/renewals' },
     { title: 'Documents', url: '/policy-admin/documents' }
   ]
 }, {
@@ -59,7 +62,10 @@ const navigationItems = [{
   subItems: [
     { title: 'Customer Management', url: '/crm/customers' },
     { title: 'Agent Portal', url: '/crm/agents' },
-    { title: 'Customer Portal', url: '/crm/portal' }
+    { title: 'Customer Portal', url: '/crm/portal' },
+    { title: 'CRM Analytics', url: '/crm/analytics' },
+    { title: 'Communications', url: '/crm/communications' },
+    { title: 'Tasks & Automation', url: '/crm/tasks' }
   ]
 }, {
   title: 'Analytics',
