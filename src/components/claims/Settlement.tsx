@@ -65,6 +65,7 @@ const emptySettlement: Omit<SettlementType, 'id'> = {
 };
 
 export const Settlement: React.FC = () => {
+  const { formatCurrency } = useCurrency();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [formData, setFormData] = useState<Omit<SettlementType, 'id'>>(emptySettlement);
