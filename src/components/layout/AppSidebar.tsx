@@ -10,7 +10,7 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { FileText, Users, Shield, BarChart3, Settings, Home, Calculator, ChevronDown, ExternalLink, Lock } from 'lucide-react';
-import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
+import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useUser } from '@/contexts/UserContext';
@@ -162,7 +162,7 @@ export function AppSidebar() {
       'bg-gradient-primary border-r border-sidebar-border shadow-elevated transition-all duration-300',
       collapsed ? 'w-14' : 'w-64'
     )}>
-      <div className="flex items-center justify-between p-3 sm:p-4 border-b border-sidebar-border/20">
+      <div className="flex items-center p-3 sm:p-4 border-b border-sidebar-border/20">
         <div className={cn('flex items-center space-x-2 sm:space-x-3 animate-fade-in', collapsed && 'justify-center w-full')}>
           <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-secondary rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm flex-shrink-0">
             <FileText className="w-4 h-4 sm:w-6 sm:h-6 text-secondary-foreground" />
@@ -174,7 +174,6 @@ export function AppSidebar() {
             </div>
           )}
         </div>
-        <SidebarTrigger className="hidden md:flex text-sidebar-foreground hover:bg-sidebar-accent/20 btn-mobile focus-enhanced" />
       </div>
 
       {/* Role Badge */}
