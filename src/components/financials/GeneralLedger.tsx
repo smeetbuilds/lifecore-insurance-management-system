@@ -130,12 +130,31 @@ const reconciliationTrend = [
   { week: 'W4', matched: 94, pending: 4, discrepancy: 2 },
 ];
 
+// Chart drill-down types
+interface ChartDrilldown {
+  type: 'cashflow' | 'premium' | 'expense' | 'product' | 'channel';
+  label: string;
+  data: Record<string, unknown>;
+}
+
+// Related transactions for drill-down
+const getRelatedTransactions = (type: string, month?: string): Transaction[] => {
+  return mockTransactions.filter(t => {
+    if (type === 'premium') return t.type === 'premium';
+    if (type === 'claim') return t.type === 'claim';
+    if (type === 'commission') return t.type === 'commission';
+    if (type === 'expense') return t.type === 'expense' || t.type === 'commission';
+    return true;
+  });
+};
+
 export const GeneralLedger: React.FC = () => {
   const [periodFilter, setPeriodFilter] = useState('current-month');
   const [accountFilter, setAccountFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTxn, setSelectedTxn] = useState<Transaction | null>(null);
   const [selectedRecon, setSelectedRecon] = useState<ReconciliationItem | null>(null);
+  const [chartDrilldown, setChartDrilldown] = useState<ChartDrilldown | null>(null);
   const { formatCurrency } = useCurrency();
 
   const getTransactionIcon = (type: string) => {
@@ -189,6 +208,37 @@ export const GeneralLedger: React.FC = () => {
     pending: reconciliationItems.filter(r => r.status === 'pending').length,
     discrepancy: reconciliationItems.filter(r => r.status === 'discrepancy').length,
     totalDiff: reconciliationItems.reduce((s, r) => s + Math.abs(r.difference), 0),
+  };
+
+  // Chart click handlers
+  const handleCashflowClick = (data: any) => {
+    if (data?.activePayload?.[0]) {
+      const payload = data.activePayload[0].payload;
+      setChartDrilldown({ type: 'cashflow', label: payload.month, data: payload });
+    }
+  };
+
+  const handlePremiumChartClick = (data: any) => {
+    if (data?.activePayload?.[0]) {
+      const payload = data.activePayload[0].payload;
+      setChartDrilldown({ type: 'premium', label: payload.month, data: payload });
+    }
+  };
+
+  const handleExpenseClick = (data: any) => {
+    if (data) {
+      setChartDrilldown({ type: 'expense', label: data.name, data: data });
+    }
+  };
+
+  const handleProductClick = (product: typeof premiumByProduct[0]) => {
+    setChartDrilldown({ type: 'product', label: product.product, data: product });
+  };
+
+  const handleChannelClick = (data: any) => {
+    if (data) {
+      setChartDrilldown({ type: 'channel', label: data.name, data: data });
+    }
   };
 
   return (
