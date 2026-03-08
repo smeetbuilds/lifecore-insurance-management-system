@@ -24,6 +24,18 @@ interface UserContextType {
 
 const SESSION_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
 const ACTIVITY_EVENTS = ['mousedown', 'keydown', 'scroll', 'touchstart'];
+// Simple integrity token to prevent trivial localStorage manipulation
+const INTEGRITY_SEED = 'iv_s3cur1ty_2024';
+const computeIntegrity = (data: string): string => {
+  let hash = 0;
+  const str = INTEGRITY_SEED + data;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash |= 0;
+  }
+  return hash.toString(36);
+};
 
 const defaultUser: User = {
   id: '1',
