@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   Shield, Plus, Search, MoreHorizontal, Eye, UserCheck, DollarSign, Clock,
   AlertTriangle, CheckCircle, FileText, Phone, Mail, Edit, Trash2, Download,
   TrendingUp, BarChart3, ArrowUpRight, ArrowDownRight, Filter, Zap,
-  Activity, Target, Calendar, Users, PieChart as PieChartIcon
+  Activity, Target, Calendar, Users, PieChart as PieChartIcon, ExternalLink
 } from 'lucide-react';
 import { exportToCSV, exportToPDF, claimColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -97,6 +98,8 @@ export const ClaimsProcessing: React.FC = () => {
     openViewModal, openAddModal, openEditModal, openDeleteModal,
     closeModal, handleAdd, handleEdit, handleDelete
   } = useEntityModals<Claim>('Claim', initialClaims);
+
+  const navigate = useNavigate();
 
   const getStatusIcon = (status: string) => {
     const icons: Record<string, React.ReactNode> = {
@@ -652,6 +655,28 @@ export const ClaimsProcessing: React.FC = () => {
       {/* Modals */}
       <ViewModal open={modalType === 'view'} onOpenChange={closeModal} title="Claim Details" description="Complete claim information and status">
         <ClaimDetailView claim={selectedItem} />
+        {selectedItem && (
+          <div className="mt-4 p-3 rounded-lg border bg-muted/10">
+            <p className="text-[10px] font-semibold text-muted-foreground mb-2">NAVIGATE TO RELATED</p>
+            <div className="flex gap-2 flex-wrap">
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/claims/settlement'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Settlement
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/claims/fraud'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Fraud Detection
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/claims/investigation'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Investigation
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/policy-admin/lifecycle'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />View Policy
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/financials/ledger'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />General Ledger
+              </Button>
+            </div>
+          </div>
+        )}
       </ViewModal>
 
       <FormModal open={modalType === 'add' || modalType === 'edit'} onOpenChange={closeModal} title={modalType === 'add' ? 'New Claim' : 'Edit Claim'} description={modalType === 'add' ? 'Enter claim information' : 'Update claim information'} onSubmit={handleSubmit} isEditing={modalType === 'edit'}>

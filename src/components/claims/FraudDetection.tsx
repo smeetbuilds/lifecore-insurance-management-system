@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   ShieldAlert, Search, MoreHorizontal, Eye, AlertTriangle, CheckCircle,
   XCircle, Flag, TrendingUp, FileText, UserX, Activity, Edit, Trash2,
   Plus, Download, BarChart3, Zap, Shield, Target, Gauge, Network,
-  Brain, ScanLine, AlertCircle
+  Brain, ScanLine, AlertCircle, ExternalLink
 } from 'lucide-react';
 import { exportToCSV, exportToPDF, fraudColumns } from '@/lib/exportUtils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -83,6 +84,8 @@ export const FraudDetection: React.FC = () => {
     openViewModal, openAddModal, openEditModal, openDeleteModal,
     closeModal, handleAdd, handleEdit, handleDelete
   } = useEntityModals<FraudCase>('Fraud Case', initialFraudCases);
+
+  const navigate = useNavigate();
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, string> = {
@@ -576,6 +579,28 @@ export const FraudDetection: React.FC = () => {
       {/* Modals */}
       <ViewModal open={modalType === 'view'} onOpenChange={closeModal} title="Fraud Case Details" description="Complete fraud case information">
         <FraudCaseDetailView fraudCase={selectedItem} />
+        {selectedItem && (
+          <div className="mt-4 p-3 rounded-lg border bg-muted/10">
+            <p className="text-[10px] font-semibold text-muted-foreground mb-2">NAVIGATE TO RELATED</p>
+            <div className="flex gap-2 flex-wrap">
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/claims/processing'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Claims Processing
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/claims/investigation'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Investigation
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/claims/settlement'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Settlement
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/policy-admin/lifecycle'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />View Policy
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs" onClick={() => { closeModal(); navigate('/analytics/executive'); }}>
+                <ExternalLink className="w-3 h-3 mr-1" />Executive Dashboard
+              </Button>
+            </div>
+          </div>
+        )}
       </ViewModal>
       <FormModal open={modalType === 'add' || modalType === 'edit'} onOpenChange={closeModal} title={modalType === 'add' ? 'Add Fraud Case' : 'Edit Fraud Case'} description={modalType === 'add' ? 'Enter fraud case details' : 'Update fraud case information'} onSubmit={handleSubmit} isEditing={modalType === 'edit'}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
